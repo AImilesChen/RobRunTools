@@ -2,9 +2,11 @@
 import { mapDefinitions, mapPlaces, mapPoints, mapTypes, placeDetailUrl, placeMapUrl } from '../../lib/map-data';
 import type { MapDefinition } from '../../lib/map-data';
 import HomeIcon from '../HomeIcon.astro';
+import geometryDefinitions from '../../data/map-3d.json';
 
-interface Props { definition: MapDefinition; imageUrl: string; }
-const { definition, imageUrl } = Astro.props;
+interface Props { definition: MapDefinition; imageUrl: string; initialView?: string; }
+const { definition, imageUrl, initialView = '2d' } = Astro.props;
+const geometry = geometryDefinitions[definition.id as keyof typeof geometryDefinitions];
 const places = mapPlaces.filter(place => place.mapId === definition.id);
 const points = mapPoints.filter(point => point.mapId === definition.id);
 const localTypes=mapTypes.filter(type=>points.some(point=>point.type===type.id));
@@ -17,7 +19,7 @@ const groups = definition.id==='settlements'?[{name:'Resident entrances',types:l
 ].map(group=>({...group,types:group.types.filter(type=>localTypes.some(local=>local.id===type.id))})).filter(group=>group.types.length);
 ---
 
-<section class="map-explorer" data-map-explorer data-map-id={definition.id} data-map-image={imageUrl} aria-label={`${definition.name} interactive map`}>
+<section class="map-explorer" data-map-explorer data-map-id={definition.id} data-map-image={imageUrl} data-default-view={initialView} aria-label={`${definition.name} interactive map`}>
   <div class="map-topbar">
     <nav class="map-switcher" aria-label="Maps">{mapDefinitions.map(map => <a href={map.path} aria-current={map.id === definition.id ? 'page' : undefined}><strong>{map.name}</strong><small>{map.label}</small></a>)}</nav>
     <label class="map-mobile-choice">Map<select aria-label="Choose map" data-map-choice>{mapDefinitions.map(map=><option value={map.path} selected={map.id===definition.id}>{map.name}</option>)}</select></label>
@@ -33,6 +35,24 @@ const groups = definition.id==='settlements'?[{name:'Resident entrances',types:l
     </aside>
 
     <div class="map-stage" data-map-stage>
+      {geometry && <>
+        <div class="map-mode-switch" role="group" aria-label="Map view"><button type="button" data-map-mode="2d" aria-pressed="true">2D</button><button type="button" data-map-mode="3d" aria-pressed="false">3D</button></div>
+        <div class="map-3d-canvas" data-map-3d role="region" aria-label={`${definition.name} 3D map`} hidden></div>
+        <div class="map-3d-loading" data-3d-status-wrap><span data-3d-status role="status" hidden></span><button type="button" data-3d-cancel>Return to 2D</button></div>
+        <div class="map-3d-error" data-3d-error role="status" hidden><p data-3d-error-message></p><button type="button" class="map-secondary-button" data-3d-retry>Retry 3D</button></div>
+        <details class="map-3d-tools" data-3d-tools hidden><summary>3D controls</summary><div>
+          <button type="button" class="map-secondary-button" data-3d-top>North-up view</button>
+          <label><input type="checkbox" data-3d-layer data-three-layer="terrain" checked/> Terrain</label>
+          <label><input type="checkbox" data-3d-layer data-three-layer="buildings" checked/> Structures</label>
+          <label><input type="checkbox" data-3d-layer data-three-layer="labels" checked/> Place labels</label>
+          <label><input type="checkbox" data-3d-layer data-three-layer="points"/> Projected points</label>
+          <label>Cut height <output data-3d-cut-value>Off</output><input aria-label="3D cut height" type="range" min="0" max="200" value="200" data-3d-cut/></label>
+          {definition.id==='looty-bay'&&<button type="button" class="map-secondary-button" data-3d-roof>Cut selected roof</button>}
+          {definition.id!=='looty-bay'&&<button type="button" data-3d-roof hidden>Cut selected roof</button>}
+          <button type="button" class="map-text-button" data-3d-reset-cut>Reset cut</button><p data-3d-feedback role="status"></p>
+          <p>Drag to rotate · right-drag to pan · scroll to zoom. Touch: one finger to rotate, two to pan or zoom.</p><p>Simplified collision geometry. Object points are projected onto terrain; interior floors are unverified.</p><a href={geometry.source}>Geometry source ↗</a>
+        </div></details>
+      </>}
       <div class="map-canvas" data-map-canvas role="region" aria-label={`${definition.name} map`}>
         <img class="map-static-image" data-map-fallback src={imageUrl} width={definition.width} height={definition.height} alt={definition.id === 'world' ? 'ROB RUN world-map reference showing named desert districts and coastal Looty Bay' : definition.id==='looty-bay'?'Looty Bay in-game map: west island, central island and Downtown connected by bridges':`${definition.name} map layout reference`} fetchpriority="high" />
       </div>

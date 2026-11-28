@@ -42,6 +42,7 @@ export function readMapState(hash, options) {
   const district = p.get('district') ?? '';
   const invalidSelection = Boolean((place && !options.placeIds.includes(place)) || (point && !options.pointIds.includes(point)));
   return {
+    view: p.has('view') ? (p.get('view') === '3d' ? '3d' : '2d') : options.defaultView === '3d' ? '3d' : '2d',
     q: (p.get('q') ?? '').slice(0, 120),
     district: options.districts.includes(district) ? district : '',
     types: [...new Set(types)],
@@ -55,6 +56,8 @@ export function readMapState(hash, options) {
 
 export function writeMapState(state, options) {
   const p = new URLSearchParams();
+  if (state.view === '3d') p.set('view','3d');
+  else if (options.defaultView === '3d') p.set('view','2d');
   if (state.q) p.set('q', state.q);
   if (state.district) p.set('district', state.district);
   if (state.types.length !== options.typeIds.length || !options.typeIds.every(id => state.types.includes(id))) p.set('types', state.types.join(','));

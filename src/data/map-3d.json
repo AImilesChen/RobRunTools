@@ -1,0 +1,12 @@
+{
+  "looty-bay": {
+    "metadata": "/maps/3d/city-59a5fd8bbf2f.json",
+    "bytes": 606121,
+    "source": "https://robrunwikijp.com/en/city/3d/"
+  },
+  "settlements": {
+    "metadata": "/maps/3d/settlement-a-695966c9b9a8.json",
+    "bytes": 497549,
+    "source": "https://robrunwikijp.com/en/places/settlement-a/3d/"
+  }
+}

@@ -4,6 +4,7 @@ import type { LatLngBoundsExpression } from 'leaflet';
 import { filterMapData, readMapState, writeMapState, mapPosition, matchesMapQuery } from './map-query.mjs';
 import { MAP_NOTES_KEY, mapNotesExport, validateMapNotes, mergeMapNotes } from './map-notes.mjs';
 import { MAP_PROGRESS_KEY, progressKey, progressExport, validateMapProgress, mergeMapProgress } from './map-progress.mjs';
+import { mount3DControls } from './map-3d-controller';
 
 export async function mountMapExplorer(root: HTMLElement) {
   if (root.dataset.mounted) return;
@@ -15,7 +16,7 @@ export async function mountMapExplorer(root: HTMLElement) {
   const byPlace = new Map(places.map(place => [place.id, place]));
   const byPoint = new Map(points.map(point => [point.id, point]));
   const byType = new Map(types.map(type => [type.id, type]));
-  const options = { placeIds:places.map(place=>place.id),pointIds:points.map(point=>point.id),typeIds:types.map(type=>type.id),districts:[...new Set(places.map(place=>place.district))] };
+  const options = { placeIds:places.map(place=>place.id),pointIds:points.map(point=>point.id),typeIds:types.map(type=>type.id),districts:[...new Set(places.map(place=>place.district))],defaultView:root.dataset.defaultView };
   let state = readMapState(location.hash, options);
   let filtered = filterMapData(places, points, types, state);
   let resultLimit = 50;
@@ -63,6 +64,15 @@ export async function mountMapExplorer(root: HTMLElement) {
   const errorBox = $('[data-map-error]');
   const checkboxes = [...root.querySelectorAll<HTMLInputElement>('[name="map-type"]')];
   let returnFocus: HTMLElement | null = null;
+  const three = mount3DControls(root, {
+    payload:()=>({ places:filtered.places, points:filtered.points, types,
+      notes:notes.filter(note=>note.mapId===definition.id&&!note.archived),
+      selection:currentNote()??currentSelection().point??currentSelection().place }),
+    select:(kind,id)=>{ if(addingNote)return; if(kind==='point')selectPoint(id);else if(kind==='note')selectNote(id);else selectPlace(id); },
+    addNote:position=>{if(addingNote)createDraft(position);},
+    changed:mode=>{state.view=mode;saveUrl(true);},
+    mode2D:()=>requestAnimationFrame(()=>{map?.invalidateSize({pan:false});paintMarkers();}),
+  });
 
   const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = '') => {
     const node = document.createElement(tag); node.className = className; node.textContent = text; return node;
@@ -162,6 +172,7 @@ export async function mountMapExplorer(root: HTMLElement) {
     syncInputs(); update();focusSelection();saveUrl(true);
   }
   function focusSelection() {
+    three?.focus();
     if (!map) return;
     const {point,place} = currentSelection();
     const target = currentNote() ?? point ?? place;
@@ -307,6 +318,7 @@ export async function mountMapExplorer(root: HTMLElement) {
     root.querySelectorAll<HTMLButtonElement>('[data-result-tab]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.resultTab===state.tab)));
     $('[data-clear-query]').hidden=!state.q;
     drawList();drawDetails();paintMarkers();
+    three?.sync();
   }
   function markerIcon(place:MapPlace) {
     const span=element('span','map-place-symbol'+(place.level?' map-region-symbol':'')+(state.place===place.id?' is-selected':''),place.plotNumber?String(place.plotNumber):place.level?'L'+place.level:place.name==='Looty Bay Bank'?'B':place.name==='Grand Hotel'?'H':place.name==='Art Gallery'?'A':place.name==='Police Station'?'P':place.type==='City'?'LB':place.type==='Shop'?'S':place.type==='Home'?'C':place.name.slice(0,1));
@@ -368,6 +380,7 @@ export async function mountMapExplorer(root: HTMLElement) {
   function restoreFromUrl() {
     selectedNoteId=null;draftNote=null;cancelAddNote();
     state=readMapState(location.hash,options);resultLimit=50;syncInputs();update();
+    if(three)void three.show(state.view,false);
     if(state.invalidSelection)shareStatus.textContent='That location is not in this map snapshot. Choose an available result.';
     if(state.point||state.place){setPanel('detail');focusSelection();}else if(narrow.matches)setPanel('closed');
     if(map&&state.x!==null&&state.y!==null&&state.z!==null)map.setView([definition.height*(1-state.y),definition.width*state.x],state.z,{animate:false});
@@ -435,8 +448,8 @@ export async function mountMapExplorer(root: HTMLElement) {
   root.querySelectorAll<HTMLElement>('[data-type-only]').forEach(button=>button.addEventListener('click',()=>setTypes([button.dataset.typeOnly!])));
   $('[data-clear-filters]').addEventListener('click',clearFilters);
   root.querySelectorAll<HTMLElement>('[data-result-tab]').forEach(button=>button.addEventListener('click',()=>setTab(button.dataset.resultTab as 'places'|'points'|'notes'|'saved')));
-  $('[data-zoom-in]').addEventListener('click',()=>map?.zoomIn(.5));$('[data-zoom-out]').addEventListener('click',()=>map?.zoomOut(.5));
-  $('[data-fit-map]').addEventListener('click',()=>{fitWholeMap();saveUrl(true);});
+  $('[data-zoom-in]').addEventListener('click',()=>three?.isActive()?three.zoom(.8):map?.zoomIn(.5));$('[data-zoom-out]').addEventListener('click',()=>three?.isActive()?three.zoom(1.25):map?.zoomOut(.5));
+  $('[data-fit-map]').addEventListener('click',()=>{if(three?.isActive())three.reset();else fitWholeMap();saveUrl(true);});
   $('[data-full-map]').addEventListener('click',()=>{
     const expanded=root.classList.toggle('is-expanded');document.body.classList.toggle('has-expanded-map',expanded);
     $('[data-full-map]').setAttribute('aria-label',expanded?'Exit expanded map':'Expand map view');

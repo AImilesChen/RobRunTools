@@ -7,7 +7,7 @@ const places=JSON.parse(read('src/data/map-places.json'));
 const points=JSON.parse(read('src/data/map-points-published.json'));
 const types=JSON.parse(read('src/data/map-types.json'));
 const sitemap=read('dist/sitemap.xml');
-const paths=[...maps.map(map=>map.path),...places.filter(place=>place.profile).map(place=>'/locations/'+place.slug+'/')];
+const paths=[...maps.map(map=>map.path),'/map/3d/',...places.filter(place=>place.profile).map(place=>'/locations/'+place.slug+'/')];
 const findings=[];
 for(const path of paths){
   const html=read('dist'+path+'index.html');const head=html.slice(0,html.indexOf('</head>'));
@@ -25,6 +25,15 @@ for(const path of paths){
   findings.push({path,canonical:true,indexable:true,oneH1:true,images:true,structuredData:true});
 }
 assert.ok(!sitemap.includes('<loc>https://robrun.win/map/looty-bay/</loc>'));
+const geometryDefinitions=JSON.parse(read('src/data/map-3d.json'));
+for(const config of Object.values(geometryDefinitions)){
+  assert.ok(existsSync(new URL('dist'+config.metadata,root)));
+  const metadata=JSON.parse(read('dist'+config.metadata));
+  assert.ok(existsSync(new URL('dist'+metadata.binary,root)));
+  assert.ok(metadata.packedBytes<650000,'Packed geometry budget');
+}
+assert.ok(read('dist/map/3d/index.html').includes('data-default-view="3d"'));
+assert.ok(!/modulepreload[^>]+map-3d-viewer/.test(read('dist/map/index.html')),'2D must not preload WebGL');
 assert.ok(read('dist/_redirects').includes('/map/looty-bay/ /map/ 301'));
 const directory=read('dist/locations/index.html');assert.equal((directory.match(/id="record-/g)??[]).length,927);
 assert.equal((directory.match(/data-regional-place/g)??[]).length,10);

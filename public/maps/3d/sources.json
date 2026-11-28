@@ -1,0 +1,36 @@
+{
+  "checkedAt": "2026-11-28",
+  "gameGeometryOwner": "Kefir / ROB RUN",
+  "method": "Publicly accessible numeric game-reference snapshots; independent decoder, Three.js renderer and stable place-ID integration. No source viewer code copied.",
+  "usage": "Source attribution records provenance, not a claim of an open-source geometry license.",
+  "cityProjection": {
+    "method": "Axis calibration from 28 named buildings; object markers projected onto terrain, not verified interior floors.",
+    "maxResidual": 11.650534695306883
+  },
+  "assets": [
+    {
+      "mapId": "looty-bay",
+      "metadata": "city-59a5fd8bbf2f.json",
+      "geometry": "city-9dd86fa1eaa0.bin",
+      "sha256": "9dd86fa1eaa0284f8c49fa16458019cbde7cd8741dc147ba551c4f0f90f44420",
+      "packedBytes": 606121,
+      "decodedBytes": 1537162,
+      "sourcePage": "https://robrunwikijp.com/en/city/3d/",
+      "metadataSource": "https://robrunwikijp.com/data/city3d.json",
+      "geometrySource": "https://robrunwikijp.com/data/city3d.bin",
+      "linkedPlaces": 28
+    },
+    {
+      "mapId": "settlements",
+      "metadata": "settlement-a-695966c9b9a8.json",
+      "geometry": "settlement-a-42adb18e37d5.bin",
+      "sha256": "42adb18e37d52d6fa5c6af86692b24e473bbb16cde0abcf30ed4412f5edca1fc",
+      "packedBytes": 497549,
+      "decodedBytes": 1593989,
+      "sourcePage": "https://robrunwikijp.com/en/places/settlement-a/3d/",
+      "metadataSource": "https://robrunwikijp.com/data/places3d/settlement-a.json",
+      "geometrySource": "https://robrunwikijp.com/data/places3d/settlement-a.bin",
+      "linkedPlaces": 31
+    }
+  ]
+}
