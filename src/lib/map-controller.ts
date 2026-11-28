@@ -435,7 +435,7 @@ export async function mountMapExplorer(root: HTMLElement) {
     const incoming=validateMapNotes(JSON.parse(await file.text()),mapDefinitions.map(map=>map.id));const merged=mergeMapNotes(notes,incoming);const added=merged.length-notes.length;
     persistNotes(merged);notesError='';update();shareStatus.textContent=`Imported ${added} notes. Existing notes were kept.`;
   }catch(error){shareStatus.textContent=error instanceof Error?error.message:'The notes file could not be read. Saved notes were not changed.';}finally{input.value='';}});
-  root.querySelector<HTMLSelectElement>('[data-map-choice]')?.addEventListener('change',event=>{const path=(event.currentTarget as HTMLSelectElement).value;if(mapDefinitions.some(map=>map.path===path))location.assign(path);});
+  root.querySelector<HTMLSelectElement>('[data-map-choice]')?.addEventListener('change',event=>{const select=event.currentTarget as HTMLSelectElement,path=select.value;if(mapDefinitions.some(map=>map.path===path))location.assign(path+(state.view==='3d'&&select.selectedOptions[0]?.dataset.supports3d==='true'?'#view=3d':''));});
   root.querySelectorAll<HTMLElement>('[data-select-place]').forEach(node=>node.addEventListener('click',event=>{event.preventDefault();selectPlace(node.dataset.selectPlace!);}));
   root.querySelector('[data-map-search]')!.addEventListener('submit',event=>{event.preventDefault();clearTimeout(searchTimer);search();if(narrow.matches)setPanel('results',query);});
   query.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>search(false),160);});

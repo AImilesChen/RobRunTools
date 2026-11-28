@@ -31,6 +31,59 @@
       "metadataSource": "https://robrunwikijp.com/data/places3d/settlement-a.json",
       "geometrySource": "https://robrunwikijp.com/data/places3d/settlement-a.bin",
       "linkedPlaces": 31
+    },
+    {
+      "mapId": "motel",
+      "metadata": "motel-1191c43878e8.json",
+      "geometry": "motel-96a9deeb0262.bin",
+      "sha256": "96a9deeb02621d897702b53676b3599020ff141310f6d829fb46404951ff0f02",
+      "packedBytes": 363276,
+      "decodedBytes": 1067045,
+      "sourcePage": "https://robrunwikijp.com/en/places/motel/3d/",
+      "metadataSource": "https://robrunwikijp.com/data/places3d/motel.json",
+      "geometrySource": "https://robrunwikijp.com/data/places3d/motel.bin",
+      "linkedPlaces": 4
+    },
+    {
+      "mapId": "sales-center",
+      "metadata": "hangar-5502a82aae57.json",
+      "geometry": "hangar-05105529fe97.bin",
+      "sha256": "05105529fe9703927c83663db2ab715c9b6d55260e61ea4d35f8ff68994e1d1e",
+      "packedBytes": 654810,
+      "decodedBytes": 2065009,
+      "sourcePage": "https://robrunwikijp.com/en/places/hangar/3d/",
+      "metadataSource": "https://robrunwikijp.com/data/places3d/hangar.json",
+      "geometrySource": "https://robrunwikijp.com/data/places3d/hangar.bin",
+      "linkedPlaces": 7
+    },
+    {
+      "mapId": "prison",
+      "metadata": "prison-feb40ef26d1b.json",
+      "geometry": "prison-9473bdb16a00.bin",
+      "sha256": "9473bdb16a005288717708655893d8f020de1383998360f1c403bd7954095e97",
+      "packedBytes": 6653,
+      "decodedBytes": 19020,
+      "sourcePage": "https://robrunwikijp.com/en/places/prison/3d/",
+      "metadataSource": "https://robrunwikijp.com/data/places3d/prison.json",
+      "geometrySource": "https://robrunwikijp.com/data/places3d/prison.bin",
+      "linkedPlaces": 1
+    }
+  ],
+  "regionalAlignment": [
+    {
+      "mapId": "motel",
+      "method": "Named parking, helipad and service references matched to the existing 2D map. Axis calibration from multiple independent positions; existing place IDs retained.",
+      "maxResidual": 0.2225843537470785
+    },
+    {
+      "mapId": "sales-center",
+      "method": "Named parking, helipad and service references matched to the existing 2D map. Axis calibration from multiple independent positions; existing place IDs retained.",
+      "maxResidual": 0.08012447233045068
+    },
+    {
+      "mapId": "prison",
+      "method": "Tattoo reference aligned to the existing image with the central hall axis and north collision boundary. Other 2D activity positions are approximate floor projections, not independently verified geometry references.",
+      "maxResidual": null
     }
   ]
 }

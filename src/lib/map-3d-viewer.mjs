@@ -56,8 +56,11 @@ export async function create3DViewer({ host, metadataURL, signal, onProgress, on
       ? await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : packed;
     signal.throwIfAborted();
     const fields = decodeGeometry(meta, buffer), origin = meta.origin, unit = meta.unit;
+    const labelScale = meta.labelScale || 36;
+    controls.minDistance = meta.minDistance || 35;
     const terrainData = terrainMesh(meta, fields);
-    const terrain = new THREE.Mesh(geometry(terrainData.positions, terrainData.indices), material(0x756b4f)); scene.add(terrain);
+    const terrain = terrainData ? new THREE.Mesh(geometry(terrainData.positions, terrainData.indices), material(0x756b4f)) : null;
+    if(terrain)scene.add(terrain);
     const positions = new Float32Array(fields.tri_pos.length);
     for (let i = 0; i < positions.length; i += 3) positions.set([origin[0] + fields.tri_pos[i] * unit, origin[1] + fields.tri_pos[i + 1] * unit, -(origin[2] + fields.tri_pos[i + 2] * unit)], i);
     const triangles = new THREE.Mesh(geometry(positions), material(0x98a88f)); scene.add(triangles);
@@ -84,7 +87,7 @@ export async function create3DViewer({ host, metadataURL, signal, onProgress, on
     const pointMaterial = new THREE.PointsMaterial({ size: 5, sizeAttenuation: false, vertexColors: true, depthTest: false }); materials.add(pointMaterial);
     const pointMesh = new THREE.Points(pointGeometry, pointMaterial); pointMesh.renderOrder = 2; scene.add(pointMesh);
     const highlightMaterial = new THREE.SpriteMaterial({ color: 0xd5f839, depthTest: false }); materials.add(highlightMaterial);
-    const highlight = new THREE.Sprite(highlightMaterial); highlight.scale.set(12,12,1); highlight.visible = false; highlight.renderOrder = 3; scene.add(highlight);
+    const highlight = new THREE.Sprite(highlightMaterial); highlight.scale.set(labelScale/3,labelScale/3,1); highlight.visible = false; highlight.renderOrder = 3; scene.add(highlight);
     function world(object) {
       return referencePosition(object,meta,fields);
     }
@@ -103,7 +106,7 @@ export async function create3DViewer({ host, metadataURL, signal, onProgress, on
         const isNote = typeof object.title === 'string';
         const p = world(object), text = isNote ? 'N' : object.plotNumber ? String(object.plotNumber) : object.name.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase();
         const m = new THREE.SpriteMaterial({ map:labelTexture(text), depthTest:false }); materials.add(m);
-        const sprite = new THREE.Sprite(m); sprite.position.set(p.x,p.y+12,-p.z); sprite.scale.set(36,22,1);
+        const sprite = new THREE.Sprite(m); sprite.position.set(p.x,p.y+labelScale/3,-p.z); sprite.scale.set(labelScale,labelScale*22/36,1);
         sprite.userData = { id:object.id, kind:isNote?'note':'place' }; sprite.renderOrder = 4; labels.add(sprite);
       }
       objects = points;
@@ -111,35 +114,40 @@ export async function create3DViewer({ host, metadataURL, signal, onProgress, on
       for (let i = 0; i < points.length; i++) { const p = world(points[i]); coords.set([p.x,p.y+2,-p.z],i*3); color.set(types.find(t=>t.id===points[i].type)?.color || '#f4e9ae'); color.toArray(colors,i*3); }
       pointGeometry.dispose(); pointGeometry.setAttribute('position',new THREE.BufferAttribute(coords,3)); pointGeometry.setAttribute('color',new THREE.BufferAttribute(colors,3)); if(points.length)pointGeometry.computeBoundingSphere();
       selected = selection; highlight.visible = Boolean(selection);
-      if (selection) { const p = world(selection); highlight.position.set(p.x,p.y+5,-p.z); }
+      if (selection) { const p = world(selection); highlight.position.set(p.x,p.y+labelScale/7,-p.z); }
       render();
     }
     function focus(object) {
       if (!object || disposed) return;
-      const p = world(object); controls.target.set(p.x,p.y,-p.z); camera.position.set(p.x+140,p.y+185,-p.z+170); controls.update(); render();
+      const p = world(object),offset = new THREE.Vector3(140,185,170).normalize().multiplyScalar(meta.focusDistance || 288);
+      controls.target.set(p.x,p.y,-p.z);camera.position.copy(controls.target).add(offset);controls.update();render();
     }
     function reset(top = false) {
-      const centerZ = -(meta.terrain.zs[0] + meta.terrain.zs.at(-1)) / 2 - origin[2];
-      controls.target.set(0,15,centerZ); camera.position.set(top ? 0 : 1000,top ? 1550 : 1000,centerZ+(top ? 0.01 : 1050)); controls.update(); render();
+      const target = meta.view?.target || [0,15,meta.terrain ? (meta.terrain.zs[0]+meta.terrain.zs.at(-1))/2+origin[2] : 0];
+      controls.target.set(target[0],target[1],-target[2]);
+      const offset = top ? new THREE.Vector3(0,1,.00001) : new THREE.Vector3(1,1,1.05).normalize();
+      camera.position.copy(controls.target).add(offset.multiplyScalar((meta.view?.dist || 1700)*Math.max(1,1/camera.aspect)));
+      controls.update();render();
     }
-    const raycaster = new THREE.Raycaster(); raycaster.params.Points.threshold = 7;
+    const raycaster = new THREE.Raycaster(); raycaster.params.Points.threshold = labelScale/5;
     let start;
     renderer.domElement.addEventListener('pointerdown', e => { start = [e.clientX,e.clientY]; });
     renderer.domElement.addEventListener('pointerup', e => {
       if (!active || !start || Math.hypot(e.clientX-start[0],e.clientY-start[1])>5 || e.button!==0) return;
       const rect = renderer.domElement.getBoundingClientRect(); raycaster.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);
-      const hit = raycaster.intersectObjects(labels.children)[0]; if (hit) { onSelect(hit.object.userData.kind,hit.object.userData.id); return; }
-      const point = raycaster.intersectObject(pointMesh)[0]; if (point && objects[point.index]) { onSelect('point',objects[point.index].id); return; }
-      const surface = raycaster.intersectObject(terrain)[0]; if (surface) { const p = worldToMap({ x:surface.point.x,z:-surface.point.z },meta); if(p.u>=0&&p.u<=1&&p.v>=0&&p.v<=1)onMapClick(p); }
+      const hit = labels.visible && raycaster.intersectObjects(labels.children)[0]; if (hit) { onSelect(hit.object.userData.kind,hit.object.userData.id); return; }
+      const point = pointMesh.visible && raycaster.intersectObject(pointMesh)[0]; if (point && objects[point.index]) { onSelect('point',objects[point.index].id); return; }
+      const surface = terrain ? raycaster.intersectObject(terrain)[0] : raycaster.intersectObjects([triangles,boxes])[0];
+      if (surface) { const p = worldToMap({ x:surface.point.x,z:-surface.point.z },meta); if(p.u>=0&&p.u<=1&&p.v>=0&&p.v<=1)onMapClick(p); }
     });
     signal.throwIfAborted(); reset();
-    const stats = { boxes:meta.boxes, triangles:meta.triangles, terrainSamples:meta.terrain.nx*meta.terrain.nz, packedBytes:meta.packedBytes };
+    const stats = { boxes:meta.boxes, triangles:meta.triangles, terrainSamples:meta.terrain ? meta.terrain.nx*meta.terrain.nz : 0, packedBytes:meta.packedBytes };
     return {
       update, focus, reset, dispose, stats,
       setActive(value) { active=value; controls.enabled=value; if(value){resize();render();}else{cancelAnimationFrame(frame);frame=0;} },
       zoom(factor) { camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target); controls.update();render(); },
-      setLayer(layer,value) { ({ terrain, buildings:triangles, boxes, labels, points:pointMesh })[layer].visible=value; if(layer==='buildings')boxes.visible=value; render(); },
-      cut(height) { const planes=height===null?[]:[new THREE.Plane(new THREE.Vector3(0,-1,0),height)]; for(const object of [terrain,triangles,boxes])object.material.clippingPlanes=planes;render(); },
+      setLayer(layer,value) { const object=({ terrain, buildings:triangles, boxes, labels, points:pointMesh })[layer]; if(object)object.visible=value; if(layer==='buildings')boxes.visible=value;render(); },
+      cut(height) { const planes=height===null?[]:[new THREE.Plane(new THREE.Vector3(0,-1,0),height)]; for(const object of [terrain,triangles,boxes])if(object)object.material.clippingPlanes=planes;render(); },
       roofOff() { const ref=selected&&meta.places[selected.id]; if(!ref?.top)return null; const height=Math.max(ref.height+1,ref.top-1.5);this.cut(height);return height; },
     };
   } catch(error) { dispose(); throw error; }

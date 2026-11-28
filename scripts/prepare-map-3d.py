@@ -82,7 +82,34 @@ for dataset, map_id, metadata_file, page, base in [
     manifest['assets'].append({'mapId':map_id,'metadata':meta_name,'geometry':bin_name,'sha256':digest,
         'packedBytes':len(packed),'decodedBytes':metadata['bytes'],'sourcePage':page,
         'metadataSource':base+'.json','geometrySource':base+'.bin','linkedPlaces':len(refs)})
+regional_path = ROOT / 'raw-data/map-3d-regional-alignment.json'
+if regional_path.exists():
+    extra = ROOT / 'docs/map-3d-extra-sources-2026-11-28'
+    manifest['regionalAlignment'] = []
+    for region in read(regional_path)['maps']:
+        dataset, map_id = region['dataset'], region['mapId']
+        metadata = read(extra / f'{dataset}.json') if (extra / f'{dataset}.json').exists() else previous_metadata(map_id)
+        packed = (extra / f'{dataset}.bin').read_bytes() if (extra / f'{dataset}.bin').exists() else (ROOT / 'public' / metadata['binary'].lstrip('/')).read_bytes()
+        assert len(gzip.decompress(packed)) == metadata['bytes']
+        digest = hashlib.sha256(packed).hexdigest()
+        bin_name = f'{dataset}-{digest[:12]}.bin'; (OUT / bin_name).write_bytes(packed)
+        refs = {match['placeId']:{'x':match['source']['x'],'z':match['source']['z']} for match in region['matches']}
+        assert all(key in places and places[key]['mapId'] == map_id for key in refs)
+        config = {**metadata,'sourcePage':region['source'],'binary':'/maps/3d/'+bin_name,'packedBytes':len(packed),'binarySha256':digest,
+            'transform':region['transform'],'places':refs,'view':region['view'],'labelScale':region['labelScale'],
+            'minDistance':region['minDistance'],'focusDistance':region['focusDistance'],'groundHeight':region.get('groundHeight',0)}
+        encoded = (json.dumps(config,ensure_ascii=False,separators=(',',':'))+'\n').encode()
+        meta_name = f'{dataset}-{hashlib.sha256(encoded).hexdigest()[:12]}.json'; (OUT / meta_name).write_bytes(encoded)
+        definitions[map_id] = {'metadata':'/maps/3d/'+meta_name,'bytes':len(packed),'source':region['source']}
+        manifest['assets'].append({'mapId':map_id,'metadata':meta_name,'geometry':bin_name,'sha256':digest,'packedBytes':len(packed),
+            'decodedBytes':metadata['bytes'],'sourcePage':region['source'],'metadataSource':f'https://robrunwikijp.com/data/places3d/{dataset}.json',
+            'geometrySource':f'https://robrunwikijp.com/data/places3d/{dataset}.bin','linkedPlaces':len(refs)})
+        manifest['regionalAlignment'].append({'mapId':map_id,'method':region['method'],
+            'maxResidual':max(match.get('residual',0) for match in region['matches']) if map_id != 'prison' else None})
 (ROOT / 'src/data/map-3d.json').write_text(json.dumps(definitions,indent=2)+'\n',encoding='utf8')
 (OUT / 'sources.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf8')
 shutil.copyfile(ROOT / 'node_modules/three/LICENSE', OUT / 'THREE-LICENSE.txt')
+# Every cached asset path is versioned; regenerate the header list with the assets.
+(ROOT / 'public/_headers').write_text(''.join(f"/maps/3d/{asset[key]}\n  Cache-Control: public, max-age=31536000, immutable\n"
+    for asset in manifest['assets'] for key in ['geometry','metadata']),encoding='utf8')
 print(json.dumps({'assets':manifest['assets'],'cityMaxResidual':max(residuals)}))

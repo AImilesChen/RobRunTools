@@ -14,8 +14,11 @@ export function decodeGeometry(metadata, buffer) {
     if (!Number.isInteger(count) || count < 0 || fields[prefix + '_pos']?.length !== count * 3 || fields[prefix + '_rot']?.length !== count * 4) throw new Error('Collider count mismatch');
   }
   const terrain = metadata.terrain;
-  if (!terrain || terrain.nx < 2 || terrain.nz < 2 || terrain.xs.length !== terrain.nx || terrain.zs.length !== terrain.nz || fields.ter_height?.length !== terrain.nx * terrain.nz || fields.tri_pos?.length !== metadata.triangles * 9 || fields.box_size?.length !== metadata.boxes * 3) throw new Error('Mesh count mismatch');
-  for (const axis of [terrain.xs, terrain.zs]) if (!axis.every((v, i) => Number.isFinite(v) && (!i || v > axis[i - 1]))) throw new Error('Invalid terrain axes');
+  if (fields.tri_pos?.length !== metadata.triangles * 9 || fields.box_size?.length !== metadata.boxes * 3) throw new Error('Mesh count mismatch');
+  if (terrain) {
+    if (terrain.nx < 2 || terrain.nz < 2 || terrain.xs.length !== terrain.nx || terrain.zs.length !== terrain.nz || fields.ter_height?.length !== terrain.nx * terrain.nz) throw new Error('Mesh count mismatch');
+    for (const axis of [terrain.xs, terrain.zs]) if (!axis.every((v, i) => Number.isFinite(v) && (!i || v > axis[i - 1]))) throw new Error('Invalid terrain axes');
+  } else if (!Number.isFinite(metadata.groundHeight)) throw new Error('Missing indoor floor height');
   return fields;
 }
 
@@ -26,6 +29,7 @@ function interval(axis, value) {
 }
 
 export function sampleGround(metadata, fields, x, z) {
+  if (!metadata.terrain) return metadata.groundHeight;
   const { xs, zs, nx } = metadata.terrain;
   const [ix, tx] = interval(xs, x - metadata.origin[0]);
   const [iz, tz] = interval(zs, z - metadata.origin[2]);
@@ -51,6 +55,7 @@ export function referencePosition(object, metadata, fields) {
 }
 
 export function terrainMesh(metadata, fields) {
+  if (!metadata.terrain) return null;
   const { nx, nz, xs, zs } = metadata.terrain, origin = metadata.origin;
   const positions = new Float32Array(nx * nz * 3), indices = new Uint32Array((nx - 1) * (nz - 1) * 6);
   for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) {

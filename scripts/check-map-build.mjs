@@ -26,12 +26,15 @@ for(const path of paths){
 }
 assert.ok(!sitemap.includes('<loc>https://robrun.win/map/looty-bay/</loc>'));
 const geometryDefinitions=JSON.parse(read('src/data/map-3d.json'));
+assert.deepEqual(Object.keys(geometryDefinitions).sort(),['looty-bay','motel','prison','sales-center','settlements']);
 for(const config of Object.values(geometryDefinitions)){
   assert.ok(existsSync(new URL('dist'+config.metadata,root)));
   const metadata=JSON.parse(read('dist'+config.metadata));
   assert.ok(existsSync(new URL('dist'+metadata.binary,root)));
-  assert.ok(metadata.packedBytes<650000,'Packed geometry budget');
+  assert.ok(metadata.packedBytes<700000,'Packed geometry budget');
 }
+for(const path of ['/map/motel/','/map/prison/','/map/sales-center/'])assert.ok(read('dist'+path+'index.html').includes('data-map-mode="3d"'));
+assert.ok(!read('dist/map/world/index.html').includes('data-map-mode="3d"'));
 assert.ok(read('dist/map/3d/index.html').includes('data-default-view="3d"'));
 assert.ok(!/modulepreload[^>]+map-3d-viewer/.test(read('dist/map/index.html')),'2D must not preload WebGL');
 assert.ok(read('dist/_redirects').includes('/map/looty-bay/ /map/ 301'));

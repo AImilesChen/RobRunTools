@@ -1,0 +1,225 @@
+{
+  "checkedAt": "2026-11-28",
+  "maps": [
+    {
+      "dataset": "motel",
+      "mapId": "motel",
+      "source": "https://robrunwikijp.com/en/places/motel/3d/",
+      "transform": {
+        "xScale": 270.9048527230352,
+        "xOffset": -148.81313625768198,
+        "zScale": -273.2317082778455,
+        "zOffset": 149.86769256138712
+      },
+      "matches": [
+        {
+          "placeId": "motel-atm",
+          "source": {
+            "k": "svc",
+            "t": "A",
+            "n": "ATM",
+            "x": -7,
+            "z": 47.8
+          },
+          "residual": 0.2225843537470785
+        },
+        {
+          "placeId": "motel-vehicle-924fd5bd",
+          "source": {
+            "k": "park",
+            "t": "P",
+            "n": "Parking (12)",
+            "x": -19.5,
+            "z": 32.7
+          },
+          "residual": 0.037809423538280755
+        },
+        {
+          "placeId": "motel-vehicle-0099e1e9",
+          "source": {
+            "k": "park",
+            "t": "P",
+            "n": "Parking (18)",
+            "x": -18,
+            "z": -1
+          },
+          "residual": 0.01782178955181149
+        },
+        {
+          "placeId": "motel-helicopter-877f344e",
+          "source": {
+            "k": "park",
+            "t": "H",
+            "n": "Helipad",
+            "x": -4.5,
+            "z": -35.4
+          },
+          "residual": 0.19205451752258895
+        }
+      ],
+      "view": {
+        "target": [
+          0,
+          6,
+          0
+        ],
+        "dist": 380
+      },
+      "labelScale": 12,
+      "minDistance": 12,
+      "focusDistance": 90,
+      "method": "Named parking, helipad and service references matched to the existing 2D map. Axis calibration from multiple independent positions; existing place IDs retained."
+    },
+    {
+      "dataset": "hangar",
+      "mapId": "sales-center",
+      "source": "https://robrunwikijp.com/en/places/hangar/3d/",
+      "transform": {
+        "xScale": 1181.5508933934004,
+        "xOffset": -585.7830803043792,
+        "zScale": -1181.5942638092124,
+        "zOffset": 595.7921322048088
+      },
+      "matches": [
+        {
+          "placeId": "sales-center-vehicle-55fbbb3c",
+          "source": {
+            "k": "park",
+            "t": "P",
+            "n": "Parking (3)",
+            "x": 487.5,
+            "z": 41.9
+          },
+          "residual": 0.05446467001948806
+        },
+        {
+          "placeId": "sales-center-vehicle-cd90c91e",
+          "source": {
+            "k": "park",
+            "t": "P",
+            "n": "Parking (3)",
+            "x": -167.6,
+            "z": 457.9
+          },
+          "residual": 0.03221923583325348
+        },
+        {
+          "placeId": "sales-center-trash-b3cd8fce",
+          "source": {
+            "k": "svc",
+            "t": "D",
+            "n": "Dumpster to search",
+            "x": -8.2,
+            "z": 0.5
+          },
+          "residual": 0.04130037124751323
+        },
+        {
+          "placeId": "sales-center-helicopter-60aa9a97",
+          "source": {
+            "k": "park",
+            "t": "H",
+            "n": "Helipad",
+            "x": 98,
+            "z": 17
+          },
+          "residual": 0.051156491587169485
+        },
+        {
+          "placeId": "sales-center-vehicle-23d4f387",
+          "source": {
+            "k": "park",
+            "t": "P",
+            "n": "Parking (3)",
+            "x": 41,
+            "z": -10.9
+          },
+          "residual": 0.06840590893299633
+        },
+        {
+          "placeId": "sales-center-trash-c89da7f5",
+          "source": {
+            "k": "svc",
+            "t": "D",
+            "n": "Dumpster to search",
+            "x": 107.7,
+            "z": -14.9
+          },
+          "residual": 0.08012447233045068
+        },
+        {
+          "placeId": "sales-center-vehicle-b7938e4f",
+          "source": {
+            "k": "park",
+            "t": "P",
+            "n": "Parking (3)",
+            "x": -357.8,
+            "z": -497.3
+          },
+          "residual": 0.05624674495582399
+        }
+      ],
+      "view": {
+        "target": [
+          0,
+          6,
+          0
+        ],
+        "dist": 1111.5
+      },
+      "labelScale": 36,
+      "minDistance": 30,
+      "focusDistance": 280,
+      "method": "Named parking, helipad and service references matched to the existing 2D map. Axis calibration from multiple independent positions; existing place IDs retained."
+    },
+    {
+      "dataset": "prison",
+      "mapId": "prison",
+      "source": "https://robrunwikijp.com/en/places/prison/3d/",
+      "transform": {
+        "xScale": 78.94736842105259,
+        "xOffset": -37.91754385964909,
+        "zScale": -62.43406830955469,
+        "zOffset": 33.18974924340683
+      },
+      "matches": [
+        {
+          "placeId": "prison-tattoo-artist",
+          "source": {
+            "n": "Tattoo spot",
+            "x": 9.6,
+            "z": 1.5
+          }
+        }
+      ],
+      "view": {
+        "target": [
+          0,
+          10.7,
+          0
+        ],
+        "dist": 70
+      },
+      "groundHeight": 9.675,
+      "labelScale": 3,
+      "minDistance": 4,
+      "focusDistance": 30,
+      "method": "Tattoo reference aligned to the existing image with the central hall axis and north collision boundary. Other 2D activity positions are approximate floor projections, not independently verified geometry references.",
+      "imageChecks": {
+        "hallAxisPixelX": 433.4,
+        "hallAxisWorldX": 0.1,
+        "tattooPixel": [
+          541.7,
+          355.3
+        ],
+        "tattooWorld": [
+          9.6,
+          1.5
+        ],
+        "northBoundaryPixelY": 124,
+        "northBoundaryWorldZ": 22.13,
+        "collisionFloorTop": 9.675
+      }
+    }
+  ]
+}

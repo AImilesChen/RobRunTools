@@ -16,6 +16,10 @@ export function mount3DControls(root: HTMLElement, callbacks: {
     root.dataset.viewMode = mode; host.hidden = mode !== '3d';
     root.querySelectorAll<HTMLButtonElement>('[data-map-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mapMode === mode)));
     tools.hidden = mode !== '3d' || !viewer; error.hidden = true;
+    root.querySelectorAll<HTMLAnchorElement>('[data-map-choice-link]').forEach(link=>{
+      const url=new URL(link.href);url.hash=mode==='3d'&&link.dataset.supports3d==='true'?'view=3d':'';
+      link.href=url.pathname+url.hash;
+    });
   }
   function fail(message: string) {
     pending?.abort(); pending = null; viewer?.dispose(); viewer = null;
@@ -41,6 +45,8 @@ export function mount3DControls(root: HTMLElement, callbacks: {
         onSelect:callbacks.select, onMapClick:callbacks.addNote, onFailure:fail });
       if (pending !== request || request.signal.aborted || mode !== '3d') { result.dispose(); return; }
       viewer = result; pending = null; status.hidden = true; tools.hidden = false;
+      const terrainControl=root.querySelector<HTMLInputElement>('[data-three-layer="terrain"]');
+      if(terrainControl?.parentElement)terrainControl.parentElement.hidden=!result.stats.terrainSamples;
       root.querySelectorAll<HTMLInputElement>('[data-3d-layer]').forEach(input=>viewer.setLayer(input.dataset.threeLayer,input.checked));
       viewer.cut(Number(cut.value)===200?null:Number(cut.value));
       root.dataset.ready3d = 'true'; root.dataset.geometryBytes = String(result.stats.packedBytes);

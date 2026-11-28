@@ -8,5 +8,20 @@
     "metadata": "/maps/3d/settlement-a-695966c9b9a8.json",
     "bytes": 497549,
     "source": "https://robrunwikijp.com/en/places/settlement-a/3d/"
+  },
+  "motel": {
+    "metadata": "/maps/3d/motel-1191c43878e8.json",
+    "bytes": 363276,
+    "source": "https://robrunwikijp.com/en/places/motel/3d/"
+  },
+  "sales-center": {
+    "metadata": "/maps/3d/hangar-5502a82aae57.json",
+    "bytes": 654810,
+    "source": "https://robrunwikijp.com/en/places/hangar/3d/"
+  },
+  "prison": {
+    "metadata": "/maps/3d/prison-feb40ef26d1b.json",
+    "bytes": 6653,
+    "source": "https://robrunwikijp.com/en/places/prison/3d/"
   }
 }

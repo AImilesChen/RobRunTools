@@ -19,12 +19,36 @@ function snapshot(id) {
 test('production compressed samples decode with valid topology and stable place IDs',()=>{
   for(const id of Object.keys(configs)){
     const {meta,fields}=snapshot(id);const terrain=terrainMesh(meta,fields);
-    assert.ok(configs[id].bytes<650000);
-    assert.equal(terrain.positions.length,meta.terrain.nx*meta.terrain.nz*3);
-    assert.ok(terrain.positions.every(Number.isFinite));
-    assert.ok(terrain.indices.every(i=>i<terrain.positions.length/3));
+    assert.ok(configs[id].bytes<700000);
+    if(meta.terrain){
+      assert.equal(terrain.positions.length,meta.terrain.nx*meta.terrain.nz*3);
+      assert.ok(terrain.positions.every(Number.isFinite));
+      assert.ok(terrain.indices.every(i=>i<terrain.positions.length/3));
+    }else assert.equal(terrain,null);
     for(const key of Object.keys(meta.places))assert.ok(places.some(p=>p.id===key&&p.mapId===id));
   }
+});
+test('motel and Sales Center align independently named services with the preserved map IDs',()=>{
+  const regions=json('raw-data/map-3d-regional-alignment.json').maps;
+  assert.deepEqual(Object.keys(configs).sort(),['looty-bay','motel','prison','sales-center','settlements']);
+  for(const id of ['motel','sales-center']){
+    const {meta}=snapshot(id);const region=regions.find(r=>r.mapId===id);
+    assert.ok(region.matches.length>=4);
+    for(const match of region.matches){
+      const p=places.find(p=>p.id===match.placeId),projected=mapToWorld(p,meta),ref=meta.places[p.id];
+      assert.ok(Math.hypot(projected.x-ref.x,projected.z-ref.z)<.25);
+      assert.deepEqual(ref,{x:match.source.x,z:match.source.z});
+    }
+  }
+});
+test('Prison decodes without a terrain grid and keeps the known tattoo coordinate',()=>{
+  const {meta,fields,buffer}=snapshot('prison');
+  assert.equal(meta.terrain,null);assert.equal(terrainMesh(meta,fields),null);
+  assert.equal(sampleGround(meta,fields,0,0),9.675);
+  const p=places.find(p=>p.id==='prison-tattoo-artist');
+  assert.deepEqual(referencePosition(p,meta,fields),{x:9.6,z:1.5,y:9.675});
+  assert.equal(meta.view.dist,70);assert.equal(meta.labelScale,3);
+  assert.throws(()=>decodeGeometry({...meta,groundHeight:undefined},buffer),/Missing indoor floor height/);
 });
 test('all 31 settlement heights and normalized coordinates agree with the real height grid',()=>{
   const {meta,fields}=snapshot('settlements');
