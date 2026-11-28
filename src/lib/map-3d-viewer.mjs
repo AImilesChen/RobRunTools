@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { decodeGeometry, sampleGround, mapToWorld, worldToMap, terrainMesh } from './map-3d-geometry.mjs';
+import { decodeGeometry, referencePosition, worldToMap, terrainMesh } from './map-3d-geometry.mjs';
 
 export async function create3DViewer({ host, metadataURL, signal, onProgress, onSelect, onMapClick, onFailure }) {
   let renderer, controls, observer;
@@ -86,8 +86,7 @@ export async function create3DViewer({ host, metadataURL, signal, onProgress, on
     const highlightMaterial = new THREE.SpriteMaterial({ color: 0xd5f839, depthTest: false }); materials.add(highlightMaterial);
     const highlight = new THREE.Sprite(highlightMaterial); highlight.scale.set(12,12,1); highlight.visible = false; highlight.renderOrder = 3; scene.add(highlight);
     function world(object) {
-      const ref = meta.places[object.id]; const p = ref || mapToWorld(object, meta);
-      return { x: p.x, z: p.z, y: ref?.height ?? sampleGround(meta, fields, p.x, p.z) };
+      return referencePosition(object,meta,fields);
     }
     function labelTexture(text) {
       if (textures.has(text)) return textures.get(text);
@@ -101,10 +100,11 @@ export async function create3DViewer({ host, metadataURL, signal, onProgress, on
       if (disposed) return;
       for (const child of [...labels.children]) { labels.remove(child); materials.delete(child.material); child.material.dispose(); }
       for (const object of [...places, ...notes]) {
-        const p = world(object), text = object.plotNumber ? String(object.plotNumber) : object.id.startsWith('note-') ? 'N' : object.name.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase();
+        const isNote = typeof object.title === 'string';
+        const p = world(object), text = isNote ? 'N' : object.plotNumber ? String(object.plotNumber) : object.name.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase();
         const m = new THREE.SpriteMaterial({ map:labelTexture(text), depthTest:false }); materials.add(m);
         const sprite = new THREE.Sprite(m); sprite.position.set(p.x,p.y+12,-p.z); sprite.scale.set(36,22,1);
-        sprite.userData = { id:object.id, kind:object.id.startsWith('note-')?'note':'place' }; sprite.renderOrder = 4; labels.add(sprite);
+        sprite.userData = { id:object.id, kind:isNote?'note':'place' }; sprite.renderOrder = 4; labels.add(sprite);
       }
       objects = points;
       const coords = new Float32Array(points.length*3), colors = new Float32Array(points.length*3), color = new THREE.Color();

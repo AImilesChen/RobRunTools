@@ -43,6 +43,13 @@ export function worldToMap(position, metadata) {
   return { u: (position.x - t.xOffset) / t.xScale, v: (position.z - t.zOffset) / t.zScale };
 }
 
+export function referencePosition(object, metadata, fields) {
+  // Imported note IDs are arbitrary and may even equal an existing place ID.
+  const ref = typeof object.title === 'string' ? undefined : metadata.places[object.id];
+  const p = ref || mapToWorld(object, metadata);
+  return { x:p.x, z:p.z, y:ref?.height ?? sampleGround(metadata,fields,p.x,p.z) };
+}
+
 export function terrainMesh(metadata, fields) {
   const { nx, nz, xs, zs } = metadata.terrain, origin = metadata.origin;
   const positions = new Float32Array(nx * nz * 3), indices = new Uint32Array((nx - 1) * (nz - 1) * 6);

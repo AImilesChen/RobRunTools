@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
-import { decodeGeometry, sampleGround, mapToWorld, worldToMap, terrainMesh } from '../src/lib/map-3d-geometry.mjs';
+import { decodeGeometry, sampleGround, mapToWorld, worldToMap, terrainMesh, referencePosition } from '../src/lib/map-3d-geometry.mjs';
 import { readMapState, writeMapState } from '../src/lib/map-query.mjs';
 const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root));
@@ -41,6 +41,16 @@ test('city named positions use source building coordinates and preserve numbered
   assert.equal(meta.places['looty-bay-bank'].x,338);
   assert.equal(meta.places['looty-bay-bank'].z,386.3);
   for(const key of ['loraine-house-ne','loraine-house-se','cottage'])assert.ok(meta.places[key].levels.length);
+});
+test('imported notes use their own coordinates even when IDs match a named building',()=>{
+  const {meta,fields}=snapshot('looty-bay');
+  for(const id of ['custom-imported-note','looty-bay-bank']){
+    const note={id,title:'My imported note',u:.5,v:.5};
+    const expected=mapToWorld(note,meta),actual=referencePosition(note,meta,fields);
+    assert.equal(actual.x,expected.x);assert.equal(actual.z,expected.z);
+    assert.equal(actual.y,sampleGround(meta,fields,expected.x,expected.z));
+    assert.notEqual(actual.x,meta.places['looty-bay-bank'].x);
+  }
 });
 test('malformed, truncated and wrongly typed geometry fails before GPU allocation',()=>{
   const {meta,buffer}=snapshot('settlements');

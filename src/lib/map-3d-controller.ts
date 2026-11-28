@@ -46,7 +46,7 @@ export function mount3DControls(root: HTMLElement, callbacks: {
       root.dataset.ready3d = 'true'; root.dataset.geometryBytes = String(result.stats.packedBytes);
       sync(); focus();
     } catch(e) {
-      if (pending===request && !request.signal.aborted) fail('3D could not load on this device. Continue in 2D or try again.');
+      if (!request.signal.aborted && (pending===request || viewer)) fail('3D could not load on this device. Continue in 2D or try again.');
     } finally { clearTimeout(timeout); if(pending===request)pending=null; }
   }
   function sync() { viewer?.update(callbacks.payload()); }
