@@ -2095,8 +2095,8 @@
     "source": "https://robrunwiki.net/map/",
     "checkedAt": "2026-11-28",
     "profile": null,
-    "referenceUrl": "/locations/?region=prison#location-results",
-    "summary": "Tattoo Artist is a person marker recorded on the Prison reference layout. It does not show live availability or server state."
+    "referenceUrl": "/map/prison/#prison-tattoo-artist",
+    "summary": "Speak to the Tattoo Artist about your jail record and tattoos. On your first visit, follow his introduction before heading out."
   },
   {
     "id": "prison-phone",
@@ -2117,8 +2117,8 @@
     "source": "https://robrunwiki.net/map/",
     "checkedAt": "2026-11-28",
     "profile": null,
-    "referenceUrl": "/locations/?region=prison#location-results",
-    "summary": "Phone is a place marker recorded on the Prison reference layout. It does not show live availability or server state."
+    "referenceUrl": "/map/prison/#prison-phone",
+    "summary": "Find the phone with the “Call your Lawyer” interaction. Check its in-game prompt for the available action."
   },
   {
     "id": "prison-execution",
@@ -2139,8 +2139,8 @@
     "source": "https://robrunwiki.net/map/",
     "checkedAt": "2026-11-28",
     "profile": null,
-    "referenceUrl": "/locations/?region=prison#location-results",
-    "summary": "Execution is a place marker recorded on the Prison reference layout. It does not show live availability or server state."
+    "referenceUrl": "/map/prison/#prison-execution",
+    "summary": "The Execution Chamber, in the lower part of the activity map. This is a separate place from the escape points."
   },
   {
     "id": "prison-prank",
@@ -2161,8 +2161,8 @@
     "source": "https://robrunwiki.net/map/",
     "checkedAt": "2026-11-28",
     "profile": null,
-    "referenceUrl": "/locations/?region=prison#location-results",
-    "summary": "Prank is a place marker recorded on the Prison reference layout. It does not show live availability or server state."
+    "referenceUrl": "/map/prison/#prison-prank",
+    "summary": "A social interaction marked on the prison activity map. Check the nearby prompt to use it."
   },
   {
     "id": "prison-spit",
@@ -2183,8 +2183,8 @@
     "source": "https://robrunwiki.net/map/",
     "checkedAt": "2026-11-28",
     "profile": null,
-    "referenceUrl": "/locations/?region=prison#location-results",
-    "summary": "Spit is a place marker recorded on the Prison reference layout. It does not show live availability or server state."
+    "referenceUrl": "/map/prison/#prison-spit",
+    "summary": "The chow interaction from the prison introduction. Its marker helps you find the dining area."
   },
   {
     "id": "prison-gym",
@@ -2205,8 +2205,8 @@
     "source": "https://robrunwiki.net/map/",
     "checkedAt": "2026-11-28",
     "profile": null,
-    "referenceUrl": "/locations/?region=prison#location-results",
-    "summary": "Gym is a place marker recorded on the Prison reference layout. It does not show live availability or server state."
+    "referenceUrl": "/map/prison/#prison-gym",
+    "summary": "Find the gym in the lower part of the activity map. Check the interaction in the game; no progression bonus is established here."
   },
   {
     "id": "prison-task-board",
@@ -2227,8 +2227,8 @@
     "source": "https://robrunwiki.net/map/",
     "checkedAt": "2026-11-28",
     "profile": null,
-    "referenceUrl": "/locations/?region=prison#location-results",
-    "summary": "Task board is a place marker recorded on the Prison reference layout. It does not show live availability or server state."
+    "referenceUrl": "/map/prison/#prison-task-board",
+    "summary": "Find the task board near the upper end of the activity map. Read the board in the game for its current tasks."
   },
   {
     "id": "prison-yard",
@@ -2249,8 +2249,8 @@
     "source": "https://robrunwiki.net/map/",
     "checkedAt": "2026-11-28",
     "profile": null,
-    "referenceUrl": "/locations/?region=prison#location-results",
-    "summary": "Yard is a place marker recorded on the Prison reference layout. It does not show live availability or server state."
+    "referenceUrl": "/map/prison/#prison-yard",
+    "summary": "The outdoor Prison Yard, near the phone and mailbox on the activity map."
   },
   {
     "id": "prison-mailbox",
@@ -2271,8 +2271,8 @@
     "source": "https://robrunwiki.net/map/",
     "checkedAt": "2026-11-28",
     "profile": null,
-    "referenceUrl": "/locations/?region=prison#location-results",
-    "summary": "Mailbox is a place marker recorded on the Prison reference layout. It does not show live availability or server state."
+    "referenceUrl": "/map/prison/#prison-mailbox",
+    "summary": "Open the mailbox to read your mail. If it is full, clear old messages to make room for new ones."
   },
   {
     "id": "prison-west-block",
@@ -2293,8 +2293,8 @@
     "source": "https://robrunwiki.net/map/",
     "checkedAt": "2026-11-28",
     "profile": null,
-    "referenceUrl": "/locations/?region=prison#location-results",
-    "summary": "West block is a place marker recorded on the Prison reference layout. It does not show live availability or server state."
+    "referenceUrl": "/map/prison/#prison-west-block",
+    "summary": "The western cell block. Access to some prison interactions depends on accumulated jail time."
   },
   {
     "id": "sales-center-vehicle-55fbbb3c",

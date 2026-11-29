@@ -268,7 +268,7 @@ export async function mountMapExplorer(root: HTMLElement) {
     if(place?.profile) detail.append(link(`/locations/${place.slug}/`,'Open location guide →','map-primary-button'));
     if(place?.recordIds.length) detail.append(link(placeRecordUrl(place),point?'Browse this building’s records →':'Browse building records →'));
     if(place?.id==='world-looty-bay') detail.append(link('/map/','Open Looty Bay map →','map-primary-button'));
-    if(place?.referenceUrl) detail.append(link(place.referenceUrl,'Open regional location references →','map-primary-button'));
+    if(place?.referenceUrl) detail.append(link(place.referenceUrl,place.mapId==='prison'?'Read about this place →':'Open regional location references →','map-primary-button'));
     if(place?.recordMatch==='unmatched-numbering') detailParagraph('This residential marker is named by direction. Its match to the numbered cottages in the location directory has not been confirmed.');
     if(place?.numberingSource)detail.append(link(place.numberingSource,'Numbered cottage reference ↗'));
     drawProgressControls(point?'point':'place',selected.id);
