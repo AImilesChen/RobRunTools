@@ -1,27 +1,180 @@
 ---
+import '../../styles/tool-themes.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { tools } from '../../lib/site-catalog';
+import {toolData,itemById} from '../../lib/tool-data';
+import {saleEstimate} from '../../lib/tool-engine.mjs';
+import {workspaceUrl} from '../../lib/workspace-state.mjs';
+const artSizes:Record<string,[number,number]>={'gold_bar_1.webp':[144,95],'cash_1.webp':[128,128],'cb45_m1.webp':[128,128],'rc556_m1.webp':[128,128],'backpack_4.webp':[232,163],'action_camera_1_cumulative.webp':[144,84]};
+const tools=[
+ {kind:'sale',category:'money',name:'Sale Calculator',tag:'SELL YOUR LOOT',text:'Add goods and cargo, choose your Notoriety level and see what the Fence and Smuggler pay.',href:'/tools/sale-calculator/',art:['gold_bar_1.webp','cash_1.webp'],facts:'Goods + cargo · Notoriety 1–5',action:'Calculate sale',example:'/tools/sale-calculator/?add=gold_bar_1&qty=4'},
+ {kind:'weapons',category:'gear',name:'Weapon Comparison',tag:'CHOOSE YOUR WEAPON',text:'Pick two guns, set distance and target armour, then compare damage and knock-down time.',href:'/tools/weapon-compare/',art:['cb45_m1.webp','rc556_m1.webp'],facts:'Distance · Armour · '+toolData.weapons.length+' weapons',action:'Compare weapons',example:'/tools/weapon-compare/?add=cb45_m1&add=rc556_m1'},
+ {kind:'inventory',category:'gear',name:'Inventory & Trunk',tag:'PACK WHAT MATTERS',text:'Choose a bag or car trunk. Add your loot to check what fits and what stays behind.',href:'/tools/inventory/',art:['backpack_4.webp','gold_bar_1.webp'],facts:'Bags + car trunks · Real item shapes',action:'Plan your bag',example:'/tools/inventory/?add=gold_bar_1&qty=20'},
+ {kind:'loot',category:'money',name:'Loot Calculator',tag:'COUNT YOUR LOOT',text:'Add items and quantities to total their base sale value and inventory space before you sell.',href:'/tools/loot-calculator/',art:['gold_bar_1.webp','cash_1.webp','action_camera_1_cumulative.webp'],facts:'Item quantities · Base sale values',action:'Value your loot',example:'/tools/loot-calculator/?add=action_camera_1_cumulative&qty=2'},
+];
+const exampleEntries=[{id:'gold_bar_1',qty:4}];
+const exampleBase=saleEstimate(exampleEntries,itemById,1,toolData.levels),exampleSale=saleEstimate(exampleEntries,itemById,5,toolData.levels);
+const saleExampleUrl=workspaceUrl({version:2,kind:'sale',entries:exampleEntries,settings:{level:5}});
+const lootExampleUrl=workspaceUrl({version:2,kind:'loot',entries:exampleEntries,settings:{level:1}});
+const cash=(value:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(value);
+const questions=[
+ {kind:'loot',image:'action_camera_1_cumulative.webp',question:'What is my haul worth?',input:'Items + quantities',output:'Base sale total + space',name:'Loot Calculator',href:'/tools/loot-calculator/'},
+ {kind:'sale',image:'gold_bar_1.webp',question:'What will my buyer pay?',input:'Loot list + Notoriety',output:'Income split by buyer',name:'Sale Calculator',href:'/tools/sale-calculator/'},
+ {kind:'weapons',image:'rc556_m1.webp',question:'Which gun fits this fight?',input:'Guns + distance + armour',output:'Damage + knock-down comparison',name:'Weapon Comparison',href:'/tools/weapon-compare/'},
+ {kind:'inventory',image:'backpack_4.webp',question:'Can I carry all of this?',input:'Bag or trunk + loot',output:'Packed value + items left behind',name:'Inventory Planner',href:'/tools/inventory/'},
+];
+const steps=[
+ {name:'Choose your loot',image:'action_camera_1_cumulative.webp',text:'Search the item database or add items in a calculator. Set quantities to match what you found.',link:'Browse items',href:'/items/'},
+ {name:'Check what fits',image:'backpack_4.webp',text:'Send the list to the inventory planner. Choose your container and review the items that will not fit.',link:'Open inventory planner',href:'/tools/inventory/'},
+ {name:'Calculate your sale',image:'cash_1.webp',text:'Send packed items to the sale calculator. Choose Notoriety and review each buyer’s share.',link:'Open sale calculator',href:'/tools/sale-calculator/'},
+];
+const faq=[
+ {question:'How are loot value and sale income different?',answer:'Loot value totals base sale prices. Sale income applies your selected Notoriety to goods and cargo separately. Cash stays at face value. Use the sale calculator when you want the buyer-adjusted amount.'},
+ {question:'Can I move the same list between tools?',answer:'Yes. A loot or sale list can go to the inventory planner. From the planner, send the packed items to the sale calculator. Check the quantities and settings after you switch.'},
+ {question:'Do the totals include every bonus and cost?',answer:'No. The sale result includes the selected Notoriety rules. It does not deduct your costs or add district and clan bonuses. Weapon comparisons use a model; each tool explains its assumptions.'},
+ {question:'Do I need an account to save a plan?',answer:'No. Named plans stay in your browser. A share link transfers the plan and settings to another device, but it is not automatic account syncing. Keep the link if you need a portable copy.'},
+];
+const schema={'@context':'https://schema.org','@type':'CollectionPage',name:'ROB RUN Tools',url:'https://robrun.win/tools/',mainEntity:{'@type':'ItemList',itemListElement:tools.map((t,i)=>({'@type':'ListItem',position:i+1,name:t.name,url:'https://robrun.win'+t.href}))}};
+const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://robrun.win/'},{'@type':'ListItem',position:2,name:'Tools',item:'https://robrun.win/tools/'}]};
 ---
-
-<BaseLayout title="ROB RUN Tools — Free Calculators and Timers" description="Estimate item and sale values, compare ROB RUN weapon attributes or set a manual wipe timer. Free without an account.">
-  <main class="container tools">
-    <h1>ROB RUN Tools</h1>
-    <p>Estimate item values, compare equipment or keep track of your next reset. Free, no account required.</p>
-    <div class="tool-grid">
-      {tools.map(tool => <a href={tool.href} class="card"><h2>{tool.name}</h2><p>{tool.text}</p><span aria-hidden="true">↗</span></a>)}
-    </div>
-  </main>
+<BaseLayout title="ROB RUN Tools — Sale Calculator, Weapon Compare & Inventory" description="Free ROB RUN calculators for loot value, Notoriety sale income, weapon comparisons and bag or trunk planning. See examples, compare tools and save your plans.">
+ <main class="tools-home" data-tools-home data-item-ids={JSON.stringify(toolData.items.map(i=>i.id))} data-weapon-ids={JSON.stringify(toolData.weapons.map(i=>i.id))} data-container-ids={JSON.stringify(toolData.containers.map(i=>i.id))} data-armor-ids={JSON.stringify(toolData.armor.map(i=>i.id))}>
+  <header class="tools-hero container">
+   <nav aria-label="Breadcrumb"><a href="/">Home</a><span>/ Tools</span></nav>
+   <p class="eyebrow">// PLAN YOUR NEXT RUN</p><h1>ROB RUN TOOLS</h1>
+   <p class="tools-lead">Free ROB RUN calculators for loot value, sale income, weapon comparisons and inventory planning.</p><p class="tools-intro">Choose a tool below. Add your own items and settings to get a result, then save or share your plan.</p>
+   <div class="tools-hero-meta"><span>Free · no account required</span><span>Game data 0.7.0 · build 4055</span></div>
+  </header>
+  <section class="container tools-content" aria-labelledby="choose-tool">
+   <div class="tools-section-head"><h2 id="choose-tool">Choose your tool</h2><div class="tools-filters" role="group" aria-label="Tool category"><button data-tool-filter="all" aria-pressed="true">All tools · 4</button><button data-tool-filter="money" aria-pressed="false">Loot & sale · 2</button><button data-tool-filter="gear" aria-pressed="false">Weapons & bags · 2</button></div></div>
+   <div class="tools-grid">{tools.map(t=><article class="tools-card" data-tool-theme={t.kind} data-tool-category={t.category}>
+    <div class:list={['tools-art',t.kind]} aria-hidden="true">{t.art.map((file,i)=><img class={`art-${i+1}`} src={'/tool-art/'+file} alt="" width={artSizes[file][0]} height={artSizes[file][1]} loading="eager" decoding="async"/>)}</div>
+    <div class="tools-copy"><p class="tools-tag">{t.tag}</p><h3>{t.name}</h3><p class="tools-description">{t.text}</p><p class="tools-facts">{t.facts}</p><a class="btn" href={t.href}>{t.action} ↗</a></div>
+   </article>)}</div>
+   <p class="sr-only" role="status" aria-live="polite" data-filter-feedback></p>
+  </section>
+  <section class="container tools-section tools-chooser" aria-labelledby="which-tool">
+   <p class="eyebrow">// START WITH YOUR QUESTION</p><h2 id="which-tool">Which ROB RUN tool do I need?</h2><p class="section-intro">Use base loot value to price a haul. Use sale income to include your Notoriety. The weapon and inventory tools help you decide what to use and carry.</p>
+   <table class="tools-compare"><caption class="sr-only">Compare ROB RUN tools by your question, required inputs and results</caption><thead><tr><th scope="col">Your question</th><th scope="col">What you enter</th><th scope="col">What you get</th><th scope="col">Open</th></tr></thead><tbody>{questions.map(q=><tr data-tool-theme={q.kind}><th scope="row"><div><img src={'/tool-art/'+q.image} alt="" width={artSizes[q.image][0]} height={artSizes[q.image][1]} loading="lazy"/><span>{q.question}</span></div></th><td data-label="What you enter">{q.input}</td><td data-label="What you get">{q.output}</td><td><a href={q.href}>{q.name} →</a></td></tr>)}</tbody></table>
+  </section>
+  <section class="container tools-section tools-guide" aria-labelledby="run-steps"><p class="eyebrow">// FROM A FIND TO A PLAN</p><h2 id="run-steps">Plan a run in three steps</h2><ol>{steps.map((step,i)=><li><div class="step-heading"><b>0{i+1}</b><h3>{step.name}</h3></div><div class="step-body"><img src={'/tool-art/'+step.image} alt="" width={artSizes[step.image][0]} height={artSizes[step.image][1]} loading="lazy"/><div><p>{step.text}</p><a href={step.href}>{step.link} →</a></div></div></li>)}</ol></section>
+  <section class="container tools-section tools-example" aria-labelledby="value-example"><p class="eyebrow">// SEE THE DIFFERENCE</p><h2 id="value-example">Loot value vs sale income</h2><div class="example-panel"><div class="example-art"><p class="tools-tag">EXAMPLE HAUL</p><h3>4 × Gold Bar</h3><img src="/tool-art/gold_bar_1.webp" alt="Gold Bar from ROB RUN" width="144" height="95" loading="lazy"/></div><div class="example-copy"><div class="example-results"><div><h3>Base loot value</h3><strong>{cash(exampleBase.total)}</strong><p>4 × {cash(exampleBase.total/4)} · before Notoriety</p></div><div><h3>Sale at Notoriety 5</h3><strong>{cash(exampleSale.total)}</strong><p>{cash(exampleBase.total)} base + {cash(exampleSale.bonus)} bonus</p></div></div><p>Both results use the same four items. Loot value shows base sale prices; the sale calculator adds the selected Notoriety bonus. This example uses goods sold to the Fence. Cargo has a different bonus, and cash keeps its face value. Costs are not deducted.</p><div class="example-actions"><a class="btn" href={saleExampleUrl}>Load this sale example ↗</a><a href={lootExampleUrl}>Try the base loot value →</a></div><p class="example-note">Illustrative calculation from the current reference data. Change the items and settings to match your run.</p></div></div><div class="tools-other-examples" aria-label="More tool examples"><span>Try another tool:</span><a href={tools[1].example}>Compare two weapons →</a><a href={tools[2].example}>Pack 20 gold bars →</a></div></section>
+  <section class="container tools-section tools-saved" aria-labelledby="save-plans"><div class="tools-saved-banner"><img src="/tool-art/backpack_4.webp" width="232" height="163" alt="" loading="lazy"/><div><h2 id="save-plans">Keep your next run ready</h2><p>Save a named plan in any tool and continue here on this browser. Use a share link to open a plan on another device.</p><p class="tools-storage-note">No account required. Local saves do not sync automatically; clearing browser data removes them.</p></div></div><div class="tools-saved-content" data-saved-section hidden><p data-saved-count>Saved on this device</p><div class="tools-saved-list" data-hub-saved></div></div></section>
+  <section class="container tools-section tools-faq" aria-labelledby="tools-faq"><h2 id="tools-faq">ROB RUN tools: common questions</h2><div class="tools-faq-grid">{faq.map((q,i)=><article data-tool-theme={['sale','loot','weapons','inventory'][i]}><h3>{q.question}</h3><p>{q.answer}</p></article>)}</div></section>
+  <section class="container tools-section tools-references" aria-labelledby="tool-sources"><p class="eyebrow">// KNOW WHAT THE NUMBERS MEAN</p><h2 id="tool-sources">Game data & useful references</h2><div class="tools-reference-grid"><article><h3>Version & calculation sources</h3><p>Game version {toolData.gameVersion} · reference build {toolData.build}. Values, item shapes and equipment records come from game reference tables. Unknown values and model limits are explained in each tool. Game images © Kefir.</p><div class="tools-source-links"><a href="/sources/">View sources →</a><a href="https://robrunwikijp.com/en/data/">ROB RUN WIKI data tables ↗</a></div></article><nav aria-label="Continue exploring"><h3>Continue exploring</h3><a href="/items/"><strong>Item database →</strong><span>Find an item before adding your quantities.</span></a><a href="/locations/"><strong>Locations & loot →</strong><span>See what spawns at key locations in the city.</span></a><a href="/map/"><strong>Interactive map →</strong><span>Explore locations, loot and points of interest.</span></a><a href="/servers/"><strong>Manual wipe timer →</strong><span>Enter your server schedule and plan your run.</span></a></nav></div></section>
+ </main>
+ <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/><script type="application/ld+json" set:html={JSON.stringify(breadcrumb).replaceAll('<','\\u003c')}/>
 </BaseLayout>
-
+<script>
+ import {cleanWorkspace,workspacePaths,workspaceUrl} from '../../lib/workspace-state.mjs';
+ const root=document.querySelector<HTMLElement>('[data-tools-home]')!,cards=[...root.querySelectorAll<HTMLElement>('[data-tool-category]')],buttons=[...root.querySelectorAll<HTMLButtonElement>('[data-tool-filter]')];
+ buttons.forEach(button=>button.addEventListener('click',()=>{buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));cards.forEach(c=>c.hidden=button.dataset.toolFilter!=='all'&&c.dataset.toolCategory!==button.dataset.toolFilter);root.querySelector('[data-filter-feedback]')!.textContent=cards.filter(c=>!c.hidden).length+' tools shown.';}));
+ const ids=JSON.parse(root.dataset.itemIds!),weapons=JSON.parse(root.dataset.weaponIds!),containers=JSON.parse(root.dataset.containerIds!),armor=JSON.parse(root.dataset.armorIds!),names:Record<string,string>={loot:'Loot Calculator',sale:'Sale Calculator',inventory:'Inventory Planner',weapons:'Weapon Comparison'};
+ function settings(kind:string,s:any){if(kind==='inventory'){if(!containers.includes(s.container))throw new Error();return {container:s.container};}if(kind==='weapons'){if(!Number.isFinite(s.distance)||s.distance<0||s.distance>150||!['body','head'].includes(s.aim)||!armor.includes(s.armor)||!['combat','stats'].includes(s.mode))throw new Error();return {distance:s.distance,aim:s.aim,armor:s.armor,mode:s.mode};}if(!Number.isInteger(s.level)||s.level<1||s.level>5)throw new Error();return {level:s.level};}
+ function refresh(){const list=root.querySelector<HTMLElement>('[data-hub-saved]')!,section=root.querySelector<HTMLElement>('[data-saved-section]')!;list.replaceChildren();const saved:any[]=[];try{for(const kind of Object.keys(workspacePaths)){let rows;try{rows=JSON.parse(localStorage.getItem('rr_tools_v2_'+kind)||'[]');}catch{continue;}if(!Array.isArray(rows))continue;for(const row of rows.slice(0,12))try{if(typeof row.name!=='string'||row.name.length>60)continue;const plan=cleanWorkspace(row.plan,kind,new Map((kind==='weapons'?weapons:ids).map((id:string)=>[id,true])),s=>settings(kind,s));saved.push({name:row.name,kind,plan,updated:Number(row.updated)||0});}catch{}}for(const row of saved.sort((a,b)=>b.updated-a.updated).slice(0,8)){const a=document.createElement('a');a.href=workspaceUrl(row.plan);a.dataset.toolTheme=row.kind;const strong=document.createElement('strong');strong.textContent=row.name;const small=document.createElement('small');small.textContent=names[row.kind]+' · '+row.plan.entries.length+(row.plan.entries.length===1?' selection':' selections');a.append(strong,small);list.append(a);}}catch{}section.hidden=!list.children.length;root.querySelector('[data-saved-count]')!.textContent=list.children.length+' saved on this device';}
+ refresh();addEventListener('pageshow',refresh);addEventListener('storage',refresh);
+</script>
 <style>
-  .tools { padding-block: 52px 64px; min-height: 65vh; }
-  h1 { font-size: clamp(48px,6vw,78px); }
-  p { color: var(--muted); }
-  .tool-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-top: 25px; }
-  .tool-grid a { position: relative; min-height: 122px; padding: 17px 44px 17px 17px; }
-  .tool-grid a:hover { border-color: var(--accent); }
-  h2 { font-size: 32px; }
-  .tool-grid p { margin: 10px 0 0; }
-  .tool-grid span { position: absolute; right: 17px; top: 15px; color: var(--accent); }
-  @media (max-width: 570px) { .tool-grid { grid-template-columns: 1fr; } .tools { padding-block: 34px; } }
+.tools-home{padding-bottom:36px}
+.tools-hero{position:relative;padding-top:16px;padding-bottom:24px}
+.tools-hero nav{display:flex;gap:12px;font-size:14px;color:var(--muted);margin-bottom:14px}
+.tools-hero nav a{color:var(--accent)}
+.tools-hero .eyebrow{margin:0 0 8px}
+.tools-hero h1{font-size:clamp(42px,4.6vw,64px);line-height:1.02;margin:0 0 10px}
+.tools-lead{font-size:18px;line-height:1.5;margin:0}
+.tools-hero-meta{position:absolute;top:16px;right:var(--page-gutter);display:flex;gap:24px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:0}
+.tools-content{padding-bottom:24px}
+.tools-section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.tools-home h2{font-size:clamp(26px,2.7vw,36px);line-height:1.1}
+.tools-filters{display:flex;gap:6px;flex-wrap:wrap}
+.tools-filters button{font:500 13px var(--font-body);min-height:44px;padding:8px 11px;border:1px solid var(--border);background:var(--input);color:#BAC4D0;cursor:pointer}
+.tools-filters button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#18302D}
+.tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.tools-home .tools-card[data-tool-theme]{display:grid;grid-template-columns:42% minmax(0,1fr);min-height:260px;min-width:0;background:var(--surface);border:1px solid #56606C;border-top:1px solid #56606C}
+.tools-home .tools-card .tools-art{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:22px 16px;min-width:0;background:var(--tool-wash);border-left:3px solid var(--tool-accent);border-bottom:3px solid var(--tool-accent);border-top:3px solid var(--tool-accent)}
+.tools-art img{width:auto;max-width:100%;height:auto;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 8px 8px #0005)}
+.tools-art.sale .art-1{width:172px;max-height:105px}.tools-art.sale .art-2{width:110px;max-height:90px}
+.tools-art.weapons{gap:0}.tools-art.weapons img{position:absolute;width:90%;max-width:220px;height:auto}.tools-art.weapons .art-1{top:-24px}.tools-art.weapons .art-2{bottom:-24px}
+.tools-art.inventory .art-1{width:208px;max-height:164px}.tools-art.inventory .art-2{width:78px;max-height:56px;align-self:flex-start;margin-left:10px}
+.tools-art.loot{display:grid!important;grid-template-columns:1fr 1fr;align-content:center;justify-items:center;gap:8px}
+.tools-art.loot .art-1{width:112px}.tools-art.loot .art-2{width:96px}.tools-art.loot .art-3{width:116px;grid-column:1/-1}
+.tools-home .tools-card .tools-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:20px;background:var(--surface)}
+.tools-tag{font:italic 800 16px/1.15 var(--font-display);color:var(--tool-accent);margin:0 0 8px}
+.tools-copy h3{font-size:clamp(28px,2.45vw,34px);line-height:1.05;margin:0 0 12px;overflow-wrap:normal}
+.tools-description{font-size:16px;line-height:1.5;color:var(--text);margin:0 0 12px}
+.tools-facts{font-size:13px;line-height:1.5;color:#BAC4D0;margin:0 0 18px}
+.tools-copy .btn{min-width:min(100%,240px);font-size:20px;line-height:1.15;min-height:44px;margin-top:auto;padding:12px 20px;white-space:normal}
+
+.tools-intro{margin:7px 0 0;font-size:16px;color:#BAC4D0;line-height:1.6;max-width:1040px}
+.tools-section{padding-top:16px;padding-bottom:32px;scroll-margin-top:110px}
+.tools-section>.eyebrow{margin:0 0 7px}
+.tools-section>h2{margin:0 0 18px;scroll-margin-top:110px}
+.section-intro{font-size:17px;line-height:1.65;color:#C6CED6;max-width:1120px;margin:0 0 22px}
+.tools-compare{width:100%;border-collapse:collapse;font-size:16px;background:var(--surface)}
+.tools-compare th,.tools-compare td{text-align:left;padding:12px 18px;border:1px solid #46505C;line-height:1.5}
+.tools-compare thead th{font:italic 800 19px/1.2 var(--font-display);text-transform:uppercase;color:#DBE1E8;padding-top:14px;padding-bottom:14px}
+.tools-compare tbody th{font-weight:700;border-left:4px solid var(--tool-accent);width:30%}
+.tools-compare tbody th>div{display:flex;align-items:center;gap:16px}
+.tools-compare img{width:54px;height:42px;object-fit:contain;flex-shrink:0}
+.tools-compare a{color:var(--tool-accent);display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.tools-guide ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;list-style:none;margin:0;padding:0}
+.tools-guide li{min-width:0;border:1px solid #56606C;background:var(--surface);padding:20px}
+.step-heading{display:flex;gap:18px;align-items:center;margin-bottom:16px}
+.step-heading b{font:italic 900 36px/1 var(--font-display);color:#DBFF33}
+.step-heading h3{font-size:27px;line-height:1.1}
+.step-body{display:flex;gap:16px;align-items:center}
+.step-body>img{width:84px;height:80px;object-fit:contain;flex-shrink:0}
+.step-body p{font-size:16px;line-height:1.6;margin:0 0 8px;color:#D1D7DE}
+.step-body a{display:inline-flex;min-height:44px;align-items:center;font-size:15px;color:var(--accent);font-weight:700}
+.example-panel{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.7fr);border:1px solid #687789;background:var(--surface)}
+.example-art{padding:24px;background:var(--tool-wash,#322617);border-left:3px solid #FFC56B;border-top:3px solid #FFC56B;border-bottom:3px solid #FFC56B;display:flex;flex-direction:column;justify-content:center}
+.example-art .tools-tag{color:#FFC56B;font-size:19px}
+.example-art h3{font-size:32px;margin-bottom:18px}
+.example-art img{width:216px;max-width:100%;height:auto;object-fit:contain;align-self:center;margin:12px 0;filter:drop-shadow(0 10px 8px #0005)}
+.example-copy{padding:24px;min-width:0}
+.example-results{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:18px}
+.example-results>div+div{border-left:1px solid #56606C;padding-left:24px}
+.example-results h3{font-size:25px;line-height:1.1;color:#55D5F0;margin-bottom:8px}
+.example-results>div+div h3{color:#FFC56B}
+.example-results strong{font:italic 900 clamp(38px,4vw,54px)/1.1 var(--font-display);color:#55D5F0;display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.example-results>div+div strong{color:#FFC56B}
+.example-results p{font-size:15px;color:#DBE1E8;margin:8px 0 0}
+.example-copy>p{font-size:16px;line-height:1.65;margin:14px 0;color:#D1D7DE}
+.example-actions{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.example-actions .btn{--accent:#FFC56B;--accent-strong:#FFD697;font-size:20px;min-height:44px;padding:12px 22px}
+.example-actions>a:not(.btn){color:var(--accent);font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+.example-copy .example-note{font-size:14px;color:#BAC4D0;margin-bottom:0}
+.tools-other-examples{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:#BAC4D0}
+.tools-other-examples a{color:var(--accent);min-height:44px;display:inline-flex;align-items:center}
+.tools-saved-banner{display:flex;align-items:center;gap:24px;padding:20px 24px;background:var(--surface);border:1px solid #56606C}
+.tools-saved-banner>img{width:74px;height:60px;object-fit:contain;flex-shrink:0}
+.tools-saved-banner h2{font-size:30px;line-height:1.1;margin:0 0 10px}
+.tools-saved-banner p{font-size:16px;line-height:1.6;margin:0 0 5px;color:#D1D7DE}
+.tools-saved-banner .tools-storage-note{font-size:14px;color:#BAC4D0;margin:0}
+.tools-saved-content{border:1px solid #56606C;border-top:0;padding:16px 24px 24px;background:var(--surface)}
+.tools-saved-content>p{font-size:14px;color:#BAC4D0;margin:0 0 12px}
+.tools-saved-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tools-saved-list :global(a){padding:14px;min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:6px}
+.tools-saved-list :global(strong){font-size:16px}.tools-saved-list :global(small){font-size:13px;color:#BAC4D0}
+.tools-faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px 24px}
+.tools-faq-grid article{border:1px solid #56606C;border-left:4px solid var(--tool-accent);padding:22px;background:var(--surface);min-width:0}
+.tools-faq-grid h3{font-size:25px;line-height:1.15;margin:0 0 12px}
+.tools-faq-grid p{font-size:16px;line-height:1.7;color:#D1D7DE;margin:0}
+.tools-reference-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.tools-reference-grid>article,.tools-reference-grid>nav{border:1px solid #56606C;border-left:4px solid #DBFF33;padding:22px;background:var(--surface);min-width:0}
+.tools-reference-grid>nav{border-left-color:var(--accent)}
+.tools-reference-grid h3{font-size:27px;line-height:1.1;margin:0 0 12px}
+.tools-reference-grid p{font-size:16px;line-height:1.7;color:#D1D7DE;margin:0 0 14px}
+.tools-source-links{display:flex;gap:12px 24px;flex-wrap:wrap}
+.tools-source-links a{min-height:44px;display:inline-flex;align-items:center;color:var(--accent);font-size:15px}
+.tools-reference-grid nav>a{display:grid;grid-template-columns:minmax(150px,.7fr) 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);min-height:44px;font-size:14px;line-height:1.5}
+.tools-reference-grid nav>a:last-child{border-bottom:0}
+.tools-reference-grid strong{color:var(--accent);font-size:15px}
+.tools-reference-grid span{color:#BAC4D0}
+@media(max-width:1150px){.tools-guide ol{gap:16px}.step-body{align-items:flex-start;gap:12px}.step-body>img{width:60px;height:64px}.tools-guide li{padding:18px}.step-heading{gap:12px}.step-heading h3{font-size:24px}.tools-compare th,.tools-compare td{padding:12px}.tools-compare tbody th>div{gap:10px}.example-copy{padding:20px}.example-results{gap:18px}.example-results>div+div{padding-left:18px}.tools-reference-grid nav>a{grid-template-columns:1fr;gap:3px}}
+@media(max-width:900px){.tools-guide ol{grid-template-columns:1fr}.step-body>img{width:90px;height:80px}.tools-guide li{padding:22px}.example-panel{grid-template-columns:minmax(180px,.65fr) minmax(0,1.35fr)}.example-results{grid-template-columns:1fr;gap:16px}.example-results>div+div{border-left:0;border-top:1px solid #56606C;padding:16px 0 0}.example-art h3{font-size:29px}.tools-saved-list{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.tools-section{padding-top:12px;padding-bottom:28px}.section-intro{font-size:16px}.tools-faq-grid,.tools-reference-grid{grid-template-columns:1fr;gap:16px}.example-panel{grid-template-columns:1fr}.example-art{align-items:center;flex-direction:row;flex-wrap:wrap;gap:12px 20px;border-bottom:1px solid #785831;padding:18px}.example-art .tools-tag{width:100%;text-align:center;margin:0}.example-art h3{font-size:28px;margin:0}.example-art img{width:120px;margin:0}.example-results{grid-template-columns:1fr 1fr;gap:16px}.example-results>div+div{border:0;padding:0 0 0 14px;border-left:1px solid #56606C}.example-results h3{font-size:21px}.example-results strong{font-size:clamp(30px,8vw,36px);white-space:nowrap;overflow-wrap:normal}.example-results p{font-size:13px}.example-copy{padding:18px}.example-actions .btn{font-size:18px}.tools-saved-banner{padding:18px;gap:16px}.tools-saved-banner>img{width:50px;height:44px;align-self:flex-start}.tools-saved-banner h2{font-size:27px}.tools-saved-list{grid-template-columns:1fr}.tools-saved-content{padding:16px 18px}.tools-faq-grid article,.tools-reference-grid>article,.tools-reference-grid>nav{padding:18px}.tools-faq-grid h3{font-size:25px}.tools-compare{display:block;background:none}.tools-compare thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tools-compare tbody{display:grid;gap:14px}.tools-compare tr{display:block;border:1px solid #56606C;background:var(--surface)}.tools-compare tbody th{display:block;width:100%;border:0;border-left:4px solid var(--tool-accent);padding:14px}.tools-compare td{display:flex;gap:14px;border:0;padding:8px 18px;font-size:15px}.tools-compare td[data-label]::before{content:attr(data-label);color:#A4AFBC;flex:0 0 105px;font-size:14px}.tools-compare td:last-child{padding-top:2px;padding-bottom:12px}.tools-guide li{padding:18px}.step-body>img{width:68px;height:70px}.step-heading h3{font-size:27px}.tools-other-examples{gap:2px 16px}.tools-reference-grid nav>a{grid-template-columns:1fr}.tools-intro{font-size:16px}.tools-lead{max-width:720px}}
+@media(max-width:360px){.example-results{grid-template-columns:1fr}.example-results>div+div{border-left:0;border-top:1px solid #56606C;padding:14px 0 0}.tools-saved-banner{gap:12px}.tools-saved-banner>img{width:38px}.step-body>img{width:54px}.tools-compare td[data-label]::before{flex-basis:90px}}
+@media(max-width:1100px) and (min-width:801px){.tools-home .tools-card[data-tool-theme]{grid-template-columns:36% minmax(0,1fr)}.tools-home .tools-card .tools-copy{padding:18px}.tools-art.weapons img{height:auto}.tools-copy h3{font-size:27px}.tools-copy .btn{padding:12px 14px;font-size:17px}}
+@media(max-width:800px){.tools-hero-meta{position:static;margin-top:12px}.tools-grid{grid-template-columns:1fr}.tools-home .tools-card[data-tool-theme]{min-height:250px;grid-template-columns:38% minmax(0,1fr)}.tools-copy h3{font-size:30px}.tools-saved-list{grid-template-columns:1fr 1fr}.tools-section-head{align-items:flex-start}.tools-saved-details summary{flex-wrap:wrap;gap:12px}.tools-saved-open,.tools-saved-close{font-size:17px}.tools-route ol{gap:12px}.tools-route li a{padding:12px;gap:10px}.tools-route span{font-size:21px}}
+@media(max-width:520px){.tools-hero{padding-top:14px;padding-bottom:26px}.tools-hero h1{font-size:44px}.tools-lead{font-size:16px}.tools-hero-meta{gap:4px 16px;font-size:12px}.tools-home h2{font-size:29px}.tools-filters{gap:5px}.tools-filters button{font-size:12px;padding:8px 9px}.tools-section-head{gap:12px;margin-bottom:16px}.tools-grid{gap:18px}.tools-home .tools-card[data-tool-theme]{grid-template-columns:34% minmax(0,1fr);min-height:282px}.tools-home .tools-card .tools-art{padding:16px 8px;gap:12px}.tools-art.sale .art-1{max-height:88px}.tools-art.sale .art-2{max-height:80px}.tools-art.weapons img{height:auto}.tools-art.weapons .art-1{top:32px}.tools-art.weapons .art-2{bottom:32px}.tools-home .tools-card .tools-art.loot{grid-template-columns:1fr!important;gap:10px}.tools-art.loot .art-1{max-height:62px}.tools-art.loot .art-2{max-height:64px}.tools-art.loot .art-3{max-height:62px;grid-column:auto}.tools-art.inventory .art-2{margin-left:0;width:58px}.tools-home .tools-card .tools-copy{padding:18px 14px}.tools-tag{font-size:14px;line-height:1.25}.tools-copy h3{font-size:26px;margin-bottom:10px}.tools-description{font-size:16px}.tools-facts{font-size:12px;margin-bottom:16px}.tools-copy .btn{font-size:17px;padding:11px 14px}.tools-saved-empty{padding:16px;gap:12px}.tools-saved-empty>div{gap:8px}.tools-saved-empty h2,.tools-saved-heading{font-size:24px}.tools-saved-empty p{font-size:13px}.tools-saved-details summary{padding:16px}.tools-saved-details summary>[data-saved-count]{padding-left:56px;margin-top:-8px}.tools-saved-open,.tools-saved-close{margin-left:56px;min-height:36px;display:flex;align-items:center}.tools-saved-details:not([open]) .tools-saved-close{display:none}.tools-saved-details[open] .tools-saved-open{display:none}.tools-saved-list{grid-template-columns:1fr;padding:0 16px 16px}.tools-route ol{grid-template-columns:1fr;gap:10px}.tools-route li a{padding:12px 18px}.tools-route span{font-size:24px}.tools-route .tools-section-head{margin-bottom:12px}.tools-route h2{font-size:26px}.tools-timer{min-height:32px}}
 </style>

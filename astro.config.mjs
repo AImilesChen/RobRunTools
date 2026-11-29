@@ -25,8 +25,18 @@ const gameplayAssets = {
   },
 };
 
+const toolAssets={name:'robrun-tool-assets',hooks:{'astro:build:done':async({dir})=>{
+ const target=new URL('tool-art/',dir);await mkdir(target,{recursive:true});
+ for(const directory of ['item-icons','tool-icons']){
+  const source=new URL('./assets/'+directory+'/',import.meta.url),manifest=JSON.parse(await readFile(new URL('sources.json',source),'utf8'));
+  await Promise.all([...new Set(Object.values(manifest).map(asset=>asset.file))].map(file=>copyFile(new URL(file,source),new URL(file,target))));
+ }
+ await copyFile(new URL('./assets/home-gameplay/mission-equipment.webp',import.meta.url),new URL('equipment-scene.webp',target));
+ await copyFile(new URL('./assets/home-gameplay/mission-sale.webp',import.meta.url),new URL('sale-scene.webp',target));
+}}};
+
 export default defineConfig({
-  integrations: [react(), searchFiles(), ...(homeGameplayEnabled ? [gameplayAssets] : [])],
+  integrations: [react(), searchFiles(), toolAssets, ...(homeGameplayEnabled ? [gameplayAssets] : [])],
   redirects: { '/map/looty-bay': '/map/' },
   site: siteUrl,
 });

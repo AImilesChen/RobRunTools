@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {validatePlan,parsePlan,planUrl} from '../src/lib/tool-plans.mjs';
+const ids=new Set(['a','b']);const plan={version:1,kind:'sale',entries:[{id:'a',qty:2}],adjustment:25};
+test('share state preserves quantity and manual condition across a URL round trip',()=>{const url=new URL(planUrl(plan),'https://example.com');assert.deepEqual(parsePlan(url.searchParams.get('plan'),'sale',ids),plan);});
+test('foreign tools, duplicate or unknown IDs and oversized quantities are rejected',()=>{for(const raw of [{...plan,kind:'loot'},{...plan,entries:[{id:'foreign',qty:1}]},{...plan,entries:[{id:'a',qty:1},{id:'a',qty:2}]},{...plan,entries:[{id:'a',qty:1.5}]},{...plan,entries:[{id:'a',qty:1000001}]},{...plan,adjustment:Infinity},{...plan,adjustment:-1}])assert.throws(()=>validatePlan(raw,'sale',ids));});
+test('untrusted properties are dropped, broken and excessively large JSON rejected',()=>{assert.deepEqual(validatePlan({...plan,url:'javascript:alert(1)',entries:[{id:'a',qty:2,html:'<img onerror=alert(1)>'}]},'sale',ids),plan);assert.throws(()=>parsePlan('{','sale',ids));assert.throws(()=>parsePlan('x'.repeat(12001),'sale',ids));});
+test('weapon plans enforce four selections and no item quantities',()=>{assert.throws(()=>validatePlan({version:1,kind:'weapons',entries:[{id:'a',qty:2}]},'weapons',ids));assert.throws(()=>validatePlan({version:1,kind:'weapons',entries:Array.from({length:5},(_,i)=>({id:String(i),qty:1}))},'weapons',new Set(['0','1','2','3','4'])));});

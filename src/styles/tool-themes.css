@@ -1,0 +1,32 @@
+/* Function colours repeat from the directory to the working result.
+   Game rarity and weapon A/B colours retain their own meaning. */
+[data-tool-theme="sale"]{--tool-accent:#FFC56B;--tool-hover:#FFD697;--tool-wash:#322617;--tool-panel:#29231C;--tool-edge:#785831}
+[data-tool-theme="loot"]{--tool-accent:#55D5F0;--tool-hover:#8CE5F8;--tool-wash:#142D39;--tool-panel:#1A2831;--tool-edge:#376C80}
+[data-tool-theme="weapons"]{--tool-accent:#FF9D7D;--tool-hover:#FFC0AA;--tool-wash:#372322;--tool-panel:#2C2224;--tool-edge:#835046}
+[data-tool-theme="inventory"]{--tool-accent:#C6AAFF;--tool-hover:#DDCAFF;--tool-wash:#2E2442;--tool-panel:#282333;--tool-edge:#705A93}
+[data-tool-theme]{--accent:var(--tool-accent);--accent-strong:var(--tool-hover)}
+
+.tool-page .tool-heading{border-left:5px solid var(--tool-accent);background:linear-gradient(100deg,var(--tool-wash),rgba(20,22,27,.87) 65%),url('/tool-art/equipment-scene.webp') center 48%/cover}
+.tool-page .tool-heading h1{color:var(--tool-accent)}
+.tool-page .tool-tab{background:var(--tool-wash);border-color:var(--tool-edge);color:var(--tool-accent);border-bottom:3px solid var(--tool-edge)}
+.tool-page .tool-tab:hover{border-color:var(--tool-accent)}
+.tool-page .tool-tab.active{background:var(--tool-accent);color:#14161B;border-color:var(--tool-accent)}
+.tool-page .tool-list-panel,.tool-page .inventory-stage{border-top:3px solid var(--tool-edge)}
+.tool-page .tool-results{background:var(--tool-wash);border-color:var(--tool-edge);border-top:4px solid var(--tool-accent)}
+.tool-page .tool-results>h2,.tool-page .tool-results .tool-panel-header{color:var(--tool-accent)}
+.tool-page .tool-breakdown>div,.tool-page .tool-result-group{border-color:var(--tool-edge)}
+.tool-page .tool-breakdown dt{color:#C4CCD6}
+.tool-page .tool-example{background:var(--tool-wash);border-color:var(--tool-edge);border-left:4px solid var(--tool-accent)}
+.tool-page .tool-plan-bar{background:var(--tool-panel);border-color:var(--tool-edge)}
+.tool-page .weapon-verdict{background:var(--tool-wash);border-color:var(--tool-edge);border-left:5px solid var(--tool-accent)}
+.tool-page .weapon-verdict h2{color:var(--tool-accent)}
+.tool-page .weapon-card.winner{box-shadow:none;border-width:2px;border-color:#68C4F8}
+.tool-page .weapon-card.b.winner{border-color:#FFAE72}
+.tool-page .inventory-metrics>div{background:var(--tool-panel);border-color:var(--tool-edge)}
+.tool-page .inventory-metrics strong{color:var(--tool-accent)}
+.tool-page .inventory-tile{background:#282735}
+.tool-page .tool-mobile-summary{background:var(--tool-wash);border-color:var(--tool-edge);border-top-color:var(--tool-accent)}
+
+/* The directory uses neutral text panels and functional artwork colours. */
+.tools-home .tools-card:hover{border-color:var(--tool-accent)}
+.tools-home .tools-saved-list a[data-tool-theme]{background:var(--tool-wash);border:1px solid var(--tool-edge);border-left:3px solid var(--tool-accent)}

@@ -1,0 +1,94 @@
+{
+  "items": 580,
+  "inventoryItems": 499,
+  "weapons": 46,
+  "containers": 19,
+  "levels": [
+    {
+      "level": 1,
+      "goods": 0,
+      "cargo": 0
+    },
+    {
+      "level": 2,
+      "goods": 0.1,
+      "cargo": 0.05
+    },
+    {
+      "level": 3,
+      "goods": 0.2,
+      "cargo": 0.1
+    },
+    {
+      "level": 4,
+      "goods": 0.35,
+      "cargo": 0.15
+    },
+    {
+      "level": 5,
+      "goods": 0.5,
+      "cargo": 0.25
+    }
+  ],
+  "cargoSample": [
+    {
+      "id": "bank_cash_bag",
+      "label": "Bank Money Bag",
+      "rare": "Legendary",
+      "takeTime": 500,
+      "arrestCoinsReward": 15000,
+      "exchangeCoinsReward": 60000,
+      "openWorkbenchTypeFunc": "common_workbench",
+      "openTime": 1800000,
+      "carryType": "Hands",
+      "breakBreakableCollidersOnFalling": false,
+      "exchangeCumulativePoints": 1,
+      "exchangeTime": 0
+    },
+    {
+      "id": "bush_growing_1",
+      "label": "Growing Bush",
+      "rare": "Uncommon",
+      "takeTime": 500,
+      "arrestCoinsReward": 5000,
+      "exchangeCoinsReward": 20000,
+      "openWorkbenchTypeFunc": null,
+      "openTime": 300000,
+      "carryType": "Bushes",
+      "breakBreakableCollidersOnFalling": false,
+      "exchangeCumulativePoints": 1,
+      "exchangeTime": 0,
+      "cumulativeCargoFunc": "bush_growing_1",
+      "cargoChargeWorkbenchTypeFunc": "garden_bed"
+    }
+  ],
+  "itemSample": [
+    {
+      "id": "jp7_m1",
+      "label": "JP-7 Mk1",
+      "type": "Smg",
+      "basePrice": 29000,
+      "sellPriceModifierFunc": "common",
+      "stackSize": 1,
+      "rarity": "Epic",
+      "isSellAvailable": true,
+      "inventoryLines": 0,
+      "pocketCount": 0,
+      "durability": 3,
+      "cellsSize": {
+        "countX": 3,
+        "countY": 2
+      },
+      "isKey": false,
+      "weaponFunc": "jp_7_m_1"
+    }
+  ],
+  "armor": [
+    {
+      "id": "armor_1_mk_1",
+      "label": "armor 1 mk 1",
+      "segmentsCount": 1,
+      "blockingRate": 0
+    }
+  ]
+}

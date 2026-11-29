@@ -1,0 +1,9 @@
+---
+const {title='Choose your loot',inventory=false}=Astro.props;
+---
+<section class="tool-panel tool-pick-panel" data-tool-catalog data-inventory-only={inventory?'true':'false'} aria-label="Choose items">
+ <div class="tool-panel-header"><h2>{title}</h2><span class="tool-muted" data-catalog-count></span></div>
+ <div class="tool-filters"><label>Find an item<input type="search" data-catalog-search placeholder="Search by name…" autocomplete="off"/></label><div class="catalog-filter-pair"><label>Category<select data-category><option value="">All categories</option></select></label><label>Rarity<select data-rarity><option value="">All rarities</option><option value="common">Common</option><option value="uncommon">Uncommon</option><option value="epic">Epic</option><option value="legendary">Legendary</option></select></label></div><label>Quantity to add<input type="number" data-add-qty min="1" max="1000000" step="1" value="1"/></label></div>
+ <p class="tool-status" data-catalog-feedback role="status" aria-live="polite"></p><div class:list={['tool-catalog',{'inventory-catalog':inventory}]} data-catalog-grid></div><div class="tool-catalog-footer"><span class="tool-muted" data-shown></span><button type="button" class="tool-button" data-more>Show more</button></div>
+</section>
+<style>.catalog-filter-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}.catalog-filter-pair label{min-width:0}.catalog-filter-pair select{font-size:14px;padding:10px 6px}</style>
