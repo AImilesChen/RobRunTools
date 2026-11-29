@@ -1,0 +1,14 @@
+import {toolItems,toolData} from './tool-data';
+import items from '../data/items.json';
+import {weaponCatalog} from './weapon-catalog';
+import {buildLootRankings,rankItems,rankingPaths,rankingPageSize,rankingPageUrl} from './ranking-model.mjs';
+export {rankingPaths,rankingPageSize,rankingPageUrl};
+export const lootRankings=buildLootRankings(toolItems,items);
+export const weaponRankings=weaponCatalog.map(w=>({...w,categoryLabel:w.classLabel,area:w.width&&w.height?w.width*w.height:null,stack:1,favoriteId:w.catalogId}));
+export const rankingBoards=[
+ {id:'value',label:'Item value',href:rankingPaths.value,art:'/tool-art/gold_bar_1.webp',color:'#ffcb70'},
+ {id:'space',label:'Value per slot',href:rankingPaths.space,art:'/tool-art/ring_7.webp',color:'#64d9f2'},
+ {id:'weapons',label:'Weapon stats',href:rankingPaths.weapons,art:'/tool-art/cb45_m1.webp',color:'#ff9c7d'},
+];
+export const defaultRankingState=(board:string)=>({q:'',category:'all',rarity:'all',size:'all',stackable:false,favorites:false,level:1,stackMode:'single',sort:board==='weapons'?'dps':board==='space'?'space':'sale',dir:'desc',view:'table',mk:'all'});
+export const initialRanking=(board:string)=>rankItems(board==='weapons'?weaponRankings:lootRankings,defaultRankingState(board),toolData.levels,[],board==='weapons');

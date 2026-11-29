@@ -40,7 +40,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 </style>
 
 <script>
-  import items from '../data/items.json';
+  import baseItems from '../data/items.json';
+  import {variantCatalogItems} from '../lib/ranking-variants';
+  const items=[...baseItems,...variantCatalogItems];
   import { priceRange } from '../lib/item-value';
   import { locationRecords, locationRecordUrl } from '../lib/location-records';
   import { tools, guides } from '../lib/site-catalog';

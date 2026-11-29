@@ -3,6 +3,7 @@ import { homeGameplayEnabled } from './home-game-media.mjs';
 import homeMedia from '../../assets/home-gameplay/sources.json';
 import catalogMedia from '../../assets/item-icons/sources.json';
 import supplementalMedia from '../../assets/item-icons/supplemental.json';
+import {variantCatalogItems,variantById} from './ranking-variants';
 
 export type CatalogItem = (typeof itemData)[number];
 
@@ -30,10 +31,10 @@ export function compareReferencePrice(a: CatalogItem, b: CatalogItem) {
   return (referencePrice(b) ?? -1) - (referencePrice(a) ?? -1) || a.name.localeCompare(b.name);
 }
 
-export const catalogItems = [...itemData].sort(compareReferencePrice);
+export const catalogItems = [...itemData,...variantCatalogItems].sort(compareReferencePrice);
 
 const categoryIndex = new Map<string, { slug: string; label: string; count: number }>();
-for (const item of itemData) {
+for (const item of catalogItems) {
   const category = categoryIndex.get(item.category);
   if (category) category.count++;
   else categoryIndex.set(item.category, { slug: item.category, label: item.categoryName, count: 1 });
@@ -42,6 +43,8 @@ for (const item of itemData) {
 export const catalogCategories = [...categoryIndex.values()].sort((a, b) => a.label.localeCompare(b.label));
 
 export function catalogItemArt(item: CatalogItem): CatalogArt | null {
+  const variant=variantById.get(item.id);
+  if(variant)return {src:variant.art,width:variant.artWidth,height:variant.artHeight};
   const icon = catalogMedia[item.id as keyof typeof catalogMedia];
   if (icon) return { src: homeGameplayEnabled ? '/catalog-art/' + icon.file : icon.source, width: icon.width, height: icon.height };
   const supplemental = supplementalMedia[item.id as keyof typeof supplementalMedia];

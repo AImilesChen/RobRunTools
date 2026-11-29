@@ -1,0 +1,20 @@
+---
+const {item:i,rank=1,weapon=false,card=false,space=false,full=false}=Astro.props;
+const money=(n:number|null)=>n==null?'Unknown':'$'+n.toLocaleString('en-US',{maximumFractionDigits:2});
+const metric=weapon?i.metric:space?(full?i.full:i.single):i.sale;
+const secondary=weapon?`${i.range} m full damage`:space?`${money(i.sale)} each`:`${money(i.single)} / cell`;
+---
+{card?<article class="rank-card" data-rank-card={i.id} style={`--item-rarity:var(--rarity-${i.rarity})`}>
+ <div class="rank-card-top"><span data-rank-position>#{rank}</span><button type="button" data-rank-favorite={i.favoriteId} aria-label={`Favorite ${i.name}`} aria-pressed="false" disabled>Save</button></div>
+ <a href={i.url} data-rank-detail class="rank-card-picture"><img src={i.art} alt={i.name} data-rank-art width="220" height="140" loading="lazy"/></a>
+ <div class="rank-card-copy"><h3><a href={i.url} data-rank-detail data-rank-name>{i.name}</a></h3><p data-rank-rarity class="rank-rarity">{i.rarity}</p><strong data-rank-metric class="rank-metric">{weapon?metric:money(metric)}</strong><small data-rank-secondary>{secondary}</small><p data-rank-footprint>{weapon?`${i.classLabel} · Mk${i.mk}`:`${i.width} × ${i.height} cells · max stack ${i.stack}`}</p><label class="rank-pick"><input type="checkbox" data-rank-pick={i.id} aria-label={`Select ${i.name}`} disabled/><span>Pick {weapon?'weapon':'item'}</span></label></div>
+</article>:<tr data-rank-row={i.id} style={`--item-rarity:var(--rarity-${i.rarity})`}>
+ <td class="rank-position" data-rank-position>{rank}</td>
+ <th scope="row"><div class="rank-item-name"><a href={i.url} data-rank-detail><img src={i.art} alt="" data-rank-art width="72" height="60" loading="lazy"/></a><div><a href={i.url} data-rank-detail data-rank-name>{i.name}</a><span class="rank-mobile-rarity rank-rarity" data-rank-mobile-rarity>{i.rarity}</span><span class="rank-mobile-meta" data-rank-footprint>{weapon?`${i.classLabel} · Mk${i.mk}`:`${i.width} × ${i.height} · max stack ${i.stack}`}</span><button type="button" data-rank-favorite={i.favoriteId} aria-label={`Favorite ${i.name}`} aria-pressed="false" disabled>Save</button></div></div></th>
+ <td class="rank-main-number"><strong data-rank-metric>{weapon?metric:money(metric)}</strong><span class="rank-mobile-secondary" data-rank-secondary>{secondary}</span></td>
+ <td class="rank-secondary-column" data-rank-other>{weapon?`${i.shot} / shot`:space?money(i.sale):money(full?i.full:i.single)}</td>
+ <td class="rank-size-column" data-rank-size>{weapon?`${i.range} m`:`${i.width} × ${i.height}`}</td>
+ <td class="rank-stack-column" data-rank-stack>{weapon?i.magazine:i.stack}</td>
+ <td class="rank-rarity-column"><span class="rank-rarity" data-rank-rarity>{i.rarity}</span></td>
+ <td class="rank-pick-column"><label class="rank-pick"><input type="checkbox" data-rank-pick={i.id} aria-label={`Select ${i.name}`} disabled/><span class="rank-sr">Select {i.name}</span></label></td>
+</tr>}

@@ -9,6 +9,7 @@ import CatalogItemCard from '../../components/CatalogItemCard.astro';
 import { catalogItemArt, catalogItems, itemRarities } from '../../lib/catalog-items';
 import '../../styles/catalog-items.css';
 import { profilePlaces } from '../../lib/map-data';
+import {variantCatalogItems,variantById} from '../../lib/ranking-variants';
 
 type Item = (typeof items)[number];
 type Weapon = (typeof weaponCatalog)[number];
@@ -21,18 +22,19 @@ const rarityColor: Record<string, string> = {
   exotic: '#E91E76',
 };
 export async function getStaticPaths() {
-  return items.map((item) => ({
+  return [...items,...variantCatalogItems].map((item) => ({
     params: { slug: item.slug },
     props: { item, weapon: weaponByCatalogId.get(item.id) ?? null },
   }));
 }
 
 const { item, weapon } = Astro.props as { item: Item; weapon: Weapon | null };
+const referenceItem=variantById.get(item.id);
 
 const color = item.rarity ? rarityColor[item.rarity] : '#8A8F98';
 
 const hasPrice = item.priceMin !== null || item.priceMax !== null;
-const lootUrl = weapon ? `/tools/loot-calculator/?add=${encodeURIComponent(weapon.id)}&qty=1` : `/tools/loot-calculator/?item=${encodeURIComponent(item.id)}`;
+const lootUrl = weapon || referenceItem ? `/tools/loot-calculator/?add=${encodeURIComponent(weapon?.id||referenceItem!.id)}&qty=1` : `/tools/loot-calculator/?item=${encodeURIComponent(item.id)}`;
 const categoryUrl = '/items/category/' + item.category + '/';
 const imageReference = catalogItemArt(item)?.reference;
 const relatedItems = catalogItems.filter(candidate => candidate.category === item.category && candidate.name !== item.name).slice(0, 4);
@@ -47,7 +49,7 @@ const relatedLocations = profilePlaces.filter(place => place.profile!.itemIds.in
       </nav>
 
       <div class="detail-grid">
-        {weapon ? <div class="weapon-detail-picture"><img src={weapon.art} alt={weapon.name} width="300" height="230"/></div> : <ItemPicture item={item} large priority />}
+        {weapon || referenceItem ? <div class="weapon-detail-picture"><img src={(weapon||referenceItem)!.art} alt={item.name} width="300" height="230"/></div> : <ItemPicture item={item} large priority />}
         <div class="detail-info">
           <p class="eyebrow">// {item.categoryName}</p>
           <h1 class="detail-title">{item.name}</h1>
@@ -58,9 +60,9 @@ const relatedLocations = profilePlaces.filter(place => place.profile!.itemIds.in
             <span class="tag">{item.categoryName}</span>
           </div>
           <div class="price-box">
-            <span class="price-label">{weapon ? 'Black Market buy reference' : 'Listed price'}</span>
+            <span class="price-label">{weapon ? 'Black Market buy reference' : referenceItem ? 'Fence base sale reference · Notoriety 1' : 'Listed price'}</span>
             <span class="price-value">{weapon ? (weapon.buyPrice===null?'Unknown':'$'+weapon.buyPrice.toLocaleString('en-US')) : priceRange(item.priceMin, item.priceMax)}</span>
-            <p class="price-note">{weapon ? 'Purchase reference, separate from Fence sale income.' : hasPrice ? 'Reference value from the listed source. Actual sale values may differ.' : 'The current source provides no usable price.'} <a href={item.url}>View source ↗</a></p>
+            <p class="price-note">{weapon ? 'Purchase reference, separate from Fence sale income.' : referenceItem ? 'This specific variant uses the inventory dataset’s base sale value. Full and cumulative variants are separate records.' : hasPrice ? 'Reference value from the listed source. Actual sale values may differ.' : 'The current source provides no usable price.'} <a href={item.url}>View source ↗</a></p>
           </div>
           {weapon && <p class="weapon-sale-base">Fence base · {weapon.sellBase===null?'Unknown':'$'+weapon.sellBase.toLocaleString('en-US')} before Notoriety. <a href={`/tools/sale-calculator/?add=${weapon.id}&qty=1`}>Estimate sale ↗</a></p>}
           <div class="detail-actions">
@@ -73,6 +75,7 @@ const relatedLocations = profilePlaces.filter(place => place.profile!.itemIds.in
 
       {relatedLocations.length > 0 && <section class="source-card"><h2 class="block-title">Related location references</h2><p class="price-note">These building references mention this item or tool. They do not guarantee current loot or availability.</p><ul>{relatedLocations.map(place=><li><a href={`/locations/${place.slug}/`}>{place.name} · {place.district} →</a></li>)}</ul></section>}
       {weapon && <WeaponStats weapon={weapon}/>}
+      {referenceItem && <section class="source-card"><h2 class="block-title">Plan this exact variant</h2><p>{referenceItem.width} × {referenceItem.height} cells · maximum stack {referenceItem.stack} · game 0.7.0, build 4055 · dataset reviewed 2026-11-28.</p><p>Purchase reference: {referenceItem.buyPrice===null?'Unknown':'$'+referenceItem.buyPrice.toLocaleString('en-US')}. Buying and selling use separate values.</p><div class="detail-actions"><a class="btn" href={`/tools/sale-calculator/?add=${referenceItem.id}&qty=1`}>Calculate sale</a><a class="btn btn-dark" href={`/tools/inventory/?add=${referenceItem.id}&qty=1`}>Pack in a bag</a><a href="/rankings/">Back to rankings</a></div></section>}
 
       <section class="source-card">
         <p class="eyebrow">// SOURCE</p>

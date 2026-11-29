@@ -1,0 +1,5 @@
+---
+import RankingsHub from '../../../components/RankingsHub.astro';
+export function getStaticPaths(){return [{params:{board:'item-value'},props:{board:'value'}},{params:{board:'value-per-slot'},props:{board:'space'}},{params:{board:'weapons'},props:{board:'weapons'}}];}
+---
+<RankingsHub board={Astro.props.board}/>

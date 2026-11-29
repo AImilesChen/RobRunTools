@@ -1,0 +1,6 @@
+---
+import RankingsHub from '../../../components/RankingsHub.astro';
+import {initialRanking,rankingPageSize} from '../../../lib/ranking-data';
+export function getStaticPaths(){return Array.from({length:Math.ceil(initialRanking('overview').length/rankingPageSize)-1},(_,i)=>({params:{page:String(i+2)},props:{initialPage:i+2}}));}
+---
+<RankingsHub initialPage={Astro.props.initialPage}/>

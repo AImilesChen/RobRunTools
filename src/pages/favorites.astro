@@ -154,7 +154,9 @@ import { communityItemImageBase } from '../lib/game-media.mjs';
 </style>
 
 <script>
-  import items from '../data/items.json';
+  import baseItems from '../data/items.json';
+  import {variantCatalogItems,variantById} from '../lib/ranking-variants';
+  const items=[...baseItems,...variantCatalogItems];
 
   const rarityColor: Record<string, string> = {
     common: '#92989B',
@@ -232,12 +234,13 @@ import { communityItemImageBase } from '../lib/game-media.mjs';
       icon.style.background = bg;
       icon.style.color = color;
       icon.querySelector('.f-initial')!.textContent = i.name.charAt(0);
-      if (imageBase) {
+      if (imageBase || variantById.has(i.id)) {
         const image = document.createElement('img');
-        image.src = `${imageBase}${encodeURIComponent(i.id)}.webp`;
+        image.src = variantById.get(i.id)?.art || `${imageBase}${encodeURIComponent(i.id)}.webp`;
         image.loading = 'lazy';
         image.alt = '';
-        image.addEventListener('error', () => image.remove());
+        image.addEventListener('load',()=>{(icon.querySelector('.f-initial') as HTMLElement).hidden=true;});
+        image.addEventListener('error', () => {image.remove();(icon.querySelector('.f-initial') as HTMLElement).hidden=false;});
         icon.prepend(image);
       }
       const remove = div.querySelector<HTMLButtonElement>('.f-del')!;
