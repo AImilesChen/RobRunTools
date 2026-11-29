@@ -1,0 +1,10 @@
+---
+import { Image } from 'astro:assets';
+import { guideArt, guideScenes } from '../lib/guide-art';
+interface Props { art: string[]; label?: string; eager?: boolean; }
+const { art, label = '', eager = false } = Astro.props;
+const scene = art.length === 1 && guideScenes.has(art[0]);
+---
+<div class:list={['guide-art', { 'guide-art-scene': scene, 'guide-art-multiple': art.length > 1 }]} style={`--art-count:${art.length}`} aria-hidden={label ? undefined : 'true'}>
+  {art.map((key, i) => <Image src={guideArt[key as keyof typeof guideArt]} width={scene ? 1000 : 240} alt={i === 0 ? label : ''} loading={eager ? 'eager' : 'lazy'} decoding="async" />)}
+</div>

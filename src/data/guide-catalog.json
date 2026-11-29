@@ -1,0 +1,272 @@
+{
+  "articles": [
+    {
+      "slug": "beginner-guide",
+      "href": "/guides/beginner-guide/",
+      "title": "Your first hour in ROB RUN",
+      "category": "start",
+      "summary": "From the introduction to your first loot run, sale and safe return.",
+      "art": [
+        "prisonScene"
+      ],
+      "reviewedAt": "2026-11-29"
+    },
+    {
+      "slug": "where-to-sell-loot",
+      "href": "/guides/where-to-sell-loot/",
+      "title": "Where to sell your loot",
+      "category": "money",
+      "summary": "Find buyers, compare reference payouts and collect your money safely.",
+      "art": [
+        "gold",
+        "cash",
+        "cargo"
+      ],
+      "reviewedAt": "2026-11-29"
+    },
+    {
+      "slug": "roles-and-controls",
+      "href": "/guides/roles-and-controls/",
+      "title": "Civilian, Criminal or Police?",
+      "category": "combat",
+      "summary": "Understand your role, check your bindings and choose what to risk.",
+      "art": [
+        "policeScene"
+      ],
+      "reviewedAt": "2026-11-29"
+    },
+    {
+      "slug": "leave-looty-bay",
+      "href": "/guides/leave-looty-bay/",
+      "title": "Leave Looty Bay safely",
+      "category": "maps",
+      "summary": "Plan your exit, buyer stop and return before loading your bag.",
+      "art": [
+        "cityMap"
+      ],
+      "reviewedAt": "2026-11-29"
+    },
+    {
+      "slug": "server-lifetime-and-wipe",
+      "href": "/guides/server-lifetime-and-wipe/",
+      "title": "Understand your server’s Lifetime",
+      "category": "servers",
+      "summary": "Read elapsed age, estimate your raid time and plan around the seven-day rule.",
+      "art": [
+        "radio",
+        "watch"
+      ],
+      "reviewedAt": "2026-11-29"
+    },
+    {
+      "slug": "connection-errors",
+      "href": "/troubleshooting/",
+      "title": "Fix connection and startup problems",
+      "category": "help",
+      "summary": "Separate public service information, your network and Steam authentication.",
+      "art": [
+        "console"
+      ],
+      "reviewedAt": "2026-11-29"
+    },
+    {
+      "slug": "make-your-first-money",
+      "href": "/guides/make-your-first-money/",
+      "title": "Make your first money in ROB RUN",
+      "category": "money",
+      "summary": "Plan a short earning loop and understand what a headline value leaves out.",
+      "art": [
+        "gold",
+        "camera"
+      ],
+      "reviewedAt": "2026-11-29"
+    },
+    {
+      "slug": "notoriety-and-prices",
+      "href": "/guides/notoriety-and-prices/",
+      "title": "How Notoriety changes a sale",
+      "category": "money",
+      "summary": "Compare item and cargo sale bonuses without mixing their channels.",
+      "art": [
+        "cash",
+        "gold"
+      ],
+      "reviewedAt": "2026-11-29"
+    },
+    {
+      "slug": "cash-and-banking",
+      "href": "/guides/cash-and-banking/",
+      "title": "Cash, banking and laundering",
+      "category": "money",
+      "summary": "Separate carried cash, your bank balance and the sale estimate.",
+      "art": [
+        "cash"
+      ],
+      "reviewedAt": "2026-11-29"
+    },
+    {
+      "slug": "gear-and-bags",
+      "href": "/guides/gear-and-bags/",
+      "title": "Choose gear and pack your bag",
+      "category": "combat",
+      "summary": "Compare weapons for a situation and check what actually fits.",
+      "art": [
+        "backpack",
+        "rifleA"
+      ],
+      "reviewedAt": "2026-11-29"
+    },
+    {
+      "slug": "death-and-arrest",
+      "href": "/guides/death-and-arrest/",
+      "title": "Death, surrender and arrest",
+      "category": "maps",
+      "summary": "Understand the differences between your bag, equipped gear and location.",
+      "art": [
+        "prisonMap"
+      ],
+      "reviewedAt": "2026-11-29"
+    },
+    {
+      "slug": "system-requirements",
+      "href": "/system-requirements/",
+      "title": "ROB RUN PC system requirements",
+      "category": "help",
+      "summary": "Compare your CPU, graphics, memory and storage with the official specification.",
+      "art": [
+        "console"
+      ],
+      "reviewedAt": "2026-11-29"
+    },
+    {
+      "slug": "install-and-launch",
+      "href": "/guides/install-and-launch/",
+      "title": "Install and launch ROB RUN",
+      "category": "help",
+      "summary": "Check Steam, updates and game files before diagnosing a failed first launch.",
+      "art": [
+        "console",
+        "camera"
+      ],
+      "reviewedAt": "2026-11-29"
+    },
+    {
+      "slug": "crashes-and-freezes",
+      "href": "/guides/crashes-and-freezes/",
+      "title": "Fix crashes and freezing",
+      "category": "help",
+      "summary": "Record the failure point, verify files and prepare a useful report.",
+      "art": [
+        "console",
+        "radio"
+      ],
+      "reviewedAt": "2026-11-29"
+    },
+    {
+      "slug": "fps-and-settings",
+      "href": "/guides/fps-and-settings/",
+      "title": "Low FPS, mouse stutter and settings",
+      "category": "help",
+      "summary": "Distinguish low frame rate from the documented mouse-movement stutter.",
+      "art": [
+        "console",
+        "backpack"
+      ],
+      "reviewedAt": "2026-11-29"
+    },
+    {
+      "slug": "error-codes",
+      "href": "/error-codes/",
+      "title": "ROB RUN error codes",
+      "category": "help",
+      "summary": "Find an official code and start with the matching check.",
+      "art": [
+        "console",
+        "radio"
+      ],
+      "reviewedAt": "2026-11-29"
+    }
+  ],
+  "categories": [
+    {
+      "id": "start",
+      "label": "Getting started",
+      "title": "First steps",
+      "art": [
+        "motelScene"
+      ],
+      "questions": [
+        "How do I start?",
+        "What should I learn first?"
+      ],
+      "theme": "start"
+    },
+    {
+      "id": "money",
+      "label": "Money",
+      "title": "Money & trading",
+      "art": [
+        "gold",
+        "cash"
+      ],
+      "questions": [
+        "Where do I sell loot?",
+        "How does Notoriety work?"
+      ],
+      "theme": "money"
+    },
+    {
+      "id": "combat",
+      "label": "Combat",
+      "title": "Roles & combat",
+      "art": [
+        "rifleA",
+        "rifleB"
+      ],
+      "questions": [
+        "Civilian, Criminal or Police?",
+        "Which gear fits my run?"
+      ],
+      "theme": "combat"
+    },
+    {
+      "id": "maps",
+      "label": "Maps",
+      "title": "Maps & escape",
+      "art": [
+        "worldMap"
+      ],
+      "questions": [
+        "How do I leave Looty Bay?",
+        "What happens after arrest?"
+      ],
+      "theme": "maps"
+    },
+    {
+      "id": "servers",
+      "label": "Servers",
+      "title": "Servers & wipe",
+      "art": [
+        "radio"
+      ],
+      "questions": [
+        "What is Server Lifetime?",
+        "When is my Federal Raid?"
+      ],
+      "theme": "servers"
+    },
+    {
+      "id": "help",
+      "label": "Troubleshooting",
+      "title": "Fix a problem",
+      "art": [
+        "console"
+      ],
+      "questions": [
+        "Can’t connect?",
+        "Crashing or low FPS?"
+      ],
+      "theme": "help"
+    }
+  ]
+}

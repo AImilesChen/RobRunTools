@@ -1,0 +1,14 @@
+---
+import GuideArt from './GuideArt.astro';
+import { categoryFor, readingMinutes, guideBySlug, guideErrorCodes } from '../lib/guides';
+const { guide, index, hidden = false } = Astro.props;
+const category = categoryFor(guide.category);
+const full = guideBySlug(guide.slug)!;
+const errorAliases = guide.slug === 'error-codes' ? guideErrorCodes.map(c => c.code + ' ' + c.code.replaceAll('-', '') + ' ' + c.meaning).join(' ') : '';
+---
+<article class:list={['guide-card', `guide-tone-${guide.category}`]} hidden={hidden} data-guide-row data-guide-category={guide.category} data-guide-search={`${guide.title} ${guide.summary} ${category.label} ${guide.slug} ${errorAliases}`} data-guide-order={index} data-guide-updated={guide.reviewedAt}>
+  <a href={guide.href} class="guide-card-link">
+    <GuideArt art={guide.art}/>
+    <div class="guide-card-copy"><span class="guide-kicker">{category.label}</span><h3>{guide.title}</h3><p>{guide.summary}</p><div class="guide-card-meta"><span>{readingMinutes(full)} min read</span><span>Reviewed {guide.reviewedAt}</span></div><span class="guide-read">Read guide ↗</span></div>
+  </a>
+</article>

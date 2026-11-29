@@ -11,9 +11,11 @@ interface Props {
   description: string;
   noindex?: boolean;
   shareImage?: string;
+  pageType?: 'website' | 'article';
+  shareImageAlt?: string;
 }
 
-const { title, description, noindex = false, shareImage: pageShareImage } = Astro.props;
+const { title, description, noindex = false, shareImage: pageShareImage, pageType = 'website', shareImageAlt = 'ROB RUN Companion brand mark' } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isHome = path === '/';
 const canonical = canonicalUrl(Astro.url.pathname);
@@ -24,7 +26,7 @@ const links = [
   { href: '/locations', label: 'Locations', detail: 'Search Looty Bay point records and regional place guides.', scene: 'terrain' },
   { href: '/tools', label: 'Tools', detail: 'Estimate item values, compare weapons or set a manual timer.', scene: 'equipment' },
   { href: '/servers', label: 'Servers', detail: 'Find a State ID, calculate its Federal Raid and save your timer.', scene: 'terrain' },
-  { href: '/guides', label: 'Guides', detail: 'Start with the beginner reference or look up a term.', scene: 'city' },
+  { href: '/guides', label: 'Guides', detail: 'Learn your next run, check game rules or fix a technical problem.', scene: 'city' },
 ];
 const menu = [
   ...links,
@@ -60,12 +62,12 @@ const preview = menuEntries.find(entry => active(entry.href)) ?? menuEntries[0];
     <link rel="icon" sizes="32x32" type="image/png" href="/brand/rr-32.png" />
     <link rel="icon" sizes="48x48" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-touch-icon.png" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={pageType} />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={shareImage} />
-    <meta property="og:image:alt" content="ROB RUN Companion brand mark" />
+    <meta property="og:image:alt" content={shareImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>

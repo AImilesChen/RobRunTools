@@ -1,0 +1,117 @@
+"""Check generated guide routes, source contracts, SEO and local link targets."""
+import json
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parent.parent
+DIST = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'dist'
+data = json.loads((ROOT / 'src/data/guides.json').read_text(encoding='utf-8'))
+catalog = json.loads((ROOT / 'src/data/guide-catalog.json').read_text(encoding='utf-8'))
+slugs = {g['slug'] for g in data['articles']}
+assert len(slugs) == len(data['articles']) == 16
+assert {g['slug'] for g in catalog['articles']} == slugs
+assert all(any(g['category'] == c['id'] for g in data['articles']) for c in catalog['categories'])
+
+
+class Page(HTMLParser):
+    def __init__(self, html):
+        super().__init__()
+        self.links, self.assets, self.ids, self.h1, self.schemas = [], [], [], 0, []
+        self.canonical, self.description, self.script = None, None, None
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if 'id' in a:
+            self.ids.append(a['id'])
+        if tag == 'h1':
+            self.h1 += 1
+        if tag == 'a' and a.get('href'):
+            self.links.append(a['href'])
+        if tag == 'img':
+            assert 'alt' in a, 'Image missing alt attribute'
+        if tag in ('img', 'script') and a.get('src', '').startswith('/'):
+            self.assets.append(a['src'])
+        if tag == 'link' and a.get('rel') == 'stylesheet':
+            self.assets.append(a['href'])
+        if tag == 'link' and a.get('rel') == 'canonical':
+            self.canonical = a['href']
+        if tag == 'meta' and a.get('name') == 'description':
+            self.description = a['content']
+        if tag == 'script' and a.get('type') == 'application/ld+json':
+            self.script = ''
+
+    def handle_data(self, text):
+        if self.script is not None:
+            self.script += text
+
+    def handle_endtag(self, tag):
+        if tag == 'script' and self.script is not None:
+            self.schemas.append(json.loads(self.script))
+            self.script = None
+
+
+def file_for(path):
+    f = DIST / unquote(path).lstrip('/')
+    return f / 'index.html' if f.is_dir() else f
+
+
+routes = ['/guides/', '/guides/page/2/', '/guides/page/3/'] + [g['href'] for g in data['articles']]
+sitemap = (DIST / 'sitemap.xml').read_text(encoding='utf-8')
+robots = (DIST / 'robots.txt').read_text(encoding='utf-8')
+assert 'Disallow: /\n' not in robots
+assert 'https://robrun.win/sitemap.xml' in robots
+results, all_assets, all_links = [], set(), set()
+for route in routes:
+    html = file_for(route).read_text(encoding='utf-8')
+    page = Page(html)
+    assert page.h1 == 1, (route, page.h1)
+    assert len(page.ids) == len(set(page.ids)), (route, 'Duplicate IDs')
+    assert page.canonical == 'https://robrun.win' + route, route
+    assert page.description and 40 <= len(page.description) <= 220, route
+    assert '<loc>https://robrun.win' + route + '</loc>' in sitemap, route
+    assert 'name="robots" content="noindex"' not in html, route
+    assert any(s['@type'] == 'BreadcrumbList' for s in page.schemas), route
+    guide = next((g for g in data['articles'] if g['href'] == route), None)
+    if guide:
+        assert all(s in data['sources'] for s in guide['sources'])
+        assert all(s in slugs and s != guide['slug'] for s in guide['related'])
+        assert len(guide['sections']) >= 4 and len(guide['faq']) >= 3
+        schema = next(s for s in page.schemas if s['@type'] == 'Article')
+        for image in schema['image']:
+            asset = urlsplit(image).path
+            assert file_for(asset).is_file(), (route, 'Structured image missing', asset)
+            all_assets.add(asset)
+        assert schema['dateModified'] == guide['reviewedAt']
+        assert 'property="og:type" content="article"' in html
+        if guide.get('existing'):
+            assert 'datePublished' not in schema
+        for section in guide['sections']:
+            assert section['id'] in page.ids
+        words = len(re.sub('<[^>]+>', ' ', ' '.join(s['body'] for s in guide['sections'])).split())
+        assert words >= 100, (route, words)
+    for link in page.links + page.assets:
+        u = urlsplit(link)
+        if u.scheme or u.netloc:
+            continue
+        if not u.path.startswith('/') and u.path:
+            raise AssertionError((route, 'Unexpected relative link', link))
+        f = file_for(u.path or route)
+        assert f.is_file(), (route, link)
+        if u.fragment and f.suffix == '.html' and '=' not in u.fragment:
+            target = Page(f.read_text(encoding='utf-8'))
+            assert unquote(u.fragment) in target.ids, (route, link, 'Missing anchor')
+        if link in page.assets:
+            all_assets.add(u.path)
+        else:
+            all_links.add(u.path or route)
+    results.append({'route': route, 'h1': page.h1, 'schema': [s['@type'] for s in page.schemas], 'images': html.count('<img'), 'bytes': len(html.encode())})
+sale = file_for('/guides/where-to-sell-loot/').read_text(encoding='utf-8')
+assert all(v in sale for v in ['$208,000', '+$104,000', '$312,000', 'reference-fence-downtown-south', 'plan2='])
+assert sum(len(c['code'].split('/')) for c in data['codes']) == 22
+assert 'E-0403 / E-0404' in file_for('/error-codes/').read_text(encoding='utf-8')
+output = {'pages': results, 'articleCount': len(data['articles']), 'categoryCount': len(catalog['categories']), 'errorCodes': 22, 'assetUrls': sorted(all_assets), 'internalUrls': sorted(all_links), 'urls': sorted(set(routes) | all_assets | all_links)}
+print(json.dumps(output, indent=2))

@@ -1,0 +1,8 @@
+---
+import GuideArticle from '../../components/GuideArticle.astro';
+import { guideArticles } from '../../lib/guides';
+export function getStaticPaths() {
+  return guideArticles.filter(g => g.slug !== 'beginner-guide' && g.href === `/guides/${g.slug}/`).map(g => ({ params: { slug: g.slug } }));
+}
+---
+<GuideArticle slug={Astro.params.slug}/>

@@ -1,0 +1,1360 @@
+{
+  "articles": [
+    {
+      "slug": "beginner-guide",
+      "title": "Your first hour in ROB RUN",
+      "category": "start",
+      "summary": "From the introduction to your first loot run, sale and safe return.",
+      "art": [
+        "prisonScene"
+      ],
+      "answer": "Finish the introduction before chasing a big payout. Learn your role, plan a short city visit, identify the right buyer and return with what you earned. Check your own state's remaining lifetime before spending on a longer plan.",
+      "sections": [
+        {
+          "id": "finish-the-intro",
+          "title": "Finish the introduction",
+          "body": "<p>Follow the objectives on screen and speak to Lenny when the tutorial directs you to his Motel. The introduction is your place to learn the interaction prompts before you risk equipment in the city.</p><p>Use the <a href=\"/map/prison/\">prison map</a> or <a href=\"/map/motel/\">Motel map</a> when you need a recorded location. The scene below is a game screenshot, not a live view of your server.</p>",
+          "figure": "prisonScene",
+          "caption": "The prison introduction. Follow the objective currently shown in your own game."
+        },
+        {
+          "id": "learn-your-role",
+          "title": "Know your role before a robbery",
+          "body": "<p>A city visit does not require you to begin by committing a crime. Learn the routes while you are a Civilian; putting on the mask enables criminal actions and changes the risk of the visit.</p><p>Police work is another path, with its own equipment and rewards. Compare <a href=\"/guides/roles-and-controls/\">Civilian, Criminal and Police roles</a> before deciding how to spend your next run.</p>"
+        },
+        {
+          "id": "plan-one-target",
+          "title": "Choose one manageable target",
+          "body": "<p>Pick a place in the <a href=\"/locations/\">location directory</a>, inspect its records, and open it on the map. Plan where to go afterwards as well as where to enter. A short route with a known exit is easier to learn than a sequence of unfamiliar buildings.</p><p>Check your bag and the tools the target needs. The <a href=\"/tools/inventory/\">inventory planner</a> lets you try a loadout before taking it into the city. A valuable item is only useful if you can carry it out.</p>",
+          "figure": "motelScene",
+          "caption": "A game scene near the start of a run. Location references are available on the Motel map."
+        },
+        {
+          "id": "finish-the-loop",
+          "title": "Sell, collect the money and get out",
+          "body": "<p>Use the <a href=\"/guides/where-to-sell-loot/\">selling guide</a> to separate goods from cargo. After a transaction, collect the payout before leaving the counter.</p><p>Your first objective is understanding the loop, not reaching a claimed hourly income. Review what happened, check <a href=\"/guides/leave-looty-bay/\">how to leave Looty Bay</a>, and only then expand your next route. State progress is temporary; use the <a href=\"/servers/\">server timer</a> to plan around the Federal Raid.</p>"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Must I start as a Criminal?",
+          "answer": "You can learn the city as a Civilian. Criminal actions require the mask; read the role guide before switching."
+        },
+        {
+          "question": "Can I store items with Lenny?",
+          "answer": "Kefir distinguishes cash storage at Lenny's from item storage at a base. Do not assume every item in your bag is stored there."
+        },
+        {
+          "question": "What should I read next?",
+          "answer": "Start with roles and controls, selling loot and the city exit guide. Each includes a useful map or tool link."
+        }
+      ],
+      "sources": [
+        "intro",
+        "mask",
+        "sale",
+        "storage",
+        "wipe",
+        "loop"
+      ],
+      "related": [
+        "roles-and-controls",
+        "where-to-sell-loot",
+        "leave-looty-bay"
+      ],
+      "reviewedAt": "2026-11-29",
+      "publishedAt": "2026-11-29",
+      "existing": true,
+      "href": "/guides/beginner-guide/"
+    },
+    {
+      "slug": "where-to-sell-loot",
+      "title": "Where to sell your loot",
+      "category": "money",
+      "summary": "Find buyers, compare reference payouts and collect your money safely.",
+      "art": [
+        "gold",
+        "cash",
+        "cargo"
+      ],
+      "answer": "Take stolen goods to a Fence and cargo to a Smuggler. Check the sale channel and your Notoriety level before estimating a payout. Reference values are a planning aid, not a promise of what a particular transaction will pay.",
+      "sections": [
+        {
+          "id": "identify-your-haul",
+          "title": "Identify what you’re carrying",
+          "body": "<p>Look up an unfamiliar item before choosing a buyer. Inventory goods, cargo and cash are separate channels in the calculator. They should not all receive the same bonus.</p><p>The <a href=\"/items/\">item database</a> helps identify an item; the cards below explain how the calculator treats each category.</p>",
+          "kind": "haul"
+        },
+        {
+          "id": "choose-a-buyer",
+          "title": "Choose the right buyer",
+          "body": "<p>Match the category first. Buying, selling and access conditions are different questions; a place appearing on a map does not guarantee that your character can trade there.</p>",
+          "table": {
+            "headers": [
+              "Your haul",
+              "Start with",
+              "Check before selling"
+            ],
+            "rows": [
+              [
+                "Stolen goods",
+                "Fence",
+                "Item sale bonus"
+              ],
+              [
+                "Cargo",
+                "Smuggler / cargo exchange",
+                "Cargo sale bonus"
+              ],
+              [
+                "District trading",
+                "Sales Center",
+                "Access and district conditions"
+              ]
+            ]
+          },
+          "note": "Kefir also stresses collecting the payout at the counter. Leaving it there exposes the money to loss."
+        },
+        {
+          "id": "find-your-buyer",
+          "title": "Find the right place",
+          "body": "<p>Open the map, turn on the relevant service layer, then select a recorded point. The overview does not invent a safe route or guarantee that the area is clear.</p><p>Use the <a href=\"/map/#point=reference-fence-downtown-south&tab=points\">Downtown Fence reference</a> or the <a href=\"/map/sales-center/\">Sales Center map</a> as a starting point. Match the buyer to your item and follow the current in-game prompt.</p>",
+          "kind": "buyer-map"
+        },
+        {
+          "id": "estimate-your-sale",
+          "title": "Try a real example",
+          "body": "<p>The example uses the same data and sale model as our tool. Change the items and Notoriety setting to match your haul. Goods and cargo use separate bonuses; cash keeps its listed face value in this estimate.</p>",
+          "kind": "sale-example"
+        },
+        {
+          "id": "avoid-these-mistakes",
+          "title": "Avoid these mistakes",
+          "body": "<ol><li><strong>Wrong buyer</strong><span>Check the item category before travelling.</span></li><li><strong>Wrong bonus</strong><span>Separate item income from cargo income.</span></li><li><strong>Value versus profit</strong><span>Research, purchase and other costs are not deducted.</span></li></ol><p>If carrying space is the limiting factor, try the <a href=\"/tools/inventory/\">inventory planner</a> before comparing the headline total.</p>"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Does Notoriety affect every sale in the same way?",
+          "answer": "The reference data has different bonus columns for goods and cargo. The calculator applies the channel assigned to each item."
+        },
+        {
+          "question": "Is the displayed value my profit?",
+          "answer": "No. It estimates reference sale income before costs and does not account for a lost haul."
+        },
+        {
+          "question": "Why might my game show a different amount?",
+          "answer": "Check the buyer, the item variant, your current bonus and the guide’s reference version. Early Access rules and source records can change."
+        }
+      ],
+      "sources": [
+        "sale",
+        "notoriety",
+        "data",
+        "site",
+        "loop"
+      ],
+      "related": [
+        "notoriety-and-prices",
+        "gear-and-bags",
+        "leave-looty-bay"
+      ],
+      "reviewedAt": "2026-11-29",
+      "publishedAt": "2026-11-29",
+      "href": "/guides/where-to-sell-loot/"
+    },
+    {
+      "slug": "roles-and-controls",
+      "title": "Civilian, Criminal or Police?",
+      "category": "combat",
+      "summary": "Understand your role, check your bindings and choose what to risk.",
+      "art": [
+        "policeScene"
+      ],
+      "answer": "Roles change what you can do and what is at risk. Learn the city without assuming you must rob immediately, check your own control bindings, and understand the consequences before putting on the mask or joining the Police.",
+      "sections": [
+        {
+          "id": "read-your-role",
+          "title": "Check your current role",
+          "body": "<p>A mask enables robberies, and a Criminal can be attacked during the visit. Police recruitment happens at the Looty Bay Police Station when a place is available.</p><p>Do not choose a role only for its name or appearance. Read the current in-game prompts and compare the loss rules below.</p>",
+          "table": {
+            "headers": [
+              "Role / action",
+              "What to know"
+            ],
+            "rows": [
+              [
+                "Civilian in the city",
+                "Different death protection from a Criminal"
+              ],
+              [
+                "Criminal",
+                "Mask enables crime and increases the risk"
+              ],
+              [
+                "Police",
+                "Recruit at the station if slots are open"
+              ]
+            ]
+          },
+          "figure": "policeScene",
+          "caption": "Official ROB RUN gameplay art. Police recruitment and gear follow the current game rules."
+        },
+        {
+          "id": "check-your-controls",
+          "title": "Use the bindings in your game",
+          "body": "<p>Open the controls menu and check movement, interaction, the map and inventory before carrying valuables. Remapped keys and keyboard layouts can differ, so this guide does not assume one key works for everyone.</p><p>Practise opening the map, reading a prompt and finding the inventory while there is no urgent decision. If you use voice chat, check its current input and push-to-talk settings as well.</p>"
+        },
+        {
+          "id": "understand-losses",
+          "title": "Separate surrender from death",
+          "body": "<p>According to Kefir, a Criminal who surrenders gives up bag contents but preserves equipped gear. A city Civilian and a Police Officer have different loss rules; desert deaths follow another rule again.</p><p>Read <a href=\"/guides/death-and-arrest/\">death, surrender and arrest</a> before treating any area or role as a guarantee that your belongings are safe.</p>"
+        },
+        {
+          "id": "choose-a-loadout",
+          "title": "Bring gear you can use",
+          "body": "<p>Compare a weapon at the distance and armour setting that fits your intended encounter. A higher base price is not a complete explanation of how it performs.</p><p>Use <a href=\"/tools/weapon-compare/\">weapon comparison</a> for a modelled comparison and <a href=\"/tools/inventory/\">the bag planner</a> to check the space needed for your supplies.</p>"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Where do I sign up for Police?",
+          "answer": "At the Looty Bay Police Station when a slot is available. Use the linked city map rather than guessing an entrance."
+        },
+        {
+          "question": "Are surrender and death equivalent?",
+          "answer": "No. The official help distinguishes bag confiscation on surrender from other losses."
+        },
+        {
+          "question": "Why are no universal shortcut keys listed?",
+          "answer": "Your game’s bindings and keyboard layout are the authority. Check them in the controls menu before a run."
+        }
+      ],
+      "sources": [
+        "mask",
+        "police",
+        "death",
+        "surrender"
+      ],
+      "related": [
+        "death-and-arrest",
+        "gear-and-bags",
+        "beginner-guide"
+      ],
+      "reviewedAt": "2026-11-29",
+      "publishedAt": "2026-11-29",
+      "href": "/guides/roles-and-controls/"
+    },
+    {
+      "slug": "make-your-first-money",
+      "title": "Make your first money in ROB RUN",
+      "category": "money",
+      "summary": "Plan a short earning loop and understand what a headline value leaves out.",
+      "art": [
+        "gold",
+        "camera"
+      ],
+      "answer": "Choose one earning activity, plan how to carry and sell its output, then compare the result with what you spent. Start with a short route you understand rather than a promised money-per-hour figure.",
+      "sections": [
+        {
+          "id": "choose-one-loop",
+          "title": "Choose one earning loop",
+          "body": "<p>The game supports collecting valuables, hauling cargo, production and Police work. Those paths have different requirements; pick one you can finish with your current gear.</p><p>For a first loot run, inspect a building in the <a href=\"/locations/\">location directory</a>. Read its records and access notes before buying a tool. This is a planning suggestion, not a claim that a particular building is risk-free.</p>"
+        },
+        {
+          "id": "count-costs",
+          "title": "Count what the run costs",
+          "body": "<p>Write down purchases, unlocks and consumables separately from what you hope to sell. A tool’s unlock and its replacement purchase are different expenses.</p><p>The <a href=\"/tools/loot-calculator/\">loot calculator</a> totals base reference values. The <a href=\"/tools/sale-calculator/\">sale calculator</a> applies channel-specific Notoriety bonuses, but neither total automatically becomes net profit.</p>"
+        },
+        {
+          "id": "use-your-space",
+          "title": "Use your carrying space",
+          "body": "<p>Check the shape and stack limit of valuable items. One expensive object can block space that several smaller items would use differently.</p><p>Try a bag in the <a href=\"/tools/inventory/\">inventory planner</a>. Its overflow list shows what did not fit; it is not a reason to assume cargo can be packed into a normal bag.</p>",
+          "figure": "inventoryScene",
+          "caption": "Official gameplay inventory image. Use current item data for dimensions and stacks."
+        },
+        {
+          "id": "collect-and-review",
+          "title": "Collect, leave and review",
+          "body": "<p>Choose the <a href=\"/guides/where-to-sell-loot/\">correct buyer</a> and take the payout. After the run, compare actual sale income against your costs and losses.</p><p>Cash handling and long-term progress are separate considerations. Read <a href=\"/guides/cash-and-banking/\">cash and banking</a> and check the <a href=\"/servers/\">state timer</a> before committing to a longer investment.</p>"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Does a listed value guarantee earnings?",
+          "answer": "No. Sale conditions, costs and survival all matter."
+        },
+        {
+          "question": "Can I earn through Police work instead?",
+          "answer": "Yes. Kefir lists Police work as an earning path with its own equipment and rewards."
+        },
+        {
+          "question": "Which tool should I start with?",
+          "answer": "Use base loot value to identify a haul, then sale income and bag planning for a specific run."
+        }
+      ],
+      "sources": [
+        "money",
+        "sale",
+        "police",
+        "data"
+      ],
+      "related": [
+        "where-to-sell-loot",
+        "cash-and-banking",
+        "gear-and-bags"
+      ],
+      "reviewedAt": "2026-11-29",
+      "publishedAt": "2026-11-29",
+      "href": "/guides/make-your-first-money/"
+    },
+    {
+      "slug": "notoriety-and-prices",
+      "title": "How Notoriety changes a sale",
+      "category": "money",
+      "summary": "Compare item and cargo sale bonuses without mixing their channels.",
+      "art": [
+        "cash",
+        "gold"
+      ],
+      "answer": "Notoriety improves selling opportunities during a city visit. Our reference data has five levels, with separate bonuses for goods and cargo. Choose your current level rather than treating the highest illustrated payout as your default.",
+      "sections": [
+        {
+          "id": "read-your-level",
+          "title": "Read the level in your game",
+          "body": "<p>Use the level displayed for your current visit. Kefir explains that continued heist activity increases Notoriety and that small groups can start with assistance.</p><p>The price table below is a reference model, not a claim about every possible buyer or temporary game modifier.</p>"
+        },
+        {
+          "id": "compare-the-bonuses",
+          "title": "Compare the two bonus columns",
+          "body": "<p>The goods percentage and cargo percentage are different. Cash entries do not receive either increase in the Companion model.</p>",
+          "kind": "notoriety-table"
+        },
+        {
+          "id": "check-an-example",
+          "title": "Check the calculation",
+          "body": "<p>A base total and a bonus are different parts of the estimate. The example below makes both visible and opens the same plan in the calculator.</p>",
+          "kind": "sale-example"
+        },
+        {
+          "id": "keep-costs-separate",
+          "title": "Keep costs and sale income separate",
+          "body": "<p>A larger sale total does not establish that a route is profitable. Compare unlock costs, equipment, consumables and any lost items separately.</p><p>For an unfamiliar object, check the <a href=\"/items/\">item record</a> and the applicable buyer. The <a href=\"/guides/where-to-sell-loot/\">selling guide</a> explains the distinction between goods and cargo.</p>"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Do goods and cargo get the same bonus?",
+          "answer": "No. The reference table has separate values."
+        },
+        {
+          "question": "Should I always select level 5?",
+          "answer": "Select the level you actually have. The example’s level 5 setting is illustrative."
+        },
+        {
+          "question": "Will the table change automatically?",
+          "answer": "Its numeric values are rendered from the same versioned dataset as the calculator. Explanatory advice still needs review after rule changes."
+        }
+      ],
+      "sources": [
+        "notoriety",
+        "data",
+        "site"
+      ],
+      "related": [
+        "where-to-sell-loot",
+        "make-your-first-money",
+        "cash-and-banking"
+      ],
+      "reviewedAt": "2026-11-29",
+      "publishedAt": "2026-11-29",
+      "href": "/guides/notoriety-and-prices/"
+    },
+    {
+      "slug": "cash-and-banking",
+      "title": "Cash, banking and laundering",
+      "category": "money",
+      "summary": "Separate carried cash, your bank balance and the sale estimate.",
+      "art": [
+        "cash"
+      ],
+      "answer": "Carrying cash, storing cash and laundering it are different actions. Open a bank account through the bank as a Civilian and follow the laundering process available at your base. A calculator total is not a deposit.",
+      "sections": [
+        {
+          "id": "separate-balances",
+          "title": "Separate your balances",
+          "body": "<p>First check whether a number is a sale estimate, cash you are carrying or funds already in the bank. Do not plan a purchase from an estimate as though the money had already arrived.</p><p>The <a href=\"/tools/sale-calculator/\">sale calculator</a> keeps cash separate from goods and cargo. It does not perform transactions or move game currency.</p>"
+        },
+        {
+          "id": "open-an-account",
+          "title": "Open the account in game",
+          "body": "<p>Kefir directs players to the Looty Bay Bank while in Civilian mode. Follow the current interaction there rather than assuming a website button can open an account for you.</p><p>Use the <a href=\"/map/#place=looty-bay-bank\">bank map reference</a> to inspect its recorded location. If your role or access differs, follow the game’s current prompt.</p>"
+        },
+        {
+          "id": "launder-at-base",
+          "title": "Follow the laundering process",
+          "body": "<p>The official help describes a Laundering Desk at a base and a delay before the process finishes. Check that process in game before relying on funds for the next purchase.</p><p>Kefir describes laundering as protection against theft until the wipe. Read the <a href=\"/guides/server-lifetime-and-wipe/\">Federal Raid guide</a> before treating banked funds as permanent progress.</p>"
+        },
+        {
+          "id": "make-a-cash-check",
+          "title": "Make a cash check before leaving",
+          "body": "<p>After selling, take the payout from the counter. Review what you are carrying, where you intend to store it, and the state’s remaining time.</p><p>Cash storage with Lenny does not imply general item storage. Keep the storage rules for cash and stolen goods separate.</p>"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Does the sale calculator bank my money?",
+          "answer": "No. It is a reference estimate and cannot change your game."
+        },
+        {
+          "question": "Where do I withdraw cash?",
+          "answer": "Kefir says withdrawals are available at ATMs. Inspect ATM points on the map and follow the prompt in game."
+        },
+        {
+          "question": "Does laundering protect progress forever?",
+          "answer": "No. The official description ties that protection to the current run before the wipe."
+        }
+      ],
+      "sources": [
+        "bank",
+        "sale",
+        "storage",
+        "wipe"
+      ],
+      "related": [
+        "where-to-sell-loot",
+        "server-lifetime-and-wipe",
+        "make-your-first-money"
+      ],
+      "reviewedAt": "2026-11-29",
+      "publishedAt": "2026-11-29",
+      "href": "/guides/cash-and-banking/"
+    },
+    {
+      "slug": "gear-and-bags",
+      "title": "Choose gear and pack your bag",
+      "category": "combat",
+      "summary": "Compare weapons for a situation and check what actually fits.",
+      "art": [
+        "backpack",
+        "rifleA"
+      ],
+      "answer": "Choose equipment for a task and carrying capacity for the items you need. Use the weapon model to compare a situation, then check the bag layout. The most expensive item is not automatically the best choice for every run.",
+      "sections": [
+        {
+          "id": "match-the-task",
+          "title": "Match the task",
+          "body": "<p>Inspect your target and the tools it requires before selecting weapons or a bag. A locked target, a cargo job and a short shop visit do not have identical requirements.</p><p>Kefir lists city loot and the Black Market as weapon sources. Check availability in game rather than assuming a reference entry grants access to an item.</p>"
+        },
+        {
+          "id": "compare-a-fight",
+          "title": "Compare a fight, not just a number",
+          "body": "<p>Open <a href=\"/tools/weapon-compare/?add=cb45_m1&add=rc556_m1\">the two-weapon example</a> and set the distance, aim and target armour. Compare shots, damage falloff and modelled time together.</p><p>The calculation models listed attributes. It does not account for your accuracy, movement, cover, latency or every game condition; read its stated limitations.</p>",
+          "figure": "equipmentScene",
+          "caption": "Official game equipment scene. The comparison tool uses versioned weapon records."
+        },
+        {
+          "id": "pack-the-bag",
+          "title": "Pack the bag you have",
+          "body": "<p>Choose a container in <a href=\"/tools/inventory/\">the inventory planner</a>, add items and inspect both the packed layout and overflow list. Item shapes and stacks matter; free area alone does not guarantee a shape will fit.</p><p>Cargo uses separate carrying rules in the tool and is not silently packed into a normal item bag. Change the container before changing a plan’s item quantities.</p>"
+        },
+        {
+          "id": "review-what-you-risk",
+          "title": "Review what you risk",
+          "body": "<p>Compare the cost of the loadout with the task you intend to finish. Saving a plan keeps it in this browser; it does not buy, equip or protect items in the game.</p><p>Read <a href=\"/guides/death-and-arrest/\">the role-specific loss rules</a> before treating equipped gear and bag contents as interchangeable.</p>"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Does a weapon ranking guarantee a win?",
+          "answer": "No. The comparison is a controlled reference model."
+        },
+        {
+          "question": "Why does the planner leave an item out?",
+          "answer": "Check its shape, stack, category and available positions. Cargo uses another carrying channel."
+        },
+        {
+          "question": "Can I resume a plan later?",
+          "answer": "Save it in the tool on this browser or use its share link. Local saves do not automatically sync across devices."
+        }
+      ],
+      "sources": [
+        "weapons",
+        "death",
+        "data",
+        "site"
+      ],
+      "related": [
+        "roles-and-controls",
+        "where-to-sell-loot",
+        "death-and-arrest"
+      ],
+      "reviewedAt": "2026-11-29",
+      "publishedAt": "2026-11-29",
+      "href": "/guides/gear-and-bags/"
+    },
+    {
+      "slug": "leave-looty-bay",
+      "title": "Leave Looty Bay safely",
+      "category": "maps",
+      "summary": "Plan your exit, buyer stop and return before loading your bag.",
+      "art": [
+        "cityMap"
+      ],
+      "answer": "Plan the return as well as the target. Identify the city boundary and any transport or buyer stop before the visit becomes urgent. A map reference explains where something is recorded, not whether that location is currently safe.",
+      "sections": [
+        {
+          "id": "plan-the-return",
+          "title": "Plan the return before the target",
+          "body": "<p>Look at the <a href=\"/map/\">Looty Bay map</a> and decide how you will return from the area you intend to visit. Match the route to your current role, carrying space and the time shown in game.</p><p>Avoid choosing a location from price alone. Use <a href=\"/locations/\">the building directory</a> to inspect what its records actually describe.</p>"
+        },
+        {
+          "id": "read-the-boundary",
+          "title": "Understand the city boundary",
+          "body": "<p>The game-data introduction describes leaving through the city’s exit boundary to return to the state map. A building door is not the same as that boundary.</p><p>Check the in-game map and exit prompts. Do not assume that reaching an arbitrary edge of a screenshot immediately ends your visit.</p>",
+          "figure": "cityMap",
+          "caption": "Looty Bay map overview. It shows geography, not a verified safe path or a live exit state."
+        },
+        {
+          "id": "check-transport",
+          "title": "Check the transport option",
+          "body": "<p>Locate a parking terminal if you intend to use a vehicle. A reference marker does not confirm that your vehicle can be called there under the current conditions.</p><p>The <a href=\"/map/#types=s-parking&tab=points\">parking-terminal layer</a> narrows the recorded points. Read the selected point and your in-game prompt before committing to a detour.</p>"
+        },
+        {
+          "id": "finish-the-haul",
+          "title": "Finish the haul",
+          "body": "<p>If you intend to sell before leaving, choose a buyer that accepts the haul and collect the payout. Keep enough time to finish the return instead of extending the route just because another target is nearby.</p><p>A completed visit is a good moment to review your <a href=\"/tools/inventory/\">bag plan</a> and your <a href=\"/servers/\">state’s lifetime</a>. Recheck uncertain details before the next run.</p>"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Does the map show a safe route?",
+          "answer": "No. It provides recorded locations and geography, not other players’ positions or safety guarantees."
+        },
+        {
+          "question": "Is a building exit the city exit?",
+          "answer": "No. Distinguish a building doorway from the boundary that returns you to the state map."
+        },
+        {
+          "question": "What happens if I go down first?",
+          "answer": "Losses depend on role and location. Read the death and arrest guide rather than assuming one rule applies everywhere."
+        }
+      ],
+      "sources": [
+        "loop",
+        "death",
+        "site"
+      ],
+      "related": [
+        "death-and-arrest",
+        "where-to-sell-loot",
+        "server-lifetime-and-wipe"
+      ],
+      "reviewedAt": "2026-11-29",
+      "publishedAt": "2026-11-29",
+      "href": "/guides/leave-looty-bay/"
+    },
+    {
+      "slug": "death-and-arrest",
+      "title": "Death, surrender and arrest",
+      "category": "maps",
+      "summary": "Understand the differences between your bag, equipped gear and location.",
+      "art": [
+        "prisonMap"
+      ],
+      "answer": "Losses depend on your role, location and what happened. Do not apply a Criminal’s city death rule to a Civilian, a Police Officer or a surrender. Read the official distinctions before deciding what to bring.",
+      "sections": [
+        {
+          "id": "compare-the-cases",
+          "title": "Compare the cases",
+          "body": "<p>The table is a paraphrased summary of Kefir’s death and surrender help. The current game prompt remains important if an unusual event or update changes the situation.</p>",
+          "table": {
+            "headers": [
+              "Situation",
+              "Official distinction"
+            ],
+            "rows": [
+              [
+                "City Criminal dies",
+                "Inventory is lost"
+              ],
+              [
+                "Criminal surrenders",
+                "Bag is confiscated; equipped gear is preserved"
+              ],
+              [
+                "City Civilian dies",
+                "Bag and equipped belongings remain"
+              ],
+              [
+                "Police Officer dies",
+                "Department equipment differs from personal belongings"
+              ],
+              [
+                "Death in the desert",
+                "The official help specifies loss of all loot"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "check-the-action",
+          "title": "Check the action before confirming",
+          "body": "<p>Surrender to a police officer and surrender to the Federal authorities are different actions. The latter ends a state run through confiscation; do not use it as a casual transport shortcut.</p><p>Use the <a href=\"/guides/server-lifetime-and-wipe/\">Federal Raid guide</a> to understand the state-wide consequence.</p>"
+        },
+        {
+          "id": "prepare-a-plan",
+          "title": "Prepare a smaller plan",
+          "body": "<p>Decide what needs to be equipped and what belongs in the bag before entering. The <a href=\"/tools/inventory/\">inventory planner</a> records a loadout, but cannot prevent losses in game.</p><p>For an unfamiliar role, take a short visit to learn the prompts before carrying an expensive haul. This is planning advice, not a promise that a particular loadout is protected.</p>"
+        },
+        {
+          "id": "find-the-next-step",
+          "title": "Find the next step after prison",
+          "body": "<p>Follow the objectives shown after the event. If you need a location, the <a href=\"/map/prison/\">prison map</a> has recorded references and a guide to the layout.</p><p>Keep the event, role and location in mind when comparing what you retained. A different result is not automatically an error in the inventory tool.</p>",
+          "figure": "prisonMap",
+          "caption": "Prison layout reference. Map markers do not bypass in-game conditions."
+        }
+      ],
+      "faq": [
+        {
+          "question": "Is equipped gear always kept?",
+          "answer": "No. Surrender is one specific case; role and location still matter."
+        },
+        {
+          "question": "Does the planner model death protection?",
+          "answer": "No. It checks item placement and quantity."
+        },
+        {
+          "question": "Is surrendering to the feds a normal city exit?",
+          "answer": "No. It ends the current state run through confiscation. Read the confirmation in game."
+        }
+      ],
+      "sources": [
+        "death",
+        "surrender",
+        "wipe"
+      ],
+      "related": [
+        "roles-and-controls",
+        "leave-looty-bay",
+        "server-lifetime-and-wipe"
+      ],
+      "reviewedAt": "2026-11-29",
+      "publishedAt": "2026-11-29",
+      "href": "/guides/death-and-arrest/"
+    },
+    {
+      "slug": "server-lifetime-and-wipe",
+      "title": "Understand your server’s Lifetime",
+      "category": "servers",
+      "summary": "Read elapsed age, estimate your raid time and plan around the seven-day rule.",
+      "art": [
+        "radio",
+        "watch"
+      ],
+      "answer": "Server Lifetime is elapsed age, not the time remaining. Each state has its own opening time. Use its ID or the Lifetime shown in your game to estimate the Federal Raid; there is no single countdown for every state.",
+      "sections": [
+        {
+          "id": "read-the-time",
+          "title": "Read the time in game",
+          "body": "<p>Find the server Lifetime on the main menu and record its days, hours and minutes. Keep track of when you read it, especially if you will enter the value later.</p><p>The <a href=\"/servers/#manual-timer\">server timer</a> accepts an elapsed reading or an opening time, and displays the resulting date locally and in UTC.</p>"
+        },
+        {
+          "id": "calculate-the-remainder",
+          "title": "Calculate the remainder",
+          "body": "<p>Under the current seven-day rule, subtract elapsed lifetime from seven days. For example, 5 days 6 hours 30 minutes elapsed leaves 1 day 17 hours 30 minutes at the reading time.</p><p>Source lists can be delayed. If the public estimate differs from the game, use the more recent in-game reading. Our timer stops when the estimated date arrives rather than automatically starting a new week.</p>"
+        },
+        {
+          "id": "know-the-reset",
+          "title": "Know what the raid changes",
+          "body": "<p>Kefir says the raid removes state assets such as property, equipment and cash and converts progress into jail time and authority. Some account and character progress carries forward.</p>",
+          "table": {
+            "headers": [
+              "Confiscated state progress",
+              "Carried-forward progress"
+            ],
+            "rows": [
+              [
+                "Plots, bases, weapons and cash",
+                "Cosmetics and player name"
+              ],
+              [
+                "Current state assets under the raid rules",
+                "Tutorial progress and settings"
+              ],
+              [
+                "Progress converted by the confiscation procedure",
+                "Accumulated jail time"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "save-a-reminder",
+          "title": "Save a reminder you can understand",
+          "body": "<p>Name and save your timer in <a href=\"/servers/\">the server center</a>. Calendar export creates a separate event; changing the browser timer does not rewrite an event you already imported.</p><p>Plan around your state’s actual estimated date. Check your version and source time instead of treating another player’s countdown as a global schedule.</p>"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Do all states wipe together?",
+          "answer": "No. Opening times and elapsed lifetime are state-specific."
+        },
+        {
+          "question": "Does a zero countdown confirm an outage?",
+          "answer": "No. It means the calculated raid time has arrived, not that a health check failed."
+        },
+        {
+          "question": "Are saved timers synced?",
+          "answer": "They stay in this browser. Calendar events are separate copies."
+        }
+      ],
+      "sources": [
+        "wipe",
+        "site"
+      ],
+      "related": [
+        "beginner-guide",
+        "cash-and-banking",
+        "death-and-arrest"
+      ],
+      "reviewedAt": "2026-11-29",
+      "publishedAt": "2026-11-29",
+      "href": "/guides/server-lifetime-and-wipe/"
+    },
+    {
+      "slug": "system-requirements",
+      "title": "ROB RUN PC system requirements",
+      "category": "help",
+      "summary": "Compare your CPU, graphics, memory and storage with the official specification.",
+      "art": [
+        "console"
+      ],
+      "answer": "ROB RUN’s current official PC specification calls for 64-bit Windows 10 or later, DirectX 11, an internet connection and 20 GB of free storage. Compare the full minimum and recommended configurations before troubleshooting performance.",
+      "sections": [
+        {
+          "id": "compare-specs",
+          "title": "Compare the official configurations",
+          "body": "<p>The requirements below were checked against Steam and Kefir’s help center. Meeting a minimum specification does not promise a particular frame rate; settings, resolution and a game update can change the workload.</p>",
+          "kind": "requirements"
+        },
+        {
+          "id": "identify-your-hardware",
+          "title": "Identify your actual hardware",
+          "body": "<p>Check the model of your processor and graphics adapter and the installed RAM in your PC’s system information. If a laptop lists both integrated and dedicated graphics, make sure you know which adapter the game uses.</p><p>Compare model names, not just a label such as i5 or Radeon. Check available storage on the drive where Steam will install the game; the requirement is free space, not the total size of the drive.</p>"
+        },
+        {
+          "id": "install-and-test",
+          "title": "Install and run a short test",
+          "body": "<p>Install through <a href=\"https://store.steampowered.com/app/4262460/ROB_RUN/\">the official Steam listing</a> and let updates finish. Run a short session before changing several settings at once.</p><p>If the game fails to open, use <a href=\"/guides/install-and-launch/\">the install and launch checklist</a>. If it opens but performs poorly, use <a href=\"/guides/fps-and-settings/\">the FPS guide</a> instead.</p>"
+        },
+        {
+          "id": "prepare-a-report",
+          "title": "Prepare a useful support report",
+          "body": "<p>Record the CPU, GPU, RAM, Windows version, display resolution and the symptom you can reproduce. Add an exact error code when one is shown.</p><p>Compare the minimum and recommended columns separately. This website does not scan your PC or infer a compatibility result from your browser.</p>"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Is 20 GB the total drive size?",
+          "answer": "It is the listed available storage requirement, not a drive capacity recommendation."
+        },
+        {
+          "question": "Does minimum hardware guarantee 60 FPS?",
+          "answer": "No frame-rate guarantee is stated here."
+        },
+        {
+          "question": "Can this page check my PC automatically?",
+          "answer": "No. Compare the specifications you read from your own system."
+        }
+      ],
+      "sources": [
+        "requirements",
+        "steam"
+      ],
+      "related": [
+        "install-and-launch",
+        "fps-and-settings",
+        "crashes-and-freezes"
+      ],
+      "reviewedAt": "2026-11-29",
+      "publishedAt": "2026-11-29",
+      "href": "/system-requirements/"
+    },
+    {
+      "slug": "install-and-launch",
+      "title": "Install and launch ROB RUN",
+      "category": "help",
+      "summary": "Check Steam, updates and game files before diagnosing a failed first launch.",
+      "art": [
+        "console",
+        "camera"
+      ],
+      "answer": "Install ROB RUN from its official Steam listing, let the download and updates finish, then launch from your library. If launch fails, keep the exact symptom or code and work through one check at a time.",
+      "sections": [
+        {
+          "id": "check-the-basics",
+          "title": "Check the basics first",
+          "body": "<p>Compare the <a href=\"/system-requirements/\">official PC requirements</a> with your machine and available drive space. Confirm that Steam is signed into the account you intend to use and is online.</p><p>Use the official listing, not a replacement launcher offered by an unrelated download site. The Steam listing identifies Kefir as the developer and publisher.</p>"
+        },
+        {
+          "id": "finish-downloads",
+          "title": "Finish the download and updates",
+          "body": "<p>Wait for Steam’s install and update queue to complete. Launch ROB RUN from the library after that process is finished.</p><p>If you receive E-0301 or E-0302, the official reference identifies an outdated client. Exit the game, reopen Steam and check for its update rather than repeatedly retrying the same client.</p>"
+        },
+        {
+          "id": "verify-files",
+          "title": "Verify the installed files",
+          "body": "<p>In the Steam library, open the game’s Properties, then Installed Files and Verify integrity of game files. Let that operation finish before launching again.</p><p>Kefir recommends file verification for loading problems and several codes. Use the <a href=\"/error-codes/\">error-code reference</a> to distinguish a file problem from authentication or a connection issue.</p>"
+        },
+        {
+          "id": "follow-the-symptom",
+          "title": "Follow the symptom",
+          "body": "<p>A client that never opens, one that opens but cannot sign in, and one that crashes after entering a session are different problems. Record which point failed.</p><p>Continue with <a href=\"/troubleshooting/\">connection troubleshooting</a> for login or network symptoms, or <a href=\"/guides/crashes-and-freezes/\">crash troubleshooting</a> for a closing or freezing client.</p>"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Should I reinstall immediately?",
+          "answer": "Start by completing updates and checking the symptom. File verification is a documented step that can help without immediately reinstalling."
+        },
+        {
+          "question": "What if there is an error code?",
+          "answer": "Search the exact code in the reference before choosing the next step."
+        },
+        {
+          "question": "Does this site install the game?",
+          "answer": "No. Installation and launch happen in Steam."
+        }
+      ],
+      "sources": [
+        "steam",
+        "loading",
+        "errors"
+      ],
+      "related": [
+        "system-requirements",
+        "connection-errors",
+        "crashes-and-freezes"
+      ],
+      "reviewedAt": "2026-11-29",
+      "publishedAt": "2026-11-29",
+      "href": "/guides/install-and-launch/"
+    },
+    {
+      "slug": "connection-errors",
+      "title": "Fix connection and startup problems",
+      "category": "help",
+      "summary": "Separate public service information, your network and Steam authentication.",
+      "art": [
+        "console"
+      ],
+      "answer": "Keep the exact error code and identify where the connection failed. Check basic network access, Steam’s online session and the game version before assuming that every failure is a state outage.",
+      "sections": [
+        {
+          "id": "identify-the-stage",
+          "title": "Identify the stage that failed",
+          "body": "<p>Write down whether startup data failed to download, authentication did not finish, or a running session disconnected. The same retry is not equally useful for all three situations.</p><p>Start with <a href=\"/error-codes/\">the official-code reference</a>. For example, startup-data codes, version codes and account codes belong to different groups.</p>"
+        },
+        {
+          "id": "check-connection",
+          "title": "Check basic connectivity",
+          "body": "<p>Confirm that normal websites load on the same connection. If a network has a captive sign-in page, complete its normal access process or try an ordinary home connection.</p><p>The <a href=\"/servers/\">server page</a> shows source observations and official announcement links. A player count or a listed state does not prove that your login route or internet connection is healthy.</p>"
+        },
+        {
+          "id": "check-steam",
+          "title": "Check Steam and the client",
+          "body": "<p>Make sure Steam is running online on the correct account. Close the game, reopen Steam, finish updates and try launching from the library.</p><p>When the code points to files, use Steam’s Installed Files verification. Do not change a long list of settings at once; record which check changed the symptom.</p>"
+        },
+        {
+          "id": "escalate-with-evidence",
+          "title": "Escalate with useful evidence",
+          "body": "<p>If the error persists, collect the full message, approximate time and the steps needed to reproduce it. For a crash, also provide PC specifications.</p><p>Open <a href=\"https://kefirgames.helpshift.com/hc/en/14-rob-run/\">Kefir’s help center</a> for the current support route. This Companion does not receive account credentials or diagnose a live network session.</p>"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Does a high Steam count mean my state is reachable?",
+          "answer": "No. It measures the whole game, not your network path or a particular state’s health."
+        },
+        {
+          "question": "What does E-0403 mean?",
+          "answer": "Kefir groups E-0403 and E-0404 with Epic Online Services authorization problems. Use the code reference for the documented checks."
+        },
+        {
+          "question": "Should I keep retrying an outdated client?",
+          "answer": "Finish the update first when the error indicates a version mismatch."
+        }
+      ],
+      "sources": [
+        "errors",
+        "loading",
+        "contact"
+      ],
+      "related": [
+        "error-codes",
+        "install-and-launch",
+        "crashes-and-freezes"
+      ],
+      "reviewedAt": "2026-11-29",
+      "publishedAt": "2026-11-29",
+      "href": "/troubleshooting/"
+    },
+    {
+      "slug": "crashes-and-freezes",
+      "title": "Fix crashes and freezing",
+      "category": "help",
+      "summary": "Record the failure point, verify files and prepare a useful report.",
+      "art": [
+        "console",
+        "radio"
+      ],
+      "answer": "Identify whether the client freezes, closes or reports an error. Start with the documented file, restart and driver checks, then report a repeatable failure with your PC specifications rather than guessing a guaranteed fix.",
+      "sections": [
+        {
+          "id": "record-the-failure",
+          "title": "Record the failure point",
+          "body": "<p>Note whether the failure happens before the menu, while loading a state or during a particular action. Keep the exact message and any error code.</p><p>If the client remains open but cannot join a session, <a href=\"/troubleshooting/\">connection troubleshooting</a> may be the more relevant branch.</p>"
+        },
+        {
+          "id": "try-documented-checks",
+          "title": "Try the documented checks",
+          "body": "<p>Kefir recommends a restart and closing unused applications for crashes. For loading or freezing, it also points to connection checks, graphics-driver updates and Steam file verification.</p><p>Complete one check, reproduce the same action, and record the result. That makes it easier to tell whether a change helped.</p>"
+        },
+        {
+          "id": "verify-the-files",
+          "title": "Verify the files and compare requirements",
+          "body": "<p>Open Steam Properties → Installed Files → Verify integrity of game files. Wait until verification and any update finish before repeating the test.</p><p>Compare the <a href=\"/system-requirements/\">official hardware requirements</a> with the system actually running the game. An unreadable error screen is a reason to capture its text, not to infer a code that was not shown.</p>"
+        },
+        {
+          "id": "send-a-clear-report",
+          "title": "Send a clear report",
+          "body": "<p>Provide your specifications, the action before the crash, a screenshot or full error text, and which checks you already tried. Avoid sending passwords or account sign-in codes.</p><p>Use <a href=\"https://kefirgames.helpshift.com/hc/en/14-rob-run/\">the official support route</a>. A repeatable description is more useful than several unrelated settings changed at the same time.</p>"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Is low FPS the same as a crash?",
+          "answer": "No. If the game remains running, use the performance guide to distinguish frame-rate loss from a frozen or closing process."
+        },
+        {
+          "question": "Will file verification guarantee a fix?",
+          "answer": "No. It is one documented diagnostic step."
+        },
+        {
+          "question": "What should support receive?",
+          "answer": "PC specs, the exact symptom, full error text and a reproduction sequence."
+        }
+      ],
+      "sources": [
+        "crashes",
+        "loading",
+        "contact"
+      ],
+      "related": [
+        "fps-and-settings",
+        "connection-errors",
+        "error-codes"
+      ],
+      "reviewedAt": "2026-11-29",
+      "publishedAt": "2026-11-29",
+      "href": "/guides/crashes-and-freezes/"
+    },
+    {
+      "slug": "fps-and-settings",
+      "title": "Low FPS, mouse stutter and settings",
+      "category": "help",
+      "summary": "Distinguish low frame rate from the documented mouse-movement stutter.",
+      "art": [
+        "console",
+        "backpack"
+      ],
+      "answer": "First identify whether FPS is low all the time or collapses specifically when the mouse moves. Kefir documents high mouse polling rate as a cause of that specific stutter. Test one change at a time and keep a baseline.",
+      "sections": [
+        {
+          "id": "make-a-baseline",
+          "title": "Make a baseline",
+          "body": "<p>Test in the same situation and note resolution, graphics settings and the symptom. A quiet menu and a busy city are not equivalent performance tests.</p><p>Compare the <a href=\"/system-requirements/\">official requirements</a> with your CPU, GPU and RAM. There is no universal settings preset or promised performance percentage in this guide.</p>"
+        },
+        {
+          "id": "mouse-movement",
+          "title": "If moving the mouse triggers the drop",
+          "body": "<p>Kefir identifies excessively high mouse polling as a cause when the game is smooth until the mouse moves. In the mouse manufacturer’s app, lower its polling rate and repeat the same test.</p><p>If that specific stutter remains, the official help also discusses graphics-driver updates and third-party overlays. Keep track of what you changed so you can compare the result.</p>"
+        },
+        {
+          "id": "general-low-fps",
+          "title": "If FPS is low throughout",
+          "body": "<p>Check the game’s current graphics menu. As a diagnostic comparison, lower the display resolution or a demanding quality option and test again; change one setting at a time.</p><p>This comparison can help identify a workload issue but does not prove the cause of every slowdown. Close applications you do not need during the test, and distinguish FPS from network delay.</p>"
+        },
+        {
+          "id": "keep-a-useful-record",
+          "title": "Keep a useful record",
+          "body": "<p>Write down the before/after setting and the result in the same scene. If you need support, include those observations with your hardware details.</p><p>For a client that closes or stops responding, use <a href=\"/guides/crashes-and-freezes/\">the crash guide</a>. For a login or session disconnect, use <a href=\"/troubleshooting/\">the connection guide</a>.</p>"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Is every mouse-related slowdown a GPU shortage?",
+          "answer": "No. Kefir documents mouse polling as a specific possible cause."
+        },
+        {
+          "question": "Can this guide guarantee an FPS increase?",
+          "answer": "No. Hardware, resolution, scene and game updates affect results."
+        },
+        {
+          "question": "Is a network delay an FPS drop?",
+          "answer": "They are different symptoms. Record whether rendering becomes slow or a connection action stops completing."
+        }
+      ],
+      "sources": [
+        "fps",
+        "requirements",
+        "loading"
+      ],
+      "related": [
+        "system-requirements",
+        "crashes-and-freezes",
+        "connection-errors"
+      ],
+      "reviewedAt": "2026-11-29",
+      "publishedAt": "2026-11-29",
+      "href": "/guides/fps-and-settings/"
+    },
+    {
+      "slug": "error-codes",
+      "title": "ROB RUN error codes",
+      "category": "help",
+      "summary": "Find an official code and start with the matching check.",
+      "art": [
+        "console",
+        "radio"
+      ],
+      "answer": "Search the code exactly as it appears, such as E-0403. The reference below groups the codes published by Kefir and gives a short first check. An unlisted code should be sent to official support with its complete message.",
+      "sections": [
+        {
+          "id": "find-your-code",
+          "title": "Find your code",
+          "body": "<p>Spacing and hyphens are optional in the search. A group can include more than one code; match the characters rather than relying on the wording of another player’s screenshot.</p>",
+          "kind": "error-codes"
+        },
+        {
+          "id": "use-the-code",
+          "title": "Use the code to choose the branch",
+          "body": "<p>The table is a concise first check, not every step in Kefir’s article. Open the linked official reference for the full sequence, especially if the first check does not change the symptom.</p><p>The <a href=\"/troubleshooting/\">connection guide</a> separates network and login checks. The <a href=\"/guides/install-and-launch/\">installation guide</a> explains Steam verification.</p>"
+        },
+        {
+          "id": "retest-carefully",
+          "title": "Retest the same action",
+          "body": "<p>After a change, repeat the action that failed and record the result. Keep the original code and note if it changed. Do not assume a missing code means the same cause as a visually similar error.</p><p>The search runs entirely in this page. It does not upload a screenshot, contact the game or inspect your account.</p>"
+        },
+        {
+          "id": "unlisted-errors",
+          "title": "If the code is not listed",
+          "body": "<p>Keep the exact text, time and reproduction steps. Use <a href=\"https://kefirgames.helpshift.com/hc/en/14-rob-run/\">Kefir’s support center</a> rather than guessing a new code or applying an unrelated workaround.</p><p>For a closing client, include PC specifications. This reference covers the published list checked on 29 November 2026 and can change after updates.</p>"
+        }
+      ],
+      "faq": [
+        {
+          "question": "What if my code is not found?",
+          "answer": "Clear the search to check the full list, then use official support with the exact message."
+        },
+        {
+          "question": "Do you diagnose my PC from this page?",
+          "answer": "No. Search only filters the published reference."
+        },
+        {
+          "question": "Are the short checks the complete official instructions?",
+          "answer": "No. The source link provides the longer documented sequence."
+        }
+      ],
+      "sources": [
+        "errors",
+        "contact"
+      ],
+      "related": [
+        "connection-errors",
+        "crashes-and-freezes",
+        "install-and-launch"
+      ],
+      "reviewedAt": "2026-11-29",
+      "publishedAt": "2026-11-29",
+      "href": "/error-codes/"
+    }
+  ],
+  "categories": [
+    {
+      "id": "start",
+      "label": "Getting started",
+      "title": "First steps",
+      "art": [
+        "motelScene"
+      ],
+      "questions": [
+        "How do I start?",
+        "What should I learn first?"
+      ],
+      "theme": "start"
+    },
+    {
+      "id": "money",
+      "label": "Money",
+      "title": "Money & trading",
+      "art": [
+        "gold",
+        "cash"
+      ],
+      "questions": [
+        "Where do I sell loot?",
+        "How does Notoriety work?"
+      ],
+      "theme": "money"
+    },
+    {
+      "id": "combat",
+      "label": "Combat",
+      "title": "Roles & combat",
+      "art": [
+        "rifleA",
+        "rifleB"
+      ],
+      "questions": [
+        "Civilian, Criminal or Police?",
+        "Which gear fits my run?"
+      ],
+      "theme": "combat"
+    },
+    {
+      "id": "maps",
+      "label": "Maps",
+      "title": "Maps & escape",
+      "art": [
+        "worldMap"
+      ],
+      "questions": [
+        "How do I leave Looty Bay?",
+        "What happens after arrest?"
+      ],
+      "theme": "maps"
+    },
+    {
+      "id": "servers",
+      "label": "Servers",
+      "title": "Servers & wipe",
+      "art": [
+        "radio"
+      ],
+      "questions": [
+        "What is Server Lifetime?",
+        "When is my Federal Raid?"
+      ],
+      "theme": "servers"
+    },
+    {
+      "id": "help",
+      "label": "Troubleshooting",
+      "title": "Fix a problem",
+      "art": [
+        "console"
+      ],
+      "questions": [
+        "Can’t connect?",
+        "Crashing or low FPS?"
+      ],
+      "theme": "help"
+    }
+  ],
+  "sources": {
+    "intro": {
+      "title": "Kefir: after the intro quests",
+      "url": "https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1342-what-should-i-do-after-the-intro-quests/"
+    },
+    "death": {
+      "title": "Kefir: losses after death",
+      "url": "https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1344-what-do-i-lose-when-i-die/"
+    },
+    "sale": {
+      "title": "Kefir: selling loot",
+      "url": "https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1349-how-do-i-sell-my-loot/"
+    },
+    "money": {
+      "title": "Kefir: ways to earn",
+      "url": "https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1354-how-do-i-make-money/"
+    },
+    "bank": {
+      "title": "Kefir: banking and laundering",
+      "url": "https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1355-how-do-i-open-a-bank-account-and-why-launder-money/"
+    },
+    "notoriety": {
+      "title": "Kefir: Notoriety",
+      "url": "https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1350-what-is-the-notoriety-level/"
+    },
+    "police": {
+      "title": "Kefir: becoming a police officer",
+      "url": "https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1351-how-do-i-become-a-cop/"
+    },
+    "surrender": {
+      "title": "Kefir: surrender and equipped gear",
+      "url": "https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1352-why-surrender-to-the-cops/"
+    },
+    "wipe": {
+      "title": "Kefir: Federal Raid rules",
+      "url": "https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1346-what-is-the-federal-raid-wipe/"
+    },
+    "mask": {
+      "title": "Kefir: starting a robbery",
+      "url": "https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1347-how-do-i-pull-off-heists-in-looty-bay/"
+    },
+    "storage": {
+      "title": "Kefir: storing stolen goods",
+      "url": "https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1348-where-should-i-stash-stolen-loot/"
+    },
+    "weapons": {
+      "title": "Kefir: obtaining weapons",
+      "url": "https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1343-where-can-i-find-weapons/"
+    },
+    "requirements": {
+      "title": "Kefir: PC requirements",
+      "url": "https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1375-what-are-the-system-requirements/"
+    },
+    "loading": {
+      "title": "Kefir: loading and freezing",
+      "url": "https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1376-the-game-won-t-load-or-keeps-freezing-what-should-i-do/"
+    },
+    "errors": {
+      "title": "Kefir: official error-code reference",
+      "url": "https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1377-what-should-i-do-if-i-get-an-error-code/"
+    },
+    "crashes": {
+      "title": "Kefir: crash reports",
+      "url": "https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1379-what-should-i-do-if-the-game-crashes/"
+    },
+    "fps": {
+      "title": "Kefir: mouse-movement FPS drops",
+      "url": "https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1383-what-should-i-do-if-my-fps-drops-drastically-when-moving-the-mouse/"
+    },
+    "contact": {
+      "title": "Kefir: support and official communities",
+      "url": "https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1381-how-do-i-contact-support-and-find-official-communities/"
+    },
+    "steam": {
+      "title": "Official Steam store and PC specifications",
+      "url": "https://store.steampowered.com/app/4262460/ROB_RUN/"
+    },
+    "loop": {
+      "title": "ROB RUN WIKI: game-data introduction and exits",
+      "url": "https://robrunwikijp.com/en/start/"
+    },
+    "data": {
+      "title": "ROB RUN WIKI: reference game data",
+      "url": "https://robrunwikijp.com/en/data/"
+    },
+    "site": {
+      "title": "Companion data and image sources",
+      "url": "/sources/"
+    }
+  },
+  "codes": [
+    {
+      "code": "E-0101 / E-0110",
+      "meaning": "Startup download",
+      "check": "Check network",
+      "id": "e-0101"
+    },
+    {
+      "code": "E-0102",
+      "meaning": "Download interference",
+      "check": "Try home network",
+      "id": "e-0102"
+    },
+    {
+      "code": "E-0124",
+      "meaning": "Asset loading",
+      "check": "Verify files",
+      "id": "e-0124"
+    },
+    {
+      "code": "E-0201",
+      "meaning": "Session connection",
+      "check": "Reconnect; restart",
+      "id": "e-0201"
+    },
+    {
+      "code": "E-0202",
+      "meaning": "Authentication response",
+      "check": "Check access; report",
+      "id": "e-0202"
+    },
+    {
+      "code": "E-0301 / E-0302",
+      "meaning": "Old client",
+      "check": "Update Steam game",
+      "id": "e-0301"
+    },
+    {
+      "code": "E-0303 / E-0304",
+      "meaning": "Version/data mismatch",
+      "check": "Wait; verify; update",
+      "id": "e-0303"
+    },
+    {
+      "code": "E-0401",
+      "meaning": "Steam sign-in",
+      "check": "Check online account",
+      "id": "e-0401"
+    },
+    {
+      "code": "E-0403 / E-0404",
+      "meaning": "EOS authorization",
+      "check": "Verify; restart PC",
+      "id": "e-0403"
+    },
+    {
+      "code": "E-0405",
+      "meaning": "Steam/library blocked",
+      "check": "Check quarantine; verify",
+      "id": "e-0405"
+    },
+    {
+      "code": "E-0406",
+      "meaning": "Steam rejection",
+      "check": "Check online account",
+      "id": "e-0406"
+    },
+    {
+      "code": "E-0407",
+      "meaning": "Steam authentication",
+      "check": "Restart; check network",
+      "id": "e-0407"
+    },
+    {
+      "code": "E-0408",
+      "meaning": "Steam timeout",
+      "check": "Check Steam; restart",
+      "id": "e-0408"
+    },
+    {
+      "code": "E-0501 / E-0502",
+      "meaning": "EAC startup",
+      "check": "Launch via Steam; verify",
+      "id": "e-0501"
+    },
+    {
+      "code": "E-0503",
+      "meaning": "EAC violation",
+      "check": "Verify; relaunch",
+      "id": "e-0503"
+    },
+    {
+      "code": "E-0601",
+      "meaning": "Input detection",
+      "check": "Connect local inputs",
+      "id": "e-0601"
+    },
+    {
+      "code": "E-0904",
+      "meaning": "Internal error",
+      "check": "Restart; report",
+      "id": "e-0904"
+    }
+  ]
+}
