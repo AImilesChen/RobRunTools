@@ -1,0 +1,9 @@
+---
+const {weapon:w,hidden=false}=Astro.props;
+const money=(n:number|null)=>n===null?'Unknown':'$'+n.toLocaleString('en-US');
+---
+<article class="arsenal-card" data-weapon-card={w.id} hidden={hidden} style={`--weapon-rarity:var(--rarity-${w.rarity},#92989b)`}>
+ <div class="arsenal-card-top"><span><small>Black Market buy</small><strong>{money(w.buyPrice)}</strong></span><button type="button" class="arsenal-fav" data-weapon-favorite={w.catalogId} aria-label={`Favorite ${w.name}`} aria-pressed="false" disabled>☆</button></div>
+ <a class="arsenal-picture" href={w.url} aria-label={`View ${w.name}`}><img src={w.art} alt={w.name} width="280" height="170" loading="lazy" decoding="async"/></a>
+ <div class="arsenal-card-copy"><div class="arsenal-card-tags"><span>{w.classLabel}</span><span>Mk{w.mk}</span><span class="arsenal-rarity">{w.rarity}</span></div><h3><a href={w.url}>{w.name}</a></h3><dl><div><dt>Damage / shot{w.pellets>1?'*':''}</dt><dd>{w.shot}</dd></div><div><dt>Fire rate</dt><dd>{w.rpm}<small> RPM</small></dd></div><div><dt>Magazine</dt><dd>{w.magazine}</dd></div><div><dt>Full damage</dt><dd>{w.range}<small> m</small></dd></div></dl><div class="arsenal-card-actions"><button type="button" data-weapon-select={w.id} aria-pressed="false" aria-label={`Add ${w.name} to comparison`} disabled>+ Compare</button><a href={`/tools/inventory/?add=${encodeURIComponent(w.id)}&qty=1`}>Pack in bag ↗</a></div></div>
+</article>

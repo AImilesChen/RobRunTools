@@ -2,7 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import items from '../../data/items.json';
 import { priceRange } from '../../lib/item-value';
-import weapons from '../../data/weapons.json';
+import {weaponCatalog, weaponByCatalogId} from '../../lib/weapon-catalog';
+import WeaponStats from '../../components/WeaponStats.astro';
 import ItemPicture from '../../components/ItemPicture.astro';
 import CatalogItemCard from '../../components/CatalogItemCard.astro';
 import { catalogItemArt, catalogItems, itemRarities } from '../../lib/catalog-items';
@@ -10,7 +11,7 @@ import '../../styles/catalog-items.css';
 import { profilePlaces } from '../../lib/map-data';
 
 type Item = (typeof items)[number];
-type Weapon = (typeof weapons)[number];
+type Weapon = (typeof weaponCatalog)[number];
 
 const rarityColor: Record<string, string> = {
   common: '#92989B',
@@ -20,10 +21,9 @@ const rarityColor: Record<string, string> = {
   exotic: '#E91E76',
 };
 export async function getStaticPaths() {
-  const weaponById = new Map(weapons.map((w) => [w.id, w]));
   return items.map((item) => ({
     params: { slug: item.slug },
-    props: { item, weapon: weaponById.get(item.id) ?? null },
+    props: { item, weapon: weaponByCatalogId.get(item.id) ?? null },
   }));
 }
 
@@ -32,14 +32,14 @@ const { item, weapon } = Astro.props as { item: Item; weapon: Weapon | null };
 const color = item.rarity ? rarityColor[item.rarity] : '#8A8F98';
 
 const hasPrice = item.priceMin !== null || item.priceMax !== null;
-const lootUrl = `/tools/loot-calculator/?item=${encodeURIComponent(item.id)}`;
+const lootUrl = weapon ? `/tools/loot-calculator/?add=${encodeURIComponent(weapon.id)}&qty=1` : `/tools/loot-calculator/?item=${encodeURIComponent(item.id)}`;
 const categoryUrl = '/items/category/' + item.category + '/';
 const imageReference = catalogItemArt(item)?.reference;
 const relatedItems = catalogItems.filter(candidate => candidate.category === item.category && candidate.name !== item.name).slice(0, 4);
 const relatedLocations = profilePlaces.filter(place => place.profile!.itemIds.includes(item.id));
 ---
 
-<BaseLayout title={`${item.name} — ROB RUN ${hasPrice ? 'Listed Price & Details' : 'Item Details'}`} description={`Look up ${item.name} in ROB RUN. Check its category, ${hasPrice ? 'listed prices' : 'available attributes'} and source.`}>
+<BaseLayout title={`${item.name} — ROB RUN ${weapon ? 'Weapon Stats, Buy & Sell Prices' : hasPrice ? 'Listed Price & Details' : 'Item Details'}`} description={weapon ? `Check ${item.name} damage, fire rate, range, magazine and handling in ROB RUN. Compare this weapon, check buy and sell references, or plan its inventory space.` : `Look up ${item.name} in ROB RUN. Check its category, ${hasPrice ? 'listed prices' : 'available attributes'} and source.`}>
   <main>
     <div class="container detail">
       <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -47,7 +47,7 @@ const relatedLocations = profilePlaces.filter(place => place.profile!.itemIds.in
       </nav>
 
       <div class="detail-grid">
-        <ItemPicture item={item} large priority />
+        {weapon ? <div class="weapon-detail-picture"><img src={weapon.art} alt={weapon.name} width="300" height="230"/></div> : <ItemPicture item={item} large priority />}
         <div class="detail-info">
           <p class="eyebrow">// {item.categoryName}</p>
           <h1 class="detail-title">{item.name}</h1>
@@ -58,12 +58,13 @@ const relatedLocations = profilePlaces.filter(place => place.profile!.itemIds.in
             <span class="tag">{item.categoryName}</span>
           </div>
           <div class="price-box">
-            <span class="price-label">Listed price</span>
-            <span class="price-value">{priceRange(item.priceMin, item.priceMax)}</span>
-            <p class="price-note">{hasPrice ? 'Reference value from the listed source. Actual sale values may differ.' : 'The current source provides no usable price.'} <a href={item.url}>View source ↗</a></p>
+            <span class="price-label">{weapon ? 'Black Market buy reference' : 'Listed price'}</span>
+            <span class="price-value">{weapon ? (weapon.buyPrice===null?'Unknown':'$'+weapon.buyPrice.toLocaleString('en-US')) : priceRange(item.priceMin, item.priceMax)}</span>
+            <p class="price-note">{weapon ? 'Purchase reference, separate from Fence sale income.' : hasPrice ? 'Reference value from the listed source. Actual sale values may differ.' : 'The current source provides no usable price.'} <a href={item.url}>View source ↗</a></p>
           </div>
+          {weapon && <p class="weapon-sale-base">Fence base · {weapon.sellBase===null?'Unknown':'$'+weapon.sellBase.toLocaleString('en-US')} before Notoriety. <a href={`/tools/sale-calculator/?add=${weapon.id}&qty=1`}>Estimate sale ↗</a></p>}
           <div class="detail-actions">
-            {hasPrice && <a class="btn" href={lootUrl}>Estimate loot value</a>}
+            {(weapon || hasPrice) && <a class="btn" href={lootUrl}>Estimate loot value</a>}
             <button class="detail-fav" data-id={item.id} type="button" aria-pressed="false">☆ Favorite</button>
           </div>
           <p id="save-item-feedback" role="status" hidden></p>
@@ -71,20 +72,7 @@ const relatedLocations = profilePlaces.filter(place => place.profile!.itemIds.in
       </div>
 
       {relatedLocations.length > 0 && <section class="source-card"><h2 class="block-title">Related location references</h2><p class="price-note">These building references mention this item or tool. They do not guarantee current loot or availability.</p><ul>{relatedLocations.map(place=><li><a href={`/locations/${place.slug}/`}>{place.name} · {place.district} →</a></li>)}</ul></section>}
-      {weapon && (
-        <section class="weapon-stats">
-          <p class="eyebrow">// WEAPON STATS</p>
-          <h2 class="block-title">Combat Data</h2>
-          <div class="stats-grid">
-            <div class="stat"><span class="stat-k">Damage</span><span class="stat-v">{weapon.damage ?? 'Unknown'}</span></div>
-            <div class="stat"><span class="stat-k">Headshot</span><span class="stat-v">{weapon.headshotDamage ?? 'Unknown'}</span></div>
-            <div class="stat"><span class="stat-k">Fire rate</span><span class="stat-v">{weapon.roundsPerMinute == null ? 'Unknown' : `${weapon.roundsPerMinute} RPM`}</span></div>
-            <div class="stat"><span class="stat-k">Magazine</span><span class="stat-v">{weapon.magazine ?? 'Unknown'}</span></div>
-            <div class="stat"><span class="stat-k">Full-damage range</span><span class="stat-v">{weapon.fullDamageRangeM == null ? 'Unknown' : `${weapon.fullDamageRangeM} m`}</span></div>
-            <div class="stat highlight"><span class="stat-k">DPS</span><span class="stat-v">{weapon.damagePerSecond ?? 'Unknown'}</span></div>
-          </div>
-        </section>
-      )}
+      {weapon && <WeaponStats weapon={weapon}/>}
 
       <section class="source-card">
         <p class="eyebrow">// SOURCE</p>
@@ -106,6 +94,7 @@ const relatedLocations = profilePlaces.filter(place => place.profile!.itemIds.in
 </BaseLayout>
 
 <style>
+  .weapon-detail-picture {background:var(--surface);border:1px solid #49515d;padding:15px;min-width:0}.weapon-detail-picture img{width:100%;height:230px;object-fit:contain}.weapon-sale-base{font-size:16px}.weapon-sale-base a{color:var(--accent)}
   .detail {
     padding-block: 28px var(--section-space);
   }
