@@ -2,7 +2,7 @@ export const tools = [
   { href: '/tools/loot-calculator', name: 'Loot Calculator', text: 'Add items and quantities to estimate their combined listed value.', keywords: 'loot value estimate price inventory' },
   { href: '/tools/sale-calculator', name: 'Sale Calculator', text: 'Estimate listed sale value with an optional manual percentage adjustment.', keywords: 'sell selling price estimate' },
   { href: '/tools/weapon-compare', name: 'Weapon Comparison', text: 'Compare listed attributes for two to four weapons.', keywords: 'weapon equipment gear compare' },
-  { href: '/servers', name: 'Manual Wipe Timer', text: 'Calculate your next reset from an opening time and reset period you enter.', keywords: 'server reset countdown' },
+  { href: '/servers', name: 'Servers & Wipe Timer', text: 'Find your State ID, calculate its Federal Raid and save a local timer or calendar reminder.', keywords: 'server reset countdown lifetime region' },
 ];
 
 export const guides = [

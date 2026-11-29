@@ -196,6 +196,7 @@ import items from '../data/items.json';
     exotic: 'Exotic',
   };
   import { getAll } from '../lib/favorites';
+  import { cleanTimers, duration } from '../lib/server-timer.mjs';
 
   const byId = new Map(items.map((i) => [i.id, i]));
   const favGrid = document.getElementById('fav-grid') as HTMLElement;
@@ -229,7 +230,7 @@ import items from '../data/items.json';
     let srvs: any[] = [];
     try {
       const saved = JSON.parse(localStorage.getItem('rr_wipe_servers') || '[]');
-      if (Array.isArray(saved)) srvs = saved.filter(entry => entry && typeof entry.name === 'string' && Number.isSafeInteger(entry.periodDays));
+      srvs = cleanTimers(saved);
     } catch {
       srvs = [];
     }
@@ -248,7 +249,7 @@ import items from '../data/items.json';
       name.textContent = s.name;
       const interval = document.createElement('span');
       interval.className = 'srv-count';
-      interval.textContent = `Every ${s.periodDays} days`;
+      interval.textContent = s.wipeAt <= Date.now() ? 'Estimated raid time reached' : `Raid in ${duration(s.wipeAt-Date.now())}`;
       li.append(name, interval);
       srvList.appendChild(li);
     });

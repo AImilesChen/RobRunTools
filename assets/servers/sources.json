@@ -1,0 +1,23 @@
+{
+  "mainMenu": {
+    "file": "main-menu.jpg",
+    "sourcePage": "https://wikigames.net/rob-run-when-does-next-wipe-happen/",
+    "imageUrl": "https://wikigames.net/files/rob-run-when-does-next-wipe-happen-1.jpg",
+    "description": "ROB RUN main menu showing Server Lifetime above RUN. Source annotation retained.",
+    "gameImageCopyright": "Kefir",
+    "use": "Teaching screenshot reference",
+    "checkedOn": "2026-11-29"
+  },
+  "pageIcons": {
+    "sourceManifest": "../item-icons/sources.json",
+    "gameImageCopyright": "Kefir",
+    "checkedOn": "2026-11-29",
+    "mapping": {
+      "steamPlayers": "console_1.webp",
+      "officialMaintenance": "police_radio_1.webp",
+      "observedTimeAndTimezone": "watch_1.webp",
+      "savedOnThisDevice": "phone_1.webp"
+    },
+    "use": "Original inventory art as decorative page icons; adjacent text provides meaning. Preserve complete objects with contain sizing."
+  }
+}

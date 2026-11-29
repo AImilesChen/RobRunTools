@@ -4,6 +4,7 @@ import react from '@astrojs/react';
 import searchFiles from './scripts/astro-search-files.mjs';
 import { siteUrl } from './src/lib/site-release.mjs';
 import { homeGameplayEnabled } from './src/lib/home-game-media.mjs';
+import serverApiPlugin from './scripts/server-api-plugin.mjs';
 
 const gameplayAssets = {
   name: 'robrun-gameplay-assets',
@@ -36,6 +37,8 @@ const toolAssets={name:'robrun-tool-assets',hooks:{'astro:build:done':async({dir
 }}};
 
 export default defineConfig({
+  devToolbar: { enabled: false },
+  vite: { plugins: [serverApiPlugin()] },
   integrations: [react(), searchFiles(), toolAssets, ...(homeGameplayEnabled ? [gameplayAssets] : [])],
   redirects: { '/map/looty-bay': '/map/' },
   site: siteUrl,
