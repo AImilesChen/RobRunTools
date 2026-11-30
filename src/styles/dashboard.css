@@ -23,3 +23,11 @@
 @media(prefers-reduced-motion:reduce){.dashboard-page *{scroll-behavior:auto!important}}
 
 .dash-has-empty{display:block}.dash-has-empty .dash-empty{grid-column:1/-1}.dash-map-list>.dash-button{margin:8px 12px 8px 0}.dash-dialog [hidden]{display:none!important}
+
+/* Keep saved records functional; use gameplay for page and preparation imagery. */
+.dashboard-page .dash-heading{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(250px,.85fr);gap:12px 28px;align-items:center}
+.dash-heading>h1{grid-column:1;grid-row:1;align-self:end}
+.dashboard-page .dash-heading-copy{grid-column:1;grid-row:2;align-self:start;border:0;padding:0}
+.dash-heading>.dash-scene-hero{grid-column:2;grid-row:1/3;min-width:0;width:100%}
+.dashboard-page .dash-start .dash-empty-scene{width:44%;height:auto;aspect-ratio:16/9;object-fit:contain;align-self:center;border:1px solid var(--dash-line)}
+@media(max-width:760px){.dashboard-page .dash-heading{grid-template-columns:1fr;gap:12px}.dash-heading>.dash-scene-hero{grid-column:1;grid-row:3}.dash-scene-hero>img{max-height:200px}.dashboard-page .dash-start .dash-empty-scene{width:100%;height:auto;max-height:200px}}

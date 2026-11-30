@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeIcon from '../components/HomeIcon.astro';
 import HomeGameImage from '../components/HomeGameImage.astro';
+import GameScene from '../components/GameScene.astro';
 import { homeGameplayPreview, homeMediaUrl, officialRobRunSite } from '../lib/home-game-media.mjs';
 import media from '../../assets/home-gameplay/sources.json';
 import items from '../data/items.json';
@@ -106,7 +107,7 @@ const faqs = faqHomeIds.map(id=>{const row=faqById.get(id)!;return {question:row
   <main class="home-page">
     <section class="home-hero home-hero--game" aria-labelledby="home-title">
       <div class="home-game-layer" aria-hidden="true">
-        <HomeGameImage name="hero" small="hero-small" alt="" sizes="100vw" priority />
+        <GameScene name="chase" imageOnly decorative sizes="100vw" eager />
         <span>LOOTY BAY</span>
       </div>
       <div class="container home-hero-grid">

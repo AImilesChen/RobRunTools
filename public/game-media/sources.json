@@ -1,0 +1,105 @@
+{
+  "checked": "2026-11-30",
+  "copyright": "Game imagery \u00a9 Kefir / ROB RUN",
+  "purpose": "Topic-based gameplay illustrations; not live player data",
+  "usage": {
+    "homeHero": "chase",
+    "guidesHero": "desert",
+    "favoritesHero": "blackMarket",
+    "dashboardHero": "base",
+    "faqHero": "help",
+    "favoritesWorkflow": [
+      "research",
+      "cashRoom",
+      "garage"
+    ],
+    "dashboardFirstPlan": "garage"
+  },
+  "scenes": {
+    "chase": {
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/635f462aadd36021294570ee7fcec41e47f7e935/ss_635f462aadd36021294570ee7fcec41e47f7e935.1920x1080.jpg?t=1795595062",
+      "reference": "https://store.steampowered.com/app/4262460/ROB_RUN/",
+      "note": "Gameplay illustration"
+    },
+    "casino": {
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/d3148b4932f42f285dd9be32f9db344bdcca8414/ss_d3148b4932f42f285dd9be32f9db344bdcca8414.1920x1080.jpg?t=1795595062",
+      "reference": "https://store.steampowered.com/app/4262460/ROB_RUN/",
+      "note": "Gameplay illustration"
+    },
+    "blackMarket": {
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/b2afb85bac906472d1fc5240c3c566659ccba7a9/ss_b2afb85bac906472d1fc5240c3c566659ccba7a9.1920x1080.jpg?t=1795595062",
+      "reference": "https://store.steampowered.com/app/4262460/ROB_RUN/",
+      "note": "Gameplay illustration"
+    },
+    "world": {
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/7197f6af9de1f0a0c5bf5d31b807957131782a2a/ss_7197f6af9de1f0a0c5bf5d31b807957131782a2a.1920x1080.jpg?t=1795595062",
+      "reference": "https://store.steampowered.com/app/4262460/ROB_RUN/",
+      "note": "Gameplay illustration"
+    },
+    "garage": {
+      "source": "https://robrun.ro/static/site/img/oficial/garaj-baza.webp",
+      "reference": "https://robrun.ro/en",
+      "note": "Gameplay illustration"
+    },
+    "base": {
+      "source": "https://robrun.ro/static/site/img/oficial/teren-casa.webp",
+      "reference": "https://robrun.ro/en",
+      "note": "Gameplay illustration"
+    },
+    "cashRoom": {
+      "source": "https://robrun.ro/static/site/img/constructii/interior-baza-bani-trailer.webp",
+      "reference": "https://robrun.ro/en",
+      "note": "Gameplay illustration"
+    },
+    "desert": {
+      "source": "https://robrun.ro/static/site/img/oficial/desert.webp",
+      "reference": "https://robrun.ro/en",
+      "note": "Gameplay illustration"
+    },
+    "help": {
+      "source": "https://robrun.ro/static/site/img/joc/meniu-faq.webp",
+      "reference": "https://robrun.ro/en",
+      "note": "Gameplay illustration"
+    },
+    "crew": {
+      "source": "https://robrun.ro/static/site/img/joc/meniu-clanuri.webp",
+      "reference": "https://robrun.ro/en",
+      "note": "Gameplay illustration"
+    },
+    "research": {
+      "source": "https://robrun.ro/static/site/img/oficial/larrys-tree.webp",
+      "reference": "https://robrun.ro/en",
+      "note": "Gameplay illustration"
+    },
+    "police": {
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/021a08079176959be882c88607b13727f49c470f/ss_021a08079176959be882c88607b13727f49c470f.1920x1080.jpg?t=1795595062",
+      "reference": "https://store.steampowered.com/app/4262460/ROB_RUN/",
+      "note": "Gameplay illustration"
+    },
+    "loot": {
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/258546065bdba3f2dc14b476a6c0ba8caaf5b367/ss_258546065bdba3f2dc14b476a6c0ba8caaf5b367.1920x1080.jpg?t=1795595062",
+      "reference": "https://store.steampowered.com/app/4262460/ROB_RUN/",
+      "note": "Gameplay illustration"
+    },
+    "prison": {
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/838584dd1348b5a85f8e9bc840fbfe2b689f556c/ss_838584dd1348b5a85f8e9bc840fbfe2b689f556c.1920x1080.jpg?t=1795595062",
+      "reference": "https://store.steampowered.com/app/4262460/ROB_RUN/",
+      "note": "Gameplay illustration"
+    },
+    "motel": {
+      "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/extras/8320e7e90ed978791b61178f8030656c.mp4?t=1795595062",
+      "reference": "https://store.steampowered.com/app/4262460/ROB_RUN/",
+      "note": "Gameplay illustration"
+    },
+    "bank": {
+      "source": "https://robrungame.app/_astro/sc-bank-vault-door.cMioUi3b_1ivPoN.jpg",
+      "reference": "https://robrungame.app/guides/rob-run-bank-heist/",
+      "note": "Bank interior gameplay; not an exterior photograph"
+    },
+    "server": {
+      "source": "https://wikigames.net/files/rob-run-when-does-next-wipe-happen-1.jpg",
+      "reference": "https://wikigames.net/rob-run-when-does-next-wipe-happen/",
+      "note": "ROB RUN main menu showing Server Lifetime above RUN. Source annotation retained."
+    }
+  }
+}

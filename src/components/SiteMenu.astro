@@ -1,0 +1,36 @@
+---
+import {menuSections,menuSectionForPath} from '../lib/menu-sections.mjs';
+import '../styles/site-menu.css';
+const preview=menuSectionForPath(Astro.url.pathname);
+const active=(href:string)=>Astro.url.pathname.replace(/\/$/,'')===href||Astro.url.pathname.startsWith(href+'/');
+---
+<dialog id="site-menu" aria-labelledby="site-menu-title" data-fallback="/menu-art/fallback.webp" data-motion="off">
+  <form method="dialog" class="menu-close"><button type="submit" class="menu-control" aria-label="Close menu">Close <span aria-hidden="true">×</span></button></form>
+  <div class="menu-layout">
+    <div class="menu-left">
+      <div class="menu-head"><h2 id="site-menu-title">Explore</h2><span>{menuSections.length} sections</span></div>
+      <nav class="menu-list" aria-label="Site menu">
+        {menuSections.map(section=><a class:list={['menu-entry',{'is-previewed':section.id===preview.id}]} href={section.href} data-menu-section={section.id} data-section={section.label} data-detail={section.detail} data-tag={section.tag} data-tone={section.tone} data-number={section.number} aria-current={active(section.href)?'page':undefined}>
+          <span class="menu-item-number" aria-hidden="true">{section.number}</span><span class="menu-item-label">{section.label}</span><span class="menu-item-arrow" aria-hidden="true">↗</span>
+        </a>)}
+      </nav>
+      <div class="menu-foot"><a href="/">Home ↗</a><a href="/sources/">Data & image sources ↗</a></div>
+    </div>
+    <aside class="menu-preview" aria-label="Section preview" data-fit={preview.fit} data-tone={preview.tone}>
+      <div class="menu-media" aria-hidden="true">
+        {menuSections.map(section=><img class:list={['menu-scene',{'menu-scene-contain':section.fit==='contain'}]} data-menu-scene={section.id} data-src={section.image} style={{'--scene-position':section.position,'--scene-mobile-position':section.mobilePosition||section.position}} alt="" decoding="async" />)}
+      </div>
+      <span class="menu-scene-number" data-preview-number aria-hidden="true">{preview.number}</span>
+      <button class="menu-control menu-motion" type="button" data-menu-motion aria-pressed="false" hidden>Play motion</button>
+      <div class="menu-preview-copy">
+        <p class="menu-preview-tag" data-preview-tag>{preview.tag}</p>
+        <p class="menu-preview-title" data-preview-title>{preview.label}</p>
+        <p class="menu-preview-detail" data-preview-detail>{preview.detail}</p>
+        <a class="menu-go" href={preview.href} data-preview-link>Open {preview.label}<span aria-hidden="true">↗</span></a>
+      </div>
+      <a class="menu-credit" href="/sources/">Game imagery © Kefir</a>
+      <p class="sr-only" role="status" data-menu-status></p>
+    </aside>
+  </div>
+</dialog>
+<script>import {mountSiteMenu} from '../lib/site-menu';mountSiteMenu();</script>

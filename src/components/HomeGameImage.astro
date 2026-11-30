@@ -1,6 +1,7 @@
 ---
 import sources from '../../assets/home-gameplay/sources.json';
-import { homeGameplayEnabled, homeMediaUrl } from '../lib/home-game-media.mjs';
+import {Image} from 'astro:assets';
+import type {ImageMetadata} from 'astro';
 
 interface Props {
   name: keyof typeof sources;
@@ -11,23 +12,13 @@ interface Props {
   class?: string;
 }
 const { name, small, sizes, alt, priority = false, class: className } = Astro.props;
-// The local poster for these clips is a video frame. Use a published still for the remote version.
-const alternateStills: Partial<Record<keyof typeof sources, keyof typeof sources>> = {
-  locations: 'hero',
-  'mission-start': 'beginner',
-  'mission-sale': 'mission-items',
-  'mission-timer': 'crew',
-  'role-police': 'role-crews',
-  'video-cover': 'crew',
-};
-const alternate = alternateStills[name];
-const full = sources[!homeGameplayEnabled && alternate ? alternate : name];
-const compact = homeGameplayEnabled && small ? sources[small] : null;
-const srcset = compact
-  ? homeMediaUrl(compact) + ' ' + compact.width + 'w, ' + homeMediaUrl(full) + ' ' + full.width + 'w'
-  : undefined;
+// Always render the actual local poster. Production must not substitute unrelated
+// screenshots or use an MP4 URL as an image when design-preview flags are off.
+const images=import.meta.glob<{default:ImageMetadata}>('../../assets/home-gameplay/*.webp',{eager:true});
+const full=images['../../assets/home-gameplay/'+sources[name].file].default;
+const widths=[320,560,900,1440].filter(width=>width<=full.width);
 ---
 
-<img class={className} src={homeMediaUrl(full)} srcset={srcset} sizes={srcset ? sizes : undefined} width={full.width} height={full.height} alt={alt}
-  loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" referrerpolicy="no-referrer" />
+<Image class={className} src={full} width={full.width} widths={widths.length?widths:undefined} sizes={sizes||'(max-width: 760px) 100vw, 50vw'} format="webp" alt={alt}
+ loading={priority?'eager':'lazy'} fetchpriority={priority?'high':undefined} decoding="async"/>
 

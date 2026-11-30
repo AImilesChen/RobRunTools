@@ -1,0 +1,94 @@
+{
+  "maps": {
+    "file": "maps.webp",
+    "source": "https://robrun.ro/static/site/img/oficial/harta-globala.webp",
+    "sourcePage": "https://robrun.ro/en",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "items": {
+    "file": "items.webp",
+    "source": "https://robrun.ro/static/site/img/oficial/black-market.webp",
+    "sourcePage": "https://robrun.ro/en",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "locations": {
+    "file": "locations.webp",
+    "source": "https://robrun.ro/static/site/img/oficial/cazino.webp",
+    "sourcePage": "https://robrun.ro/en",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "tools": {
+    "file": "tools.webp",
+    "source": "https://robrun.ro/static/site/img/constructii/interior-baza-bani-trailer.webp",
+    "sourcePage": "https://robrun.ro/en",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "guides": {
+    "file": "guides.webp",
+    "source": "https://robrun.ro/static/site/img/oficial/garaj-baza.webp",
+    "sourcePage": "https://robrun.ro/en",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "weapons": {
+    "file": "weapons.webp",
+    "source": "https://robrun.ro/static/site/img/oficial/politia.webp",
+    "sourcePage": "https://robrun.ro/en",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "rankings": {
+    "file": "rankings.webp",
+    "source": "https://robrun.ro/static/site/img/oficial/jaf-bijuterii.webp",
+    "sourcePage": "https://robrun.ro/en",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "favorites": {
+    "file": "favorites.webp",
+    "source": "https://robrun.ro/static/site/img/joc/meniu-troc.webp",
+    "sourcePage": "https://robrun.ro/en",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "dashboard": {
+    "file": "dashboard.webp",
+    "source": "https://robrun.ro/static/site/img/oficial/teren-casa.webp",
+    "sourcePage": "https://robrun.ro/en",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "daily": {
+    "file": "daily.webp",
+    "source": "https://robrun.ro/static/site/img/oficial/desert.webp",
+    "sourcePage": "https://robrun.ro/en",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "faq": {
+    "file": "faq.webp",
+    "source": "https://robrun.ro/static/site/img/joc/meniu-faq.webp",
+    "sourcePage": "https://robrun.ro/en",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "servers": {
+    "file": "servers.webp",
+    "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/838584dd1348b5a85f8e9bc840fbfe2b689f556c/ss_838584dd1348b5a85f8e9bc840fbfe2b689f556c.1920x1080.jpg?t=1795595062",
+    "sourcePage": "https://store.steampowered.com/app/4262460/ROB_RUN/",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30",
+    "description": "Official prison gameplay; decorative server scene, not live status"
+  },
+  "fallback": {
+    "file": "fallback.webp",
+    "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/563949646eef0f9de2a6fa1f78d79bbdbbfd85dc/ss_563949646eef0f9de2a6fa1f78d79bbdbbfd85dc.1920x1080.jpg?t=1795595062",
+    "sourcePage": "https://store.steampowered.com/app/4262460/ROB_RUN/",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  }
+}

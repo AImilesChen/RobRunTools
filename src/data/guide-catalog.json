@@ -18,9 +18,7 @@
       "category": "money",
       "summary": "Find buyers, compare reference payouts and collect your money safely.",
       "art": [
-        "gold",
-        "cash",
-        "cargo"
+        "garageScene"
       ],
       "reviewedAt": "2026-11-29"
     },
@@ -42,7 +40,7 @@
       "category": "maps",
       "summary": "Plan your exit, buyer stop and return before loading your bag.",
       "art": [
-        "cityMap"
+        "worldScene"
       ],
       "reviewedAt": "2026-11-29"
     },
@@ -53,8 +51,7 @@
       "category": "servers",
       "summary": "Read elapsed age, estimate your raid time and plan around the seven-day rule.",
       "art": [
-        "radio",
-        "watch"
+        "serverMenuScene"
       ],
       "reviewedAt": "2026-11-29"
     },
@@ -65,7 +62,8 @@
       "category": "help",
       "summary": "Separate public service information, your network and Steam authentication.",
       "art": [
-        "console"
+        "phone",
+        "radio"
       ],
       "reviewedAt": "2026-11-29"
     },
@@ -76,8 +74,7 @@
       "category": "money",
       "summary": "Plan a short earning loop and understand what a headline value leaves out.",
       "art": [
-        "gold",
-        "camera"
+        "lootScene"
       ],
       "reviewedAt": "2026-11-29"
     },
@@ -88,8 +85,7 @@
       "category": "money",
       "summary": "Compare item and cargo sale bonuses without mixing their channels.",
       "art": [
-        "cash",
-        "gold"
+        "chaseScene"
       ],
       "reviewedAt": "2026-11-29"
     },
@@ -100,7 +96,7 @@
       "category": "money",
       "summary": "Separate carried cash, your bank balance and the sale estimate.",
       "art": [
-        "cash"
+        "bankScene"
       ],
       "reviewedAt": "2026-11-29"
     },
@@ -111,8 +107,7 @@
       "category": "combat",
       "summary": "Compare weapons for a situation and check what actually fits.",
       "art": [
-        "backpack",
-        "rifleA"
+        "blackMarketScene"
       ],
       "reviewedAt": "2026-11-29"
     },
@@ -134,7 +129,7 @@
       "category": "help",
       "summary": "Compare your CPU, graphics, memory and storage with the official specification.",
       "art": [
-        "console"
+        "workstation"
       ],
       "reviewedAt": "2026-11-29"
     },
@@ -145,8 +140,7 @@
       "category": "help",
       "summary": "Check Steam, updates and game files before diagnosing a failed first launch.",
       "art": [
-        "console",
-        "camera"
+        "laptop"
       ],
       "reviewedAt": "2026-11-29"
     },
@@ -157,8 +151,7 @@
       "category": "help",
       "summary": "Record the failure point, verify files and prepare a useful report.",
       "art": [
-        "console",
-        "radio"
+        "gameConsole"
       ],
       "reviewedAt": "2026-11-29"
     },
@@ -169,8 +162,7 @@
       "category": "help",
       "summary": "Distinguish low frame rate from the documented mouse-movement stutter.",
       "art": [
-        "console",
-        "backpack"
+        "graphicsCard"
       ],
       "reviewedAt": "2026-11-29"
     },
@@ -181,8 +173,7 @@
       "category": "help",
       "summary": "Find an official code and start with the matching check.",
       "art": [
-        "console",
-        "radio"
+        "tablet"
       ],
       "reviewedAt": "2026-11-29"
     }
@@ -193,7 +184,7 @@
       "label": "Getting started",
       "title": "First steps",
       "art": [
-        "motelScene"
+        "crewScene"
       ],
       "questions": [
         "How do I start?",
@@ -206,8 +197,7 @@
       "label": "Money",
       "title": "Money & trading",
       "art": [
-        "gold",
-        "cash"
+        "cashRoomScene"
       ],
       "questions": [
         "Where do I sell loot?",
@@ -220,8 +210,7 @@
       "label": "Combat",
       "title": "Roles & combat",
       "art": [
-        "rifleA",
-        "rifleB"
+        "blackMarketScene"
       ],
       "questions": [
         "Civilian, Criminal or Police?",
@@ -234,7 +223,7 @@
       "label": "Maps",
       "title": "Maps & escape",
       "art": [
-        "worldMap"
+        "cityMap"
       ],
       "questions": [
         "How do I leave Looty Bay?",
@@ -247,7 +236,7 @@
       "label": "Servers",
       "title": "Servers & wipe",
       "art": [
-        "radio"
+        "worldScene"
       ],
       "questions": [
         "What is Server Lifetime?",
@@ -260,7 +249,8 @@
       "label": "Troubleshooting",
       "title": "Fix a problem",
       "art": [
-        "console"
+        "laptop",
+        "graphicsCard"
       ],
       "questions": [
         "Can’t connect?",

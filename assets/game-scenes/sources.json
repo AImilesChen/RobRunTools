@@ -1,0 +1,79 @@
+{
+  "research-tree": {
+    "file": "research-tree.webp",
+    "source": "https://robrun.ro/static/site/img/oficial/larrys-tree.webp",
+    "sourcePage": "https://robrun.ro/en",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "crew-planning": {
+    "file": "crew-planning.webp",
+    "source": "https://robrun.ro/static/site/img/joc/meniu-clanuri.webp",
+    "sourcePage": "https://robrun.ro/en",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "steam-5": {
+    "file": "steam-5.jpg",
+    "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/635f462aadd36021294570ee7fcec41e47f7e935/ss_635f462aadd36021294570ee7fcec41e47f7e935.1920x1080.jpg?t=1795595062",
+    "sourcePage": "https://store.steampowered.com/app/4262460/ROB_RUN/",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "steam-6": {
+    "file": "steam-6.jpg",
+    "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/d3148b4932f42f285dd9be32f9db344bdcca8414/ss_d3148b4932f42f285dd9be32f9db344bdcca8414.1920x1080.jpg?t=1795595062",
+    "sourcePage": "https://store.steampowered.com/app/4262460/ROB_RUN/",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "steam-7": {
+    "file": "steam-7.jpg",
+    "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/b2afb85bac906472d1fc5240c3c566659ccba7a9/ss_b2afb85bac906472d1fc5240c3c566659ccba7a9.1920x1080.jpg?t=1795595062",
+    "sourcePage": "https://store.steampowered.com/app/4262460/ROB_RUN/",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "steam-9": {
+    "file": "steam-9.jpg",
+    "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/7197f6af9de1f0a0c5bf5d31b807957131782a2a/ss_7197f6af9de1f0a0c5bf5d31b807957131782a2a.1920x1080.jpg?t=1795595062",
+    "sourcePage": "https://store.steampowered.com/app/4262460/ROB_RUN/",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "garage": {
+    "file": "garage.webp",
+    "source": "https://robrun.ro/static/site/img/oficial/garaj-baza.webp",
+    "sourcePage": "https://robrun.ro/en",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "base-planning": {
+    "file": "base-planning.webp",
+    "source": "https://robrun.ro/static/site/img/oficial/teren-casa.webp",
+    "sourcePage": "https://robrun.ro/en",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "cash-room": {
+    "file": "cash-room.webp",
+    "source": "https://robrun.ro/static/site/img/constructii/interior-baza-bani-trailer.webp",
+    "sourcePage": "https://robrun.ro/en",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "desert": {
+    "file": "desert.webp",
+    "source": "https://robrun.ro/static/site/img/oficial/desert.webp",
+    "sourcePage": "https://robrun.ro/en",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  },
+  "npc-help": {
+    "file": "npc-help.webp",
+    "source": "https://robrun.ro/static/site/img/joc/meniu-faq.webp",
+    "sourcePage": "https://robrun.ro/en",
+    "copyright": "Game imagery \u00a9 Kefir",
+    "checked": "2026-11-30"
+  }
+}

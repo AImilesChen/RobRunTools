@@ -73,9 +73,7 @@
       "category": "money",
       "summary": "Find buyers, compare reference payouts and collect your money safely.",
       "art": [
-        "gold",
-        "cash",
-        "cargo"
+        "garageScene"
       ],
       "answer": "Take stolen goods to a Fence and cargo to a Smuggler. Check the sale channel and your Notoriety level before estimating a payout. Reference values are a planning aid, not a promise of what a particular transaction will pay.",
       "sections": [
@@ -251,8 +249,7 @@
       "category": "money",
       "summary": "Plan a short earning loop and understand what a headline value leaves out.",
       "art": [
-        "gold",
-        "camera"
+        "lootScene"
       ],
       "answer": "Choose one earning activity, plan how to carry and sell its output, then compare the result with what you spent. Start with a short route you understand rather than a promised money-per-hour figure.",
       "sections": [
@@ -270,8 +267,8 @@
           "id": "use-your-space",
           "title": "Use your carrying space",
           "body": "<p>Check the shape and stack limit of valuable items. One expensive object can block space that several smaller items would use differently.</p><p>Try a bag in the <a href=\"/tools/inventory/\">inventory planner</a>. Its overflow list shows what did not fit; it is not a reason to assume cargo can be packed into a normal bag.</p>",
-          "figure": "inventoryScene",
-          "caption": "Official gameplay inventory image. Use current item data for dimensions and stacks."
+          "figure": "blackMarketScene",
+          "caption": "The in-game Black Market, bag and equipment interface. Use the current item records for prices and space."
         },
         {
           "id": "collect-and-review",
@@ -314,15 +311,16 @@
       "category": "money",
       "summary": "Compare item and cargo sale bonuses without mixing their channels.",
       "art": [
-        "cash",
-        "gold"
+        "chaseScene"
       ],
       "answer": "Notoriety improves selling opportunities during a city visit. Our reference data has five levels, with separate bonuses for goods and cargo. Choose your current level rather than treating the highest illustrated payout as your default.",
       "sections": [
         {
           "id": "read-your-level",
           "title": "Read the level in your game",
-          "body": "<p>Use the level displayed for your current visit. Kefir explains that continued heist activity increases Notoriety and that small groups can start with assistance.</p><p>The price table below is a reference model, not a claim about every possible buyer or temporary game modifier.</p>"
+          "body": "<p>Use the level displayed for your current visit. Kefir explains that continued heist activity increases Notoriety and that small groups can start with assistance.</p><p>The price table below is a reference model, not a claim about every possible buyer or temporary game modifier.</p>",
+          "figure": "lootScene",
+          "caption": "Collecting valuables in Looty Bay. Notoriety and buyer prices follow the current rules linked in this guide."
         },
         {
           "id": "compare-the-bonuses",
@@ -376,7 +374,7 @@
       "category": "money",
       "summary": "Separate carried cash, your bank balance and the sale estimate.",
       "art": [
-        "cash"
+        "bankScene"
       ],
       "answer": "Carrying cash, storing cash and laundering it are different actions. Open a bank account through the bank as a Civilian and follow the laundering process available at your base. A calculator total is not a deposit.",
       "sections": [
@@ -398,7 +396,9 @@
         {
           "id": "make-a-cash-check",
           "title": "Make a cash check before leaving",
-          "body": "<p>After selling, take the payout from the counter. Review what you are carrying, where you intend to store it, and the state’s remaining time.</p><p>Cash storage with Lenny does not imply general item storage. Keep the storage rules for cash and stolen goods separate.</p>"
+          "body": "<p>After selling, take the payout from the counter. Review what you are carrying, where you intend to store it, and the state’s remaining time.</p><p>Cash storage with Lenny does not imply general item storage. Keep the storage rules for cash and stolen goods separate.</p>",
+          "figure": "cashRoomScene",
+          "caption": "Cash inside a ROB RUN base. This gameplay illustration does not show a bank balance or a guaranteed payout."
         }
       ],
       "faq": [
@@ -436,8 +436,7 @@
       "category": "combat",
       "summary": "Compare weapons for a situation and check what actually fits.",
       "art": [
-        "backpack",
-        "rifleA"
+        "blackMarketScene"
       ],
       "answer": "Choose equipment for a task and carrying capacity for the items you need. Use the weapon model to compare a situation, then check the bag layout. The most expensive item is not automatically the best choice for every run.",
       "sections": [
@@ -450,8 +449,8 @@
           "id": "compare-a-fight",
           "title": "Compare a fight, not just a number",
           "body": "<p>Open <a href=\"/tools/weapon-compare/?add=cb45_m1&add=rc556_m1\">the two-weapon example</a> and set the distance, aim and target armour. Compare shots, damage falloff and modelled time together.</p><p>The calculation models listed attributes. It does not account for your accuracy, movement, cover, latency or every game condition; read its stated limitations.</p>",
-          "figure": "equipmentScene",
-          "caption": "Official game equipment scene. The comparison tool uses versioned weapon records."
+          "figure": "researchScene",
+          "caption": "The in-game research and unlock interface. Use the weapon database and comparison tool for the current weapon records."
         },
         {
           "id": "pack-the-bag",
@@ -499,7 +498,7 @@
       "category": "maps",
       "summary": "Plan your exit, buyer stop and return before loading your bag.",
       "art": [
-        "cityMap"
+        "worldScene"
       ],
       "answer": "Plan the return as well as the target. Identify the city boundary and any transport or buyer stop before the visit becomes urgent. A map reference explains where something is recorded, not whether that location is currently safe.",
       "sections": [
@@ -649,8 +648,7 @@
       "category": "servers",
       "summary": "Read elapsed age, estimate your raid time and plan around the seven-day rule.",
       "art": [
-        "radio",
-        "watch"
+        "serverMenuScene"
       ],
       "answer": "Server Lifetime is elapsed age, not the time remaining. Each state has its own opening time. Use its ID or the Lifetime shown in your game to estimate the Federal Raid; there is no single countdown for every state.",
       "sections": [
@@ -692,7 +690,9 @@
         {
           "id": "save-a-reminder",
           "title": "Save a reminder you can understand",
-          "body": "<p>Name and save your timer in <a href=\"/servers/\">the server center</a>. Calendar export creates a separate event; changing the browser timer does not rewrite an event you already imported.</p><p>Plan around your state’s actual estimated date. Check your version and source time instead of treating another player’s countdown as a global schedule.</p>"
+          "body": "<p>Name and save your timer in <a href=\"/servers/\">the server center</a>. Calendar export creates a separate event; changing the browser timer does not rewrite an event you already imported.</p><p>Plan around your state’s actual estimated date. Check your version and source time instead of treating another player’s countdown as a global schedule.</p>",
+          "figure": "worldScene",
+          "caption": "The world map provides geographic context. It does not show live server age or a synchronized wipe schedule."
         }
       ],
       "faq": [
@@ -728,7 +728,7 @@
       "category": "help",
       "summary": "Compare your CPU, graphics, memory and storage with the official specification.",
       "art": [
-        "console"
+        "workstation"
       ],
       "answer": "ROB RUN’s current official PC specification calls for 64-bit Windows 10 or later, DirectX 11, an internet connection and 20 GB of free storage. Compare the full minimum and recommended configurations before troubleshooting performance.",
       "sections": [
@@ -787,8 +787,7 @@
       "category": "help",
       "summary": "Check Steam, updates and game files before diagnosing a failed first launch.",
       "art": [
-        "console",
-        "camera"
+        "laptop"
       ],
       "answer": "Install ROB RUN from its official Steam listing, let the download and updates finish, then launch from your library. If launch fails, keep the exact symptom or code and work through one check at a time.",
       "sections": [
@@ -847,7 +846,8 @@
       "category": "help",
       "summary": "Separate public service information, your network and Steam authentication.",
       "art": [
-        "console"
+        "phone",
+        "radio"
       ],
       "answer": "Keep the exact error code and identify where the connection failed. Check basic network access, Steam’s online session and the game version before assuming that every failure is a state outage.",
       "sections": [
@@ -906,8 +906,7 @@
       "category": "help",
       "summary": "Record the failure point, verify files and prepare a useful report.",
       "art": [
-        "console",
-        "radio"
+        "gameConsole"
       ],
       "answer": "Identify whether the client freezes, closes or reports an error. Start with the documented file, restart and driver checks, then report a repeatable failure with your PC specifications rather than guessing a guaranteed fix.",
       "sections": [
@@ -966,8 +965,7 @@
       "category": "help",
       "summary": "Distinguish low frame rate from the documented mouse-movement stutter.",
       "art": [
-        "console",
-        "backpack"
+        "graphicsCard"
       ],
       "answer": "First identify whether FPS is low all the time or collapses specifically when the mouse moves. Kefir documents high mouse polling rate as a cause of that specific stutter. Test one change at a time and keep a baseline.",
       "sections": [
@@ -1026,8 +1024,7 @@
       "category": "help",
       "summary": "Find an official code and start with the matching check.",
       "art": [
-        "console",
-        "radio"
+        "tablet"
       ],
       "answer": "Search the code exactly as it appears, such as E-0403. The reference below groups the codes published by Kefir and gives a short first check. An unlisted code should be sent to official support with its complete message.",
       "sections": [
@@ -1087,7 +1084,7 @@
       "label": "Getting started",
       "title": "First steps",
       "art": [
-        "motelScene"
+        "crewScene"
       ],
       "questions": [
         "How do I start?",
@@ -1100,8 +1097,7 @@
       "label": "Money",
       "title": "Money & trading",
       "art": [
-        "gold",
-        "cash"
+        "cashRoomScene"
       ],
       "questions": [
         "Where do I sell loot?",
@@ -1114,8 +1110,7 @@
       "label": "Combat",
       "title": "Roles & combat",
       "art": [
-        "rifleA",
-        "rifleB"
+        "blackMarketScene"
       ],
       "questions": [
         "Civilian, Criminal or Police?",
@@ -1128,7 +1123,7 @@
       "label": "Maps",
       "title": "Maps & escape",
       "art": [
-        "worldMap"
+        "cityMap"
       ],
       "questions": [
         "How do I leave Looty Bay?",
@@ -1141,7 +1136,7 @@
       "label": "Servers",
       "title": "Servers & wipe",
       "art": [
-        "radio"
+        "worldScene"
       ],
       "questions": [
         "What is Server Lifetime?",
@@ -1154,7 +1149,8 @@
       "label": "Troubleshooting",
       "title": "Fix a problem",
       "art": [
-        "console"
+        "laptop",
+        "graphicsCard"
       ],
       "questions": [
         "Can’t connect?",

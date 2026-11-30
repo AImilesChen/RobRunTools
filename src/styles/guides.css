@@ -138,4 +138,14 @@
  .guide-article-sources ul{columns:2;column-gap:40px}.guide-article-sources li{break-inside:avoid}
 }
 @media(max-width:760px){.guide-mistakes ol{grid-template-columns:1fr;gap:18px}.guide-example-action{padding-bottom:0!important}.guide-article-hero>.guide-art-multiple{height:180px}.guide-article-hero>.guide-art-multiple img{max-height:85px}.guide-toc ol{columns:1}.guide-sale-example dl{margin:10px 0}.guide-map-copy{margin-top:20px}.guide-article-main{display:contents}.guide-quick-answer{order:0}.guide-toc{order:1}.guide-body-section{order:2}.guide-haul{grid-template-columns:1fr;gap:12px}.guide-haul article{display:grid;grid-template-columns:110px 1fr;gap:0 16px;align-items:center;padding:16px}.guide-haul .guide-art{grid-row:span 2;height:90px}.guide-haul h3{margin:0;align-self:end}.guide-haul p{align-self:start;font-size:16px}.guide-haul .guide-art img{max-height:85px}}
+/* Scene cards use the full horizontal picture instead of a narrow vertical crop. */
+.guide-library-grid .guide-card-link{display:flex;flex-direction:column}
+.guide-library-grid .guide-card .guide-art{width:100%;height:180px;max-height:none;flex:none}
+.guide-library-grid .guide-card .guide-art-scene img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+.guide-library-grid .guide-card .guide-art-multiple{grid-template-columns:repeat(var(--art-count),minmax(0,1fr));grid-template-rows:1fr}
+.guide-article-hero>.guide-art-scene{height:auto;aspect-ratio:16/9;background:#101216}
+.guide-article-hero>.guide-art-scene img{width:100%;height:100%;max-height:none;object-fit:contain}
+.guide-mission>.guide-art-scene img{object-fit:contain}
+.guide-content-figure img{width:100%;height:auto;object-fit:contain}
+@media(max-width:760px){.guide-library-grid .guide-card .guide-art{height:auto;aspect-ratio:16/9}.guide-article-hero>.guide-art-scene{height:auto;min-height:180px}}
 @media(prefers-reduced-motion:reduce){.guides-hub *,.guide-article *{scroll-behavior:auto!important}}

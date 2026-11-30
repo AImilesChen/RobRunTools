@@ -1,0 +1,19 @@
+---
+import {Image} from 'astro:assets';
+import {gameScenes,type GameSceneName} from '../lib/game-scenes';
+interface Props { name:GameSceneName; caption?:string; eager?:boolean; class?:string; imageOnly?:boolean; decorative?:boolean; sizes?:string; }
+const {name,caption,eager=false,class:className='',imageOnly=false,decorative=false,sizes='(max-width: 760px) 100vw, 50vw'}=Astro.props;
+const scene=gameScenes[name];
+const widths=[360,640,960,1440].filter(n=>n<=scene.image.width);
+const imageProps={src:scene.image,alt:decorative?'':scene.alt,format:'webp' as const,width:Math.min(1440,scene.image.width),widths,sizes,loading:eager?'eager' as const:'lazy' as const,fetchpriority:eager?'high' as const:undefined,decoding:'async' as const};
+---
+{imageOnly?<Image {...imageProps} class={className} data-game-scene={name}/>:<figure class:list={['game-scene-figure',className]} style={{'--scene-position':scene.position,'--scene-fit':scene.fit}} data-game-scene={name}>
+ <Image {...imageProps}/>
+ {caption&&<figcaption>{caption} <span>Game imagery © Kefir.</span></figcaption>}
+</figure>}
+<style>
+ .game-scene-figure{margin:0;min-width:0;overflow:hidden;background:#101216;border:1px solid var(--border)}
+ .game-scene-figure>img{display:block;width:100%;height:auto;object-fit:var(--scene-fit,contain);object-position:var(--scene-position,center);aspect-ratio:16/9}
+ .game-scene-figure>figcaption{padding:10px 14px;font:400 14px/1.5 var(--font-body);color:#c3ccd5;border-top:1px solid var(--border)}
+ .game-scene-figure>figcaption span{color:var(--muted)}
+</style>
