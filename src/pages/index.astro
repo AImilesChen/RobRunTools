@@ -2,6 +2,7 @@
 import {Image} from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import GameScene from '../components/GameScene.astro';
+import HomeAtmosphere from '../components/HomeAtmosphere.astro';
 import cityMap from '../../assets/maps/looty-bay.webp';
 import worldMap from '../../assets/maps/world.webp';
 import hotel from '../../assets/locations/hotel.webp';
@@ -44,6 +45,7 @@ const payload={items:featured,weapons:previewWeapons,levels:toolData.levels,armo
 <BaseLayout title="ROB RUN Item Prices, Maps & Free Planning Tools | ROB RUN Companion" description="Find ROB RUN item prices, explore Looty Bay maps, calculate sale income, compare weapons and pack your bag. Check Steam player counts and your state’s estimated Federal Raid.">
  <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name:'ROB RUN Companion',url:siteUrl})}/>
  <main class="home-page" data-home>
+  <HomeAtmosphere />
   <section class="home-hero" aria-labelledby="home-title" data-home-section="hero">
    <Image src={hero} width={1600} widths={[640,960,1600]} sizes="100vw" format="webp" alt="" class="home-hero-scene" loading="eager" fetchpriority="high"/>
    <div class="container"><div class="home-hero-grid"><div class="home-hero-copy">
@@ -58,6 +60,7 @@ const payload={items:featured,weapons:previewWeapons,levels:toolData.levels,armo
    <div class="home-stats" aria-label="Reference coverage">{[{count:items.length,label:'Items',href:'/items/'},{count:weapons.length,label:'Weapons',href:'/weapons/'},{count:locationRecords.length,label:'Location records',href:'/locations/'},{count:4,label:'Tools',href:'/tools/'}].map(s=><a href={s.href}><strong>{s.count.toLocaleString('en-US')}</strong><span>{s.label}</span></a>)}</div></div>
   </section>
 
+  <div class="home-atmosphere-toolbar container"><button type="button" data-home-motion-toggle aria-pressed="true" hidden>Pause background motion</button></div>
   <section class="home-section home-first-run container" aria-labelledby="start-title" data-home-section="first-run"><a href="/guides/beginner-guide/" class="home-first-picture"><GameScene name="desert" imageOnly sizes="(max-width: 760px) 100vw, 52vw"/></a><div><h2 id="start-title">Start your first run</h2><ol class="home-first-steps"><li><b>01</b> Find loot</li><li><b>02</b> Sell it</li><li><b>03</b> Get out</li></ol><a class="btn" href="/guides/beginner-guide/">Read the guide →</a></div></section>
 
   <section class="home-section container" aria-labelledby="map-title" data-home-section="map"><div class="home-section-head"><h2 id="map-title">Find your next stop</h2><div class="home-segment" role="group" aria-label="Map preview"><button type="button" data-home-map="world" aria-pressed="true">World</button><button type="button" data-home-map="city" aria-pressed="false">City</button></div><nav class="home-map-modes" aria-label="Map viewing modes"><span data-home-map-mode>2D overview</span><a href="/map/3d/">Explore city in 3D ↗</a></nav></div>
@@ -82,5 +85,5 @@ const payload={items:featured,weapons:previewWeapons,levels:toolData.levels,armo
   <section class="home-section container home-faq" aria-labelledby="faq-title" data-home-section="faq"><div><h2 id="faq-title">Quick answers</h2><p>An independent companion for ROB RUN with item prices, maps and tools to help you plan your runs.</p><a class="btn" href="/faq/">Read full FAQ →</a></div><dl>{faqHomeIds.map(id=>{const f=faqById.get(id)!;return <div><dt><a href={'/faq/#'+id}>{f.question}</a></dt><dd>{f.answer.split(/(?<=\.)\s/).slice(0,2).join(' ')}</dd></div>;})}</dl></section>
  </main>
  <script id="home-data" type="application/json" set:html={JSON.stringify(payload).replace(/</g,'\u003c')}/>
- <script>import '../lib/home-controller';</script>
+ <script>import '../lib/home-controller';import '../lib/home-atmosphere';</script>
 </BaseLayout>
