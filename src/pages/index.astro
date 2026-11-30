@@ -12,6 +12,7 @@ import { officialGamePage, officialSteamPage } from '../lib/game-media.mjs';
 import { tools } from '../lib/site-catalog';
 import { siteUrl } from '../lib/site-release.mjs';
 import '../styles/home.css';
+import {faqById,faqHomeIds} from '../lib/faq-content.mjs';
 
 const formatCount = new Intl.NumberFormat('en-US');
 const itemUrl = (slug: string) => '/items/' + slug + '/';
@@ -95,14 +96,7 @@ const announcements = [
   { date: '2026-11-23', displayDate: 'Nov 23, 2026', title: 'Anti-Cheat Measures and Servers', summary: 'Kefir discusses anti-cheat work and plans for servers.', href: 'https://store.steampowered.com/news/app/4262460/view/712292668328117294' },
   { date: '2026-11-20', displayDate: 'Nov 20, 2026', title: 'Patch Notes', summary: 'Read Kefir’s notes on the changes in this update.', href: 'https://store.steampowered.com/news/app/4262460/view/712292668328116976' },
 ];
-const faqs = [
-  { question: 'Is this an official ROB RUN website?', answer: 'ROB RUN Companion is an independent fan project for adult players. Kefir does not operate or endorse the site.' },
-  { question: 'Are the tools free? Do I need an account?', answer: 'The tools are free to use. You can search, estimate loot and set a timer without an account or a game login.' },
-  { question: 'Where does the reference data come from?', answer: 'The Sources page lists the official game references and the community data used for the item and location directories.', link: '/sources/', linkText: 'View data sources' },
-  { question: 'What do the listed prices mean?', answer: 'Prices are in-game reference values from the dataset. Sale values can differ in play. An Unknown price means the source provides no usable value.' },
-  { question: 'Can I compare ROB RUN weapons here?', answer: 'Yes. Compare two to four listed weapon profiles by damage, fire rate, range and other recorded stats.', link: '/tools/weapon-compare/', linkText: 'Compare weapons' },
-  { question: 'Where does the wipe countdown come from?', answer: 'The manual timer uses the opening time and interval you enter. Confirm the schedule with your server before setting a countdown.' },
-];
+const faqs = faqHomeIds.map(id=>{const row=faqById.get(id)!;return {question:row.question,answer:row.answer,link:'/faq/#'+row.id,linkText:'Read the full answer'};});
 ---
 
 <BaseLayout title="ROB RUN Item Prices, Looty Bay Locations & Tools | ROB RUN Companion" description="Check ROB RUN item prices, find Looty Bay locations, compare weapon stats and calculate loot or sale values with free tools. Read the beginner guide or set a wipe timer.">

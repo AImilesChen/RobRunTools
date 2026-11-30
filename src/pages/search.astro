@@ -47,6 +47,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   import { locationRecords, locationRecordUrl } from '../lib/location-records';
   import { tools, guides } from '../lib/site-catalog';
   import { mapDefinitions, profilePlaces } from '../lib/map-data';
+  import { faqSearchEntries } from '../lib/faq-content.mjs';
 
   const form = document.querySelector<HTMLFormElement>('#site-search-form')!;
   const input = document.querySelector<HTMLInputElement>('#query')!;
@@ -72,6 +73,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     })) },
     { label: 'Tools', entries: tools.map(entry => ({ ...entry, detail: entry.text, value: '' })) },
     { label: 'Guides', entries: guides.map(entry => ({ ...entry, detail: entry.text, value: '' })) },
+    { label: 'FAQ answers', entries: faqSearchEntries },
   ].map(group => ({
     label: group.label,
     entries: group.entries.map(entry => ({ ...entry, key: normalize(entry.name), terms: normalize(`${entry.name} ${entry.detail} ${entry.keywords}`) })),
