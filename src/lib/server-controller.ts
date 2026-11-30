@@ -175,5 +175,12 @@ el('[data-calendar]').addEventListener('click',()=>{
 changeMode('lifetime');text('[data-list-time]',fmt(directory.checkedAt,true));renderSaved();renderDirectory();
 try{const requested=new URLSearchParams(location.search).get('timer');const main=requested||workspaceStorage().getItem('rr_wipe_main');const restored=saved.find(s=>s.id===main);if(restored){editingId=restored.id;selectTimer(restored);}}catch{}
 refreshList();
+// The homepage can hand off a looked-up State ID without requiring a local save.
+const homeState=stateId(new URLSearchParams(location.search).get('state'));
+if(homeState){
+  region=homeState.startsWith('US')?'us':'eu';
+  el<HTMLInputElement>('#state-query').value=homeState;
+  el<HTMLFormElement>('[data-server-search]').requestSubmit();
+}
 api('overview').then(data=>{text('[data-steam-count]',data.players.toLocaleString('en-US'));text('[data-steam-time]','Whole game · '+data.source+' · '+fmt(data.checkedAt,true));const link=el<HTMLAnchorElement>('[data-steam-source]');link.href=data.sourceUrl;link.textContent=data.source+' ↗';}).catch(()=>{text('[data-steam-count]','Unavailable');text('[data-steam-time]','Steam could not be checked. Try again later.');});
 setInterval(tick,1000);setInterval(()=>{renderDirectory();if(!document.hidden)refreshList();},300000);

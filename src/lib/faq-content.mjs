@@ -83,5 +83,5 @@ export const faqQuestions=[
 export const faqById=new Map(faqQuestions.map(row=>[row.id,row]));
 export const faqCategoryById=new Map(faqCategories.map(category=>[category.id,category]));
 export const faqQuickIds=['is-rob-run-free','server-wipe','sell-loot','wont-launch'];
-export const faqHomeIds=['site-official','saved-data','data-sources','loot-value-vs-sale','bag-space','server-wipe'];
+export const faqHomeIds=['site-official','saved-data','loot-value-vs-sale','server-wipe'];
 export const faqSearchEntries=faqQuestions.map(row=>({name:row.question,href:'/faq/#'+row.id,detail:row.answer,keywords:[faqCategoryById.get(row.category).name,...row.aliases].join(' '),value:''}));
