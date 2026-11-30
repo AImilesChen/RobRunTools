@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import items from '../data/items.json';
+import {catalogItems as items} from '../lib/catalog-items';
 
 
 ---
@@ -179,7 +179,7 @@ import items from '../data/items.json';
 </style>
 
 <script>
-  import items from '../data/items.json';
+  import {catalogItems as items} from '../lib/catalog-items';
 
   const rarityColor: Record<string, string> = {
     common: '#92989B',
@@ -195,7 +195,7 @@ import items from '../data/items.json';
     legendary: 'Legendary',
     exotic: 'Exotic',
   };
-  import { getAll } from '../lib/favorites';
+  import { readFavorites,writeFavorites } from '../lib/favorites';
   import { cleanTimers, duration } from '../lib/server-timer.mjs';
 
   const byId = new Map(items.map((i) => [i.id, i]));
@@ -207,14 +207,15 @@ import items from '../data/items.json';
   const srvCount = document.getElementById('srv-count') as HTMLElement;
 
   function renderFavs() {
-    const ids = getAll();
+    let ids:string[];try{ids=readFavorites();}catch{favEmpty.textContent='Saved favorites could not be read. Your stored data has not been changed.';favCount.textContent='Unknown';return;}
     favCount.textContent = String(ids.length);
     favGrid.innerHTML = '';
     if (ids.length === 0) {
       favEmpty.textContent = 'No favorites yet. Save items from the database.';
       return;
     }
-    favEmpty.textContent = '';
+    const unknown=ids.filter(id=>!byId.has(id));
+    favEmpty.textContent = unknown.length?`${unknown.length} saved records need a check on the Favorites page.`:'';
     ids.forEach((id) => {
       const i = byId.get(id);
       if (!i) return;
@@ -256,14 +257,16 @@ import items from '../data/items.json';
   }
 
   document.getElementById('clear-favs')?.addEventListener('click', () => {
-    localStorage.removeItem('rr_favorites');
-    renderFavs();
+    try{const ids=readFavorites();if(!ids.length)return;if(!window.confirm(`Clear ${ids.length} favorites? Server timers and tool plans will be kept.`))return;writeFavorites([]);renderFavs();}catch{favEmpty.textContent='Favorites could not be cleared. Check this browser’s site-data settings.';}
   });
   document.getElementById('clear-srvs')?.addEventListener('click', () => {
     localStorage.removeItem('rr_wipe_servers');
     renderSrvs();
   });
 
+  window.addEventListener("rr:favorites",renderFavs);
+  window.addEventListener("storage",e=>{if(e.key===null||e.key==="rr_favorites")renderFavs();});
+  window.addEventListener("pageshow",renderFavs);
   renderFavs();
   renderSrvs();
 </script>

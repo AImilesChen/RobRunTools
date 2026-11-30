@@ -286,5 +286,8 @@ const relatedLocations = profilePlaces.filter(place => place.profile!.itemIds.in
     }
     feedback.hidden = false;
   });
+  window.addEventListener("rr:favorites",refresh);
+  window.addEventListener("storage",e=>{if(e.key===null||e.key==="rr_favorites")refresh();});
+  window.addEventListener("pageshow",refresh);
   refresh();
 </script>

@@ -244,3 +244,6 @@ window.addEventListener('popstate', () => {
 window.addEventListener('pageshow', event => { if (event.persisted) restorePage(); });
 restorePage();
 
+
+window.addEventListener("rr:favorites",refreshFavorites);
+window.addEventListener("storage",e=>{if(e.key===null||e.key==="rr_favorites")refreshFavorites();});

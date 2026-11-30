@@ -42,11 +42,11 @@ for (const item of catalogItems) {
 
 export const catalogCategories = [...categoryIndex.values()].sort((a, b) => a.label.localeCompare(b.label));
 
-export function catalogItemArt(item: CatalogItem): CatalogArt | null {
+export function catalogItemArt(item: CatalogItem, local = false): CatalogArt | null {
   const variant=variantById.get(item.id);
   if(variant)return {src:variant.art,width:variant.artWidth,height:variant.artHeight};
   const icon = catalogMedia[item.id as keyof typeof catalogMedia];
-  if (icon) return { src: homeGameplayEnabled ? '/catalog-art/' + icon.file : icon.source, width: icon.width, height: icon.height };
+  if (icon) return { src: local ? '/tool-art/' + icon.file : homeGameplayEnabled ? '/catalog-art/' + icon.file : icon.source, width: icon.width, height: icon.height };
   const supplemental = supplementalMedia[item.id as keyof typeof supplementalMedia];
   if (supplemental) return { src: supplemental.source, width: supplemental.width, height: supplemental.height, reference: supplemental.reference };
   const home = homeMedia[item.id as keyof typeof homeMedia];

@@ -1,270 +1,72 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { communityItemImageBase } from '../lib/game-media.mjs';
-
-
+import HomeIcon from '../components/HomeIcon.astro';
+import {favoritesPayload} from '../lib/favorites-data';
+import '../styles/favorites.css';
+const faqs=[
+ ['Where are my favorites stored?','Saved locally in this browser on this device. No account is required. Private windows, other browsers and other devices have separate lists.'],
+ ['What happens if I clear my browser data?','Clearing this site’s browser data removes your saved favorites. Export a backup first if you want to keep your list.'],
+ ['How do I move my list to another device?','Use Export JSON to save a backup file, then import it on the other device. Preview the changes before merging. Existing favorites are kept and duplicates are ignored.'],
+ ['Is this my game inventory?','No. Favorites are bookmarks in ROB RUN Companion. They are not linked to, and do not change, your game inventory. Select items and enter quantities to build a tool plan.'],
+];
 ---
-
-<BaseLayout noindex title="Favorites — ROB RUN Companion" description="Your favorited ROB RUN items, saved locally in your browser.">
-  <main>
-    <section class="page-hero">
-      <span class="watermark" aria-hidden="true">FAVORITES</span>
-      <div class="container">
-        <p class="eyebrow">// FAVORITES</p>
-        <h1 class="page-title">Your Favorites</h1>
-        <p class="page-sub">Items you saved. Stored locally in your browser.</p>
-        <div class="actions">
-          <button id="clear" class="btn btn-dark">Clear all</button>
-        </div>
+<BaseLayout noindex title="Your ROB RUN Favorites — Saved Items & Weapons" description="Find your saved ROB RUN items and weapons, filter your favorites, build a tool plan and back up your list. Free, no account required; saved in this browser.">
+<main class="favorites-page" data-favorites>
+ <aside class="container favs-preview-notice" data-favs-preview-notice hidden aria-label="Design preview"><p><strong>DESIGN PREVIEW</strong> · Example items. Changes here do not update your saved favorites.</p><a href="/favorites/">Return to my favorites →</a></aside>
+ <header class="favs-hero container">
+  <nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Favorites</span></nav>
+  <div class="favs-hero-row"><h1>Your <span>favorites.</span></h1><div class="favs-hero-copy"><p>Your saved gear. Ready for the next run.</p><span class="favs-count" data-favs-count>Reading favorites…</span></div><div class="favs-hero-art" aria-hidden="true"><img src="/tool-art/backpack_4.webp" width="160" height="105" alt=""/><img src="/tool-art/gold_bar_1.webp" width="140" height="95" alt=""/></div></div>
+ </header>
+ <section class="favs-library container" aria-label="Your favorites workspace">
+  <p class="favs-status" data-favs-status role="status" aria-live="polite"></p>
+  <div class="favs-recovery" data-favs-storage-error hidden><h2>Your saved data could not be read.</h2><p>We have not overwritten it. Check this browser’s site-data settings, retry, or download the stored record before making changes.</p><button type="button" data-favs-retry>Retry reading</button><button type="button" data-favs-raw>Download stored record</button></div>
+  <nav class="favs-categories" aria-label="Favorite categories" data-favs-categories></nav>
+  <div class="favs-toolbar">
+   <label class="favs-search"><span class="sr-only">Search favorites</span><HomeIcon name="search"/><input type="search" placeholder="Search favorites…" data-favs-search maxlength="100"/></label>
+   <button type="button" class="favs-filter-trigger" data-favs-open-filters aria-haspopup="dialog"><HomeIcon name="compare"/>Filters<span data-favs-filter-count hidden></span></button>
+   <div class="favs-filter-host"><form data-favs-filters><header><h2 id="favs-filter-title">Filter favorites</h2><button type="button" data-favs-close-filters aria-label="Close filters">Close</button></header><label class="favs-category-field">Category<select name="category"><option value="all">All saved types</option></select></label><label>Rarity<select name="rarity"><option value="all">All rarities</option>{['common','uncommon','epic','legendary','exotic','none'].map(x=><option value={x}>{x==='none'?'Not provided':x[0].toUpperCase()+x.slice(1)}</option>)}</select></label><div class="favs-filter-footer"><button type="button" data-favs-reset>Reset filters</button><button type="submit" class="favs-primary">Apply filters</button></div></form></div>
+   <label class="favs-sort">Sort<select data-favs-sort><option value="sale">Base sale: high to low</option><option value="space">Sale per cell: high to low</option><option value="name">Name: A to Z</option><option value="recent">Recently saved</option></select></label>
+   <div class="favs-view" role="group" aria-label="Favorite view"><button type="button" data-favs-view="cards" aria-pressed="true">Cards</button><button type="button" data-favs-view="list" aria-pressed="false">List</button></div>
+  </div>
+  <div class="favs-workspace">
+   <section class="favs-collection" aria-labelledby="favs-title">
+    <div class="favs-section-heading"><div><h2 id="favs-title">Your saved items.</h2><p class="favs-result-note" data-favs-results></p></div><a href="/items/" aria-label="Browse more items">Browse items <HomeIcon name="arrow"/></a></div>
+    <div class="favs-loading" data-favs-loading>Loading your saved items…</div>
+    <div class="favs-empty" data-favs-empty hidden><img src="/tool-art/backpack_4.webp" width="150" height="105" alt=""/><div><h3>Make this your starting point.</h3><p>Save an item or weapon from its page. Come back here to find it fast and plan your next run.</p><div class="favs-empty-actions"><a class="favs-primary" href="/items/">Find items to save <HomeIcon name="arrow"/></a><a class="favs-secondary" href="/weapons/">Explore weapons</a></div><a class="favs-text-action favs-example-link" href="/favorites/?preview=design">Preview with example items →</a></div></div>
+    <div class="favs-empty" data-favs-no-results hidden><div><h3>No favorites match.</h3><p>Your saved list is still here. Try another name or remove a filter.</p><button type="button" data-favs-reset>Show all favorites</button></div></div>
+    <div class="favs-grid" data-favs-grid></div><button type="button" class="favs-load-more" data-favs-more hidden>Show more favorites</button>
+   </section>
+   <aside class="favs-plan-host" id="favorite-plan" data-favs-plan-host aria-label="Your next run">
+    <section class="favs-plan" data-favs-plan aria-labelledby="favs-plan-title">
+     <header class="favs-plan-heading"><h2 id="favs-plan-title">Your next run.</h2><button type="button" class="favs-close-plan" data-favs-close-plan aria-label="Close plan">×</button></header>
+     <div class="favs-plan-empty" data-favs-plan-empty><img src="/tool-art/backpack_4.webp" width="140" height="105" alt=""/><h3>Pick what matters.</h3><p>Select your saved items, enter quantities, then calculate a sale or check what fits.</p><p class="favs-muted">Choose two to four weapons to compare them. Favorites are bookmarks, not your game inventory.</p></div>
+     <div data-favs-plan-filled hidden>
+      <p class="favs-selected-count" data-favs-selected-count>Selected items</p><div data-favs-selected></div><p class="favs-quantity-error" data-favs-quantity-error role="alert" hidden></p>
+      <div class="favs-plan-bottom">
+       <label class="favs-level" data-favs-level-field>Notoriety<select data-favs-level>{[1,2,3,4,5].map(n=><option value={n}>Level {n}</option>)}</select></label>
+       <div class="favs-plan-total"><span data-favs-total-label>Base total</span><strong class="favs-total" data-favs-total>$0</strong><p data-favs-plan-note></p></div>
+       <div class="favs-plan-actions"><button type="button" class="favs-primary favs-sale" data-favs-tool="sale">Calculate sale</button><button type="button" class="favs-primary favs-pack" data-favs-tool="inventory">Check what fits</button><button type="button" class="favs-primary favs-weapons" data-favs-tool="weapons" hidden>Compare weapons</button><button type="button" class="favs-text-action" data-favs-tool="loot">Check base loot value <span aria-hidden="true">→</span></button></div>
+       <p class="favs-eligibility" data-favs-eligibility></p><p class="favs-muted" data-favs-support-note hidden></p>
+       <p class="favs-muted favs-plan-disclaimer">Selected items only. Opening a tool creates a new working plan. Named saves are kept.</p><button type="button" class="favs-text-action" data-favs-clear-selection>Clear selection</button>
       </div>
+     </div>
     </section>
-
-    <section class="fav-section">
-      <div class="container">
-        <div id="fav-grid" class="fav-grid" data-image-base={communityItemImageBase}></div>
-        <p id="empty" class="empty" role="status"></p>
-      </div>
-    </section>
-  </main>
+   </aside>
+  </div>
+  <div class="favs-unknown" data-favs-unknown hidden><h3>Records that need a check</h3><p>These saved IDs are not in the current catalog. They stay in your backup until you remove them. They cannot be sent to tools.</p><ul data-favs-unknown-list></ul></div>
+  <div class="favs-undo" data-favs-undo hidden><span data-favs-undo-message></span><button type="button" data-favs-restore>Undo removal</button></div>
+  <noscript><p>Enable JavaScript to read your browser’s saved list. Your existing favorites are not changed.</p><a href="/items/">Browse the item database</a></noscript>
+  <dialog class="favs-dialog favs-filter-dialog" data-favs-filter-dialog aria-labelledby="favs-filter-title"></dialog>
+ </section>
+ <section class="container favs-section" aria-labelledby="favs-manage-title"><div class="favs-backup"><img src="/tool-art/backpack_4.webp" width="130" height="100" alt="" loading="lazy"/><div><h2 id="favs-manage-title">Back up your favorites.</h2><p>Your list stays in this browser. Export a backup, import it on another device, or copy your item list.</p></div><div class="favs-backup-controls"><div class="favs-manage-actions"><button type="button" class="favs-export" data-favs-export>Export JSON</button><button type="button" class="favs-import" data-favs-open-import aria-haspopup="dialog">Import backup</button><button type="button" data-favs-copy>Copy list</button></div><button type="button" class="favs-text-action" data-favs-open-manage aria-haspopup="dialog">Manage removals</button></div></div></section>
+ <section class="container favs-section" aria-labelledby="favs-how-title"><div class="favs-support-section"><h2 id="favs-how-title">Save <span>→</span> find <span>→</span> use.</h2><div class="favs-how">{[{n:'1',title:'Save your gear.',text:'Keep the items and weapons you care about in one place.',art:'backpack_4',href:'/items/',link:'Browse items'},{n:'2',title:'Find better runs.',text:'Check values and plan around the gear you saved.',art:'gold_bar_1',href:'/rankings/',link:'Explore rankings'},{n:'3',title:'Use the tools.',text:'Calculate sales, check what fits, or compare your weapons.',art:'rc556_m1',href:'/tools/',link:'Open tools'}].map(x=><article><img src={`/tool-art/${x.art}.webp`} width="115" height="95" alt="" loading="lazy"/><div><h3>{x.n}. {x.title}</h3><p>{x.text}</p><a href={x.href}>{x.link} <HomeIcon name="arrow"/></a></div></article>)}</div></div></section>
+ <section class="container favs-section" aria-labelledby="favs-faq-title"><div class="favs-support-section"><h2 id="favs-faq-title">About your saved list.</h2><div class="favs-faq">{faqs.map(([q,a])=><article><h3>{q}</h3><p>{a}</p></article>)}</div></div><p class="favs-footnote">Game 0.7.0 · build 4055 · <a href="/sources/">Game data and image sources</a> · <a href="/dashboard/">Your dashboard</a></p></section>
+ <aside class="favs-selection-bar" data-favs-bar hidden aria-label="Favorite selection"><div class="container"><div><strong data-favs-bar-count>0 selected</strong><span data-favs-bar-summary>Review your plan.</span></div><button type="button" class="favs-primary" data-favs-open-plan aria-haspopup="dialog">Review plan</button></div></aside>
+ <dialog class="favs-dialog favs-plan-dialog" data-favs-plan-dialog aria-labelledby="favs-plan-title"></dialog>
+ <dialog class="favs-dialog favs-import-dialog" data-favs-import-dialog aria-labelledby="favs-import-title"><header><h2 id="favs-import-title">Import your backup.</h2><button type="button" data-favs-close-import>Close</button></header><p>Choose a file or paste a favorites backup. Everything is read on this device.</p><label>Choose a JSON file<input type="file" accept="application/json,.json" data-favs-file/></label><label>Or paste backup JSON<textarea rows="5" maxlength="200000" data-favs-import-text placeholder='{"version":1,"kind":"robrun-favorites","ids":["gold_bar_1"]}'></textarea></label><p class="favs-muted">Up to 2,000 IDs · 200 KB. Preview first; importing merges and never replaces your list.</p><p class="favs-status" data-favs-import-status role="status"></p><button type="button" class="favs-primary" data-favs-preview-import>Preview import</button></dialog>
+ <dialog class="favs-dialog" data-favs-manage-dialog aria-labelledby="favs-removals-title"><header><h2 id="favs-removals-title">Manage removals.</h2><button type="button" data-favs-close-manage>Close</button></header><p>Remove bookmarks from this browser. Server timers and saved tool plans are kept. You will review the change before it happens.</p><div class="favs-danger"><button type="button" data-favs-remove-selected>Remove selected favorites</button><button type="button" data-favs-clear-all>Clear favorites…</button></div></dialog>
+ <dialog class="favs-dialog" data-favs-confirm-dialog aria-labelledby="favs-confirm-title"><header><h2 id="favs-confirm-title">Review this change</h2><button type="button" data-favs-cancel>Cancel</button></header><p data-favs-confirm-message></p><div class="favs-confirm-details" data-favs-confirm-details></div><div class="favs-dialog-actions"><button type="button" data-favs-confirm>Confirm</button></div></dialog>
+ <dialog class="favs-dialog" data-favs-tool-dialog aria-labelledby="favs-tool-title"><header><h2 id="favs-tool-title">Review tool compatibility</h2><button type="button" data-favs-close-tool>Close</button></header><p data-favs-tool-summary></p><ul data-favs-tool-skipped></ul><p class="favs-muted">Opening creates a new working plan. Existing named saves are kept; use the tool’s saved plans to resume them.</p><a class="favs-primary" data-favs-tool-link href="/tools/">Open tool</a></dialog>
+ <script id="favorites-data" type="application/json" set:html={JSON.stringify(favoritesPayload)}/>
+</main><script>import '../lib/favorites-controller';</script>
 </BaseLayout>
-
-<style>
-  .page-hero {
-    padding: 48px 0 40px;
-    border-bottom: 1px solid var(--border);
-    background: linear-gradient(90deg, rgba(20, 22, 27, 0.95) 0%, rgba(20, 22, 27, 0.5) 100%);
-  }
-  .page-title {
-    font-size: clamp(44px, 6vw, 72px);
-    margin: 12px 0 8px;
-  }
-  .page-sub {
-    color: var(--muted);
-    font-size: 17px;
-    margin: 0;
-  }
-  .actions {
-    margin-top: 20px;
-  }
-  .fav-section {
-    padding: 32px 0 64px;
-  }
-  .fav-grid {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 14px;
-  }
-  .fav-grid :global(.f-card) {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 14px;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-  }
-  .fav-grid :global(.f-top) {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 12px;
-  }
-  .fav-grid :global(.f-price) {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-style: italic;
-    font-size: 15px;
-  }
-  .fav-grid :global(.f-rarity) {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-style: italic;
-    font-size: 12px;
-    text-transform: uppercase;
-  }
-  .fav-grid :global(.f-icon) {
-    aspect-ratio: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
-    margin-bottom: 12px;
-    position: relative;
-  }
-  .fav-grid :global(.f-icon) img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    padding: 14px;
-    z-index: 1;
-  }
-  .fav-grid :global(.f-initial) {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-style: italic;
-    font-size: 40px;
-  }
-  .fav-grid :global(.f-name) {
-    font-weight: 500;
-    font-size: 14px;
-    line-height: 1.3;
-  }
-  .fav-grid :global(.f-name) a {
-    color: var(--text);
-  }
-  .fav-grid :global(.f-name) a:hover {
-    color: var(--accent);
-  }
-  .fav-grid :global(.f-del) {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    background: var(--input);
-    border: 1px solid var(--border);
-    color: var(--muted);
-    width: 24px;
-    height: 24px;
-    cursor: pointer;
-    line-height: 1;
-  }
-  .fav-grid :global(.f-del):hover {
-    color: var(--hot);
-  }
-  .empty {
-    color: var(--muted);
-    font-size: 15px;
-    padding: 20px 0;
-  }
-  @media (max-width: 1200px) {
-    .fav-grid {
-      grid-template-columns: repeat(5, 1fr);
-    }
-  }
-  @media (max-width: 900px) {
-    .fav-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-  @media (max-width: 560px) {
-    .fav-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-</style>
-
-<script>
-  import baseItems from '../data/items.json';
-  import {variantCatalogItems,variantById} from '../lib/ranking-variants';
-  const items=[...baseItems,...variantCatalogItems];
-
-  const rarityColor: Record<string, string> = {
-    common: '#92989B',
-    uncommon: '#57C68A',
-    epic: '#A88ADC',
-    legendary: '#F2C64A',
-    exotic: '#E91E76',
-  };
-  const rarityBg: Record<string, string> = {
-    common: '#383B3B',
-    uncommon: '#233D30',
-    epic: '#403348',
-    legendary: '#5E4922',
-    exotic: '#5D203E',
-  };
-  const rarityLabel: Record<string, string> = {
-    common: 'Common',
-    uncommon: 'Uncommon',
-    epic: 'Epic',
-    legendary: 'Legendary',
-    exotic: 'Exotic',
-  };
-  import { readFavorites, toggle } from '../lib/favorites';
-
-  const grid = document.getElementById('fav-grid') as HTMLElement;
-  const emptyEl = document.getElementById('empty') as HTMLElement;
-  const clearBtn = document.getElementById('clear') as HTMLButtonElement;
-  const byId = new Map(items.map((i) => [i.id, i]));
-  const imageBase = grid.dataset.imageBase ?? '';
-
-  function fmtPrice(n: number | null) {
-    return n == null ? 'Unknown' : '$' + n.toLocaleString('en-US');
-  }
-
-  function render() {
-    let favIds;
-    try {
-      favIds = readFavorites().filter(id => byId.has(id));
-    } catch {
-      emptyEl.textContent = 'Saved records could not be read. Your data may still be stored in this browser.';
-      return;
-    }
-    grid.innerHTML = '';
-    if (favIds.length === 0) {
-      emptyEl.textContent = 'No favorites yet. Tap the ☆ on any item to save it.';
-      return;
-    }
-    emptyEl.textContent = '';
-    favIds.forEach((id) => {
-      const i = byId.get(id);
-      if (!i) return;
-      const color = i.rarity ? rarityColor[i.rarity] : '#8A8F98';
-      const bg = i.rarity ? rarityBg[i.rarity] : '#2B303A';
-      const div = document.createElement('div');
-      div.className = 'f-card';
-      div.innerHTML = `
-        <button class="f-del" type="button">×</button>
-        <div class="f-top">
-          <span class="f-price"></span>
-          <span class="f-rarity"></span>
-        </div>
-        <div class="f-icon">
-          <span class="f-initial" aria-hidden="true"></span>
-        </div>
-        <div class="f-name"><a></a></div>
-      `;
-      const link = div.querySelector<HTMLAnchorElement>('.f-name a')!;
-      link.href = `/items/${encodeURIComponent(i.slug)}/`;
-      link.textContent = i.name;
-      div.querySelector('.f-price')!.textContent = fmtPrice(i.priceMin ?? i.priceMax);
-      const rarity = div.querySelector<HTMLElement>('.f-rarity')!;
-      rarity.style.color = color;
-      rarity.textContent = i.rarity ? rarityLabel[i.rarity] : 'Rarity not provided';
-      const icon = div.querySelector<HTMLElement>('.f-icon')!;
-      icon.style.background = bg;
-      icon.style.color = color;
-      icon.querySelector('.f-initial')!.textContent = i.name.charAt(0);
-      if (imageBase || variantById.has(i.id)) {
-        const image = document.createElement('img');
-        image.src = variantById.get(i.id)?.art || `${imageBase}${encodeURIComponent(i.id)}.webp`;
-        image.loading = 'lazy';
-        image.alt = '';
-        image.addEventListener('load',()=>{(icon.querySelector('.f-initial') as HTMLElement).hidden=true;});
-        image.addEventListener('error', () => {image.remove();(icon.querySelector('.f-initial') as HTMLElement).hidden=false;});
-        icon.prepend(image);
-      }
-      const remove = div.querySelector<HTMLButtonElement>('.f-del')!;
-      remove.setAttribute('aria-label', `Remove ${i.name}`);
-      remove.addEventListener('click', () => {
-        try {
-          toggle(id);
-          render();
-        } catch {
-          emptyEl.textContent = 'This browser could not remove the saved item. Check its site-data settings and try again.';
-        }
-      });
-      grid.appendChild(div);
-    });
-  }
-
-  clearBtn.addEventListener('click', () => {
-    try {
-      localStorage.removeItem('rr_favorites');
-      render();
-      emptyEl.textContent = 'Favorites cleared in this browser.';
-    } catch {
-      emptyEl.textContent = 'This browser could not clear your saved items. Check its site-data settings and try again.';
-    }
-  });
-  render();
-</script>
