@@ -4,6 +4,7 @@ import {cleanTimers,timerFromOpening,timerFromLifetime,stateId,DAY} from './serv
 import {validateMapNotes,mapNotesExport,mergeMapNotes} from './map-notes.mjs';
 import {validateMapProgress,progressExport,mergeMapProgress,progressKey} from './map-progress.mjs';
 import {cleanHistory,HISTORY_KEY,HISTORY_LIMIT} from './recent-history.mjs';
+import {cleanDailyRecord,mergeDailyRecords} from './daily-model.mjs';
 
 export const planKinds=Object.keys(workspacePaths);
 export const moduleInfo={
@@ -71,12 +72,7 @@ export function cleanModule(name,raw,ctx){
     case 'places':return progressExport(validateMapProgress(raw,ctx.availablePlaces));
     case 'history':return cleanHistory(raw);
     case 'recentTools':if(!Array.isArray(raw)||raw.length>5||raw.some(k=>![...planKinds,'timer'].includes(k)))throw Error('Recent tools could not be read.');return [...new Set(raw)];
-    case 'daily':{
-      if(!object(raw))throw Error('Daily records could not be read.');
-      const {streak=0,total=0,last,done}=raw;
-      if(![streak,total].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=1000000)||streak>total||(last!==undefined&&!date(last))||(done!==undefined&&!date(done)))throw Error('Daily records could not be read.');
-      return {streak,total,...(last?{last}:{}),...(done?{done}:{})};
-    }
+    case 'daily':return cleanDailyRecord(raw);
     default:throw Error('Unsupported backup section.');
   }
 }
@@ -107,7 +103,7 @@ export function moduleCount(name,value){
   if(value===null||value===undefined)return 0;
   if(name==='notes')return value.notes.length;
   if(name==='places')return value.entries.length;
-  if(name==='daily')return value.total;
+  if(name==='daily')return (value.legacy?.total??value.total??0)+(value.days||[]).filter(d=>d.date!==value.legacy?.done&&(d.loot?.guesses.length||d.quiz?.answers.length)).length;
   if(name==='favoriteDates')return Object.keys(value).length;
   return Array.isArray(value)?value.length:value?1:0;
 }
@@ -133,7 +129,7 @@ export function mergeDashboard(current,incoming,ctx){
       const records=[...existing,...value].sort((a,b)=>b.at-a.at),seen=new Set();
       result=records.filter(r=>{const k=r.kind+':'+r.id;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,HISTORY_LIMIT);
     }else if(name==='recentTools')result=[...new Set([...existing,...value])].slice(0,5);
-    else if(name==='daily')result=existing.total||existing.done?existing:value;
+    else if(name==='daily')result=mergeDailyRecords(existing,value);
     else if(name==='mainState')result=existing||value;
     merged[name]=cleanModule(name,result,ctx);
     counts.push({name,label:moduleInfo[name].label,before:moduleCount(name,existing),after:moduleCount(name,result),incoming:moduleCount(name,value)});

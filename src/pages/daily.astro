@@ -1,267 +1,58 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import {toolItems,toolData} from '../lib/tool-data';
+import {dailyItems} from '../lib/daily-model.mjs';
+import {renderDailyGuessHistory,renderDailyLootResult} from '../lib/daily-view.mjs';
+import {canonicalUrl} from '../lib/site-release.mjs';
+import '../styles/daily.css';
+const links=Object.fromEntries(toolItems.filter(i=>i.url).map(i=>[i.id,{url:i.url,favoriteId:i.catalogId||i.id}]));
+const firstVisit={status:'playing',guesses:[]};
+const faqs=[
+ ['When does it reset?','A new pair of daily challenges starts at 00:00 UTC. Every player gets the same puzzles. Your local timezone does not change the reset.'],
+ ['Do I need an account?','No. Your guesses, answers and results stay in this browser on this device. Export a dashboard backup before changing devices or clearing browser data.'],
+ ['What keeps my streak going?','Finish either daily challenge: solve the loot puzzle, use all six guesses, or answer all five quiz questions. Practice rounds do not count.'],
+ ['What does base value mean?','The reference sale value before Notoriety bonuses. It is different from a purchase price or a guaranteed payout.'],
+ ['Can I return to an unfinished game?','Yes. Each submitted guess and quiz answer is saved locally. Refresh or come back before the UTC reset to continue.'],
+ ['What happens to my earlier Daily record?','Previous wins and your last recorded streak are kept. Detailed guess and quiz history starts with this version; earlier attempts cannot be reconstructed.'],
+];
+const schema={'@context':'https://schema.org','@type':'WebPage',name:'ROB RUN Daily Challenge',description:'A free daily ROB RUN item puzzle and five-question game quiz. Play in your browser, compare item clues and keep local results.',url:canonicalUrl('/daily/')};
 ---
-
-<BaseLayout title="Daily Challenge — ROB RUN Companion" description="Guess a ROB RUN item from four clues. The puzzle follows the UTC date.">
-  <main>
-    <section class="page-hero">
-      <span class="watermark" aria-hidden="true">DAILY</span>
-      <div class="container">
-        <p class="eyebrow">// DAILY CHALLENGE</p>
-        <h1 class="page-title">Daily Guess</h1>
-        <p class="page-sub">Use the clues to guess today’s item. The puzzle follows the UTC date.</p>
-        <p class="date-line" id="date-line"></p>
-      </div>
-    </section>
-
-    <section class="daily-section">
-      <div class="container daily-layout">
-        <div class="clues-card">
-          <h2 class="block-title">Clues</h2>
-          <ul class="clues" id="clues"></ul>
-        </div>
-
-        <div class="guess-card">
-          <input id="guess" class="guess-input" list="item-list" placeholder="Type your guess…" aria-label="Your item guess" autocomplete="off" />
-          <datalist id="item-list"></datalist>
-          <button id="submit" class="btn">Guess</button>
-          <p class="feedback" id="feedback" role="status"></p>
-        </div>
-
-        <div class="stats-card">
-          <h2 class="block-title">Your record</h2>
-          <div class="record-row">
-            <span class="record-label">Streak</span>
-            <span class="record-value" id="streak">0</span>
-          </div>
-          <div class="record-row">
-            <span class="record-label">Total correct</span>
-            <span class="record-value" id="total">0</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
+<BaseLayout title="ROB RUN Daily Challenge — Item Guess & Game Quiz" description="Guess the ROB RUN item in six tries and test your knowledge with five daily questions. Real game pictures, useful feedback and local streaks. New puzzles at 00:00 UTC.">
+ <main class="daily-page" data-daily>
+  <div class="daily-wrap">
+   <nav class="daily-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span aria-current="page">Daily</span></nav>
+   <aside class="daily-preview" data-preview hidden><strong>Example progress · UI preview</strong><span data-preview-description>Changes here do not affect your saved records.</span><a href="/daily/">Return to my challenge</a><nav class="daily-preview-states" data-preview-states aria-label="Preview states"></nav></aside>
+   <header class="daily-heading"><div><p class="daily-eyebrow">// ONE DAY. TWO CHALLENGES.</p><h1>ROB RUN <span>Daily Challenge</span></h1><p>Guess the loot. Test your game knowledge. Come back tomorrow.</p></div><div class="daily-clock"><strong data-today>Today · UTC</strong><span>Next challenge in <b data-reset>—</b></span></div></header>
+   <div class="daily-day-notice" data-new-day hidden role="status"><p>A new UTC day has started. Your previous progress is kept in recent challenges.</p><button class="daily-button" data-open-today>Open today’s challenges</button></div>
+   <p class="daily-status" data-status role="status" aria-live="polite"></p>
+   <p class="daily-client-loading" data-client-loading role="status">Loading today’s interactive challenge… <button class="daily-button daily-outline" data-reload-game hidden>Reload challenge</button></p>
+   <aside class="daily-storage-warning" data-storage-warning hidden><strong data-storage-message></strong><p>Your existing browser records have not been replaced. You can still play an unsaved practice round.</p><div class="daily-actions"><button class="daily-button daily-outline" data-retry-storage>Try saving / reading again</button><a href="/dashboard/#backup-title">Back up or manage stored data</a></div></aside>
+   <noscript><p class="daily-notice">Enable JavaScript to play and read your saved results. You can still read the rules below or <a href="/items/">explore the item database</a>.</p></noscript>
+   <nav class="daily-mode-bar" aria-label="Challenge modes"><div class="daily-tabs" role="tablist" aria-label="Choose a challenge"><button id="daily-tab-loot" role="tab" aria-selected="true" aria-controls="daily-game" data-mode="loot"><strong>Daily Loot</strong><span data-loot-label>Not started</span></button><button id="daily-tab-quiz" role="tab" aria-selected="false" tabindex="-1" aria-controls="daily-game" data-mode="quiz"><strong>Game Quiz</strong><span data-quiz-label>Not started</span></button><button id="daily-tab-practice" role="tab" aria-selected="false" tabindex="-1" aria-controls="daily-game" data-mode="practice"><strong>Practice Mode</strong><span>Play any time</span></button></div><div class="daily-today-progress"><span>Today’s progress</span><strong data-today-progress>0 / 2 <small>completed</small></strong></div></nav>
+   <div class="daily-main-grid">
+    <section id="daily-game" class="daily-game-panel" role="tabpanel" tabindex="0" aria-labelledby="daily-tab-loot"><div data-game-content><section class="daily-game-box"><h2>Guess today’s loot</h2><p>Six guesses. Search for an item, then use the picture and attribute feedback to narrow it down.</p><div class="daily-search"><label for="daily-start-input">Find an item</label><input id="daily-start-input" disabled placeholder="Preparing today’s picture and item search…"/></div><button class="daily-button daily-submit" disabled>Submit guess</button><p class="daily-muted">The picture gets clearer after each miss. Every submitted guess is saved on this device.</p></section><Fragment set:html={renderDailyGuessHistory(firstVisit)}/><Fragment set:html={renderDailyLootResult(firstVisit,null)}/></div></section>
+    <aside class="daily-record-panel" aria-labelledby="daily-record-title"><h2 id="daily-record-title">Your record</h2><p class="daily-muted daily-record-context">Daily Loot · this device</p><dl class="daily-stats"><div><dt data-played-label>Played</dt><dd data-stat="played">—</dd></div><div><dt>Solved</dt><dd data-stat="solved">—</dd></div><div><dt>Success</dt><dd data-stat="success">—</dd></div><div><dt>Current streak</dt><dd data-stat="streak">—</dd></div><div><dt>Best</dt><dd data-stat="best">—</dd></div></dl><p class="daily-muted" data-legacy-note hidden></p><p class="daily-muted">Finish either daily challenge to keep your participation streak. Saved on this device.</p><div class="daily-side-tasks"><p><strong>Daily Loot</strong><span data-side-loot>Not started</span></p><p><strong>Game Quiz</strong><span data-side-quiz>Not started</span></p></div><button class="daily-button daily-amber" data-switch="quiz">Start quiz</button><a class="daily-record-link" href="/dashboard/#backup-title">Back up your progress</a></aside>
+   </div>
+   <section class="daily-panel daily-next" aria-labelledby="daily-next-title"><h2 id="daily-next-title">Keep your daily run going</h2><div class="daily-next-grid"><article class="daily-quiz-teaser"><img src="/tool-art/action_camera_1_full.webp" width="150" height="110" alt="Action Camera from ROB RUN" loading="lazy"/><div><h3>Game Quiz</h3><p>Five questions. One daily score.</p><p>Test what you know about loot, gear and game rules.</p><button class="daily-button daily-amber" data-switch="quiz" data-next-quiz>Start today’s quiz</button></div></article><article class="daily-practice-teaser"><img src="/tool-art/backpack_4.webp" width="150" height="110" alt="Sports Bag from ROB RUN" loading="lazy"/><div><h3>Practice Mode</h3><p>A random item, whenever you want.</p><p>Practice does not affect your daily streak.</p><button class="daily-button daily-purple" data-switch="practice">Play a practice round</button></div></article></div></section>
+   <section class="daily-panel daily-recent" aria-labelledby="daily-recent-title"><h2 id="daily-recent-title">Your recent challenges</h2><div class="daily-calendar" data-calendar></div><div class="daily-calendar-legend"><span>Complete</span><span>In progress</span><span>Missed</span><span>Today</span></div><p class="daily-muted" data-history-note>Local records only. Complete today’s challenge to start your record.</p></section>
+   <section class="daily-panel daily-how" aria-labelledby="daily-how-title"><h2 id="daily-how-title">How to play</h2><div class="daily-how-grid"><article><div class="daily-step-art"><span>01</span><img src="/tool-art/gold_bar_1.webp" width="144" height="95" alt="Gold Bar from ROB RUN" loading="lazy"/></div><h3>Inspect the picture</h3><p>Six guesses. The picture gets clearer after each miss. The quiz gives you five questions instead.</p></article><article><div class="daily-step-art"><span>02</span><img src="/tool-art/backpack_4.webp" width="144" height="108" alt="Sports Bag from ROB RUN" loading="lazy"/></div><h3>Pick an item</h3><p>Search by name and select a match. Unknown items and duplicate guesses do not use a turn.</p></article><article><div class="daily-step-art"><span>03</span><img src="/tool-art/action_camera_1_full.webp" width="144" height="100" alt="Action Camera from ROB RUN" loading="lazy"/></div><h3>Read the feedback</h3><p>Compare category, rarity, base value and space. Value arrows point toward the answer.</p></article></div></section>
+   <section class="daily-panel daily-faq" aria-labelledby="daily-faq-title"><h2 id="daily-faq-title">Daily Challenge: common questions</h2><div class="daily-faq-grid">{faqs.map(([question,answer])=><article><h3>{question}</h3><p>{answer}</p></article>)}</div></section>
+   <p class="daily-source">Game {toolData.gameVersion} · build {toolData.build} · {dailyItems.length} illustrated items in the fixed loot-v1 pool · <a href="/sources/#item-art">Game data &amp; image sources</a> · <a href="/dashboard/">Your dashboard</a></p>
+  </div>
+  <dialog class="daily-dialog" data-dialog aria-labelledby="daily-dialog-title"><div class="daily-dialog-heading"><h2 id="daily-dialog-title"></h2><button class="daily-button daily-outline" data-close-dialog>Close</button></div><div data-dialog-content></div></dialog>
+  <script id="daily-links" type="application/json" set:html={JSON.stringify(links).replaceAll('<','\\u003c')}/>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+  <script is:inline>
+   setTimeout(()=>{
+    const root=document.querySelector('[data-daily]');
+    if(root&&!root.dataset.dailyReady){
+     const message=root.querySelector('[data-client-loading]');
+     const button=root.querySelector('[data-reload-game]');
+     message.firstChild.textContent='The interactive challenge has not loaded. Reload to try again. Your saved records have not been changed. ';
+     button.hidden=false;button.onclick=()=>location.reload();
+    }
+   },8000);
+  </script>
+ </main>
 </BaseLayout>
-
-<style>
-  .page-hero {
-    padding: 48px 0 40px;
-    border-bottom: 1px solid var(--border);
-    background: linear-gradient(90deg, rgba(20, 22, 27, 0.95) 0%, rgba(20, 22, 27, 0.5) 100%);
-  }
-  .page-title {
-    font-size: clamp(44px, 6vw, 72px);
-    margin: 12px 0 8px;
-  }
-  .page-sub {
-    color: var(--muted);
-    font-size: 17px;
-    margin: 0;
-  }
-  .date-line {
-    color: var(--accent);
-    font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 700;
-    font-size: 14px;
-    margin-top: 12px;
-  }
-  .daily-section {
-    padding: 32px 0 64px;
-  }
-  .daily-layout {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 16px;
-    align-items: start;
-  }
-  .clues-card,
-  .guess-card,
-  .stats-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 24px;
-  }
-  .block-title {
-    font-size: 22px;
-    margin: 0 0 16px;
-  }
-  .clues {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .clues :global(.clue) {
-    font-size: 15px;
-    line-height: 1.5;
-  }
-  .clues :global(.clue) .k {
-    color: var(--muted);
-    font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    font-size: 12px;
-    display: block;
-  }
-  .guess-input {
-    width: 100%;
-    background: var(--input);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 14px 16px;
-    font-size: 15px;
-    font-family: var(--font-body);
-    margin-bottom: 12px;
-  }
-  .guess-input:focus {
-    outline: 1px solid var(--accent);
-  }
-  .feedback {
-    font-size: 14px;
-    margin-top: 14px;
-    line-height: 1.6;
-  }
-  .feedback.correct {
-    color: var(--accent);
-  }
-  .feedback.wrong {
-    color: var(--hot);
-  }
-  .feedback a {
-    color: var(--accent);
-  }
-  .record-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .record-label {
-    color: var(--muted);
-    font-size: 14px;
-  }
-  .record-value {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-style: italic;
-    font-size: 24px;
-    color: var(--accent);
-  }
-  @media (max-width: 900px) {
-    .daily-layout {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>
-
-<script>
-  import {workspaceStorage} from '../lib/dashboard-workspace.mjs';
-  import items from '../data/items.json';
-  const eligible = items.filter((i) => i.rarity && i.priceMin != null && i.name && i.name.length > 1);
-
-  function seed(str: string) {
-    let h = 0;
-    for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
-    return h;
-  }
-  const today = new Date().toISOString().slice(0, 10);
-  const answer = eligible[seed(today) % eligible.length];
-
-  document.getElementById('date-line')!.textContent = `${today} (UTC) · ${eligible.length} possible items`;
-
-  function fmt(n: number) {
-    return '$' + n.toLocaleString('en-US');
-  }
-  const cluesEl = document.getElementById('clues')!;
-  const clueData: [string, string][] = [
-    ['Rarity', answer.rarity!],
-    ['Category', answer.categoryName],
-    ['First letter', answer.name.charAt(0).toUpperCase()],
-    ['Listed price', answer.priceMax == null ? fmt(answer.priceMin!) : `${fmt(answer.priceMin!)} – ${fmt(answer.priceMax)}`],
-  ];
-  cluesEl.innerHTML = clueData
-    .map(([k, v]) => `<li class="clue"><span class="k">${k}</span>${v}</li>`)
-    .join('');
-
-  const datalist = document.getElementById('item-list') as HTMLDataListElement;
-  for (const i of eligible) {
-    const opt = document.createElement('option');
-    opt.value = i.name;
-    datalist.appendChild(opt);
-  }
-
-  const guessInput = document.getElementById('guess') as HTMLInputElement;
-  const submitBtn = document.getElementById('submit') as HTMLButtonElement;
-  const feedback = document.getElementById('feedback') as HTMLElement;
-  const streakEl = document.getElementById('streak') as HTMLElement;
-  const totalEl = document.getElementById('total') as HTMLElement;
-
-  const STORE = 'rr_daily';
-  let record: { last?: string; streak: number; total: number; done?: string } = { streak: 0, total: 0 };
-  try {
-    record = JSON.parse(workspaceStorage().getItem(STORE) || '{}');
-    record = { streak: 0, total: 0, ...record };
-  } catch {
-    record = { streak: 0, total: 0 };
-  }
-  const alreadyDone = record.done === today;
-
-  function save() {
-    workspaceStorage().setItem(STORE, JSON.stringify(record));
-  }
-  function renderRecord() {
-    streakEl.textContent = String(record.streak || 0);
-    totalEl.textContent = String(record.total || 0);
-  }
-
-  if (alreadyDone) {
-    feedback.classList.remove('wrong');
-    feedback.classList.add('correct');
-    feedback.innerHTML = `Already guessed today. The answer was <a href="/items/${answer.slug}">${answer.name}</a>.`;
-    submitBtn.setAttribute('disabled', 'true');
-  }
-
-  function submit() {
-    const g = guessInput.value.trim().toLowerCase();
-    if (!g || record.done === today) return;
-    if (g === answer.name.toLowerCase()) {
-      feedback.classList.remove('wrong');
-    feedback.classList.add('correct');
-      feedback.innerHTML = `Correct! It's <a href="/items/${answer.slug}">${answer.name}</a>.`;
-      if (!alreadyDone) {
-        record.total = (record.total || 0) + 1;
-        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-        record.streak = record.last === yesterday ? (record.streak || 0) + 1 : 1;
-        record.last = today;
-        record.done = today;
-        try {
-          save();
-        } catch {
-          feedback.append(' This browser could not save your record.');
-        }
-        renderRecord();
-        submitBtn.setAttribute('disabled', 'true');
-      }
-    } else {
-      feedback.classList.remove('correct');
-      feedback.classList.add('wrong');
-      feedback.textContent = 'Not quite. Try again.';
-    }
-  }
-
-  submitBtn.addEventListener('click', submit);
-  guessInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      submit();
-    }
-  });
-  renderRecord();
-</script>
+<script>import '../lib/daily-controller';</script>

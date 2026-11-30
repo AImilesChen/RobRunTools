@@ -3,6 +3,7 @@ import {dashboardFixture} from './dashboard-fixture.mjs';
 import {workspaceUrl} from './workspace-state.mjs';
 import {duration} from './server-timer.mjs';
 import {mountDashboardActions} from './dashboard-actions';
+import {dailySummary,lootState,quizState} from './daily-model.mjs';
 
 const root=document.querySelector<HTMLElement>('[data-dashboard]')!;
 const payload=JSON.parse(document.querySelector('#dashboard-data')!.textContent!);
@@ -74,7 +75,14 @@ function renderMap(){const allNotes=snapshot.data.notes?.notes||[],notes=allNote
  for(const e of shown){const row=link('',mapHref(e),''),copy=node('span');copy.append(node('strong','',e.name),node('small','',payload.maps.find((m:any)=>m.id===e.mapId).name+(e.note?' · Note':e.favorite?' · Saved':' · Explored')));row.append(copy,node('span','dash-link','Open on map ↗'));list.append(row);}get('[data-map-count]').textContent=(snapshot.errors.notes?'Notes unavailable':`${notes.length} active notes`)+(snapshot.errors.places?' · Saved places unavailable':` · ${allPlaces.filter((p:any)=>p.favorite).length} saved places · ${allPlaces.filter((p:any)=>p.explored).length} explored`);
 }
 function renderHistory(){const list=get('[data-history-list]');list.replaceChildren();for(const record of snapshot.data.history||[]){const item=(record.kind==='item'?favorites:locations).get(record.id);if(!item)continue;const a=link('',item.url,'dash-history-card');a.dataset.kind=record.kind;append(a,art(item.art,item.name));a.append(node('strong','',item.name),node('span','dash-badge',record.kind==='location'?'Location':item.group==='Weapons'?'Weapon':'Item'));list.append(a);if(list.children.length===4)break;}const empty=!list.children.length;get('[data-history-section]').hidden=false;list.classList.toggle('dash-has-empty',empty);get('[data-clear-history]').hidden=!(snapshot.data.history?.length);if(empty)list.append(emptyPanel('/tool-art/action_camera_1_cumulative.webp',snapshot.errors.history?'Recently viewed unavailable.':'Pick up where you left off.','Items and locations you view will appear here. Browse the catalog in this page to get started.',button('Browse items here',()=>openWorkspace('/items/','Item catalog'))));}
-function renderDaily(){const record=snapshot.data.daily,today=new Date().toISOString().slice(0,10),done=record?.done===today;get('[data-daily-title]').textContent=snapshot.errors.daily?'Daily record unavailable':done?'Today’s challenge completed.':'Ready for today’s item?';get('[data-daily-copy]').textContent=record?.total?`${record.total} completed · ${activeDailyStreak(record,today)} day active streak · UTC dates`:'Your record stays on this device. Puzzles follow the UTC date.';get('[data-daily-link]').textContent=done?'View today’s challenge ↗':'Play daily challenge ↗';}
+function renderDaily(){
+ const record=snapshot.data.daily,today=new Date().toISOString().slice(0,10);
+ if(snapshot.errors.daily||!record){get('[data-daily-title]').textContent='Daily record unavailable';get('[data-daily-copy]').textContent='The stored record has not been changed. Manage stored data to retry or recover it.';return;}
+ const loot=lootState(record,today),quiz=quizState(record,today),count=Number(loot.status!=='playing')+Number(quiz.complete),stats=dailySummary(record,today);
+ get('[data-daily-title]').textContent=count===2?'Today’s daily set is complete.':count?'One challenge done. Try the other.':'Ready for today’s challenges?';
+ get('[data-daily-copy]').textContent=`${count}/2 completed today · ${stats.streak} day participation streak · ${stats.solved} loot wins. Saved on this device; UTC reset.`;
+ get('[data-daily-link]').textContent=count===2?'Review today’s results ↗':'Play daily challenges ↗';
+}
 function refresh(){
  snapshot=readDashboard(storage,ctx);plans=savedPlans(snapshot);
  renderErrors();renderResume();renderState();renderPlans();renderGear();renderMap();renderHistory();renderDaily();
