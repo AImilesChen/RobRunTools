@@ -17,3 +17,10 @@ const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemL
  </main>
  <script type="application/ld+json" set:html={JSON.stringify(breadcrumb).replaceAll('<','\\u003c')}/>
 </BaseLayout>
+<style is:global>
+html[data-dashboard-embed] .site-header,html[data-dashboard-embed] .site-footer,html[data-dashboard-embed] .tool-crumb,html[data-dashboard-embed] .tool-source{display:none}
+html[data-dashboard-embed] .tool-heading{padding-block:18px 12px}
+html[data-dashboard-embed] .tool-heading h1{font-size:36px}
+html[data-dashboard-embed] .tool-heading .eyebrow{display:none}
+html[data-dashboard-embed] .tool-intro{font-size:16px}
+</style>

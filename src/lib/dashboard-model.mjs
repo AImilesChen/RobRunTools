@@ -1,6 +1,6 @@
 import {cleanFavoriteIds} from './favorites-model.mjs';
 import {cleanWorkspace,workspacePaths} from './workspace-state.mjs';
-import {cleanTimers} from './server-timer.mjs';
+import {cleanTimers,timerFromOpening,timerFromLifetime,stateId,DAY} from './server-timer.mjs';
 import {validateMapNotes,mapNotesExport,mergeMapNotes} from './map-notes.mjs';
 import {validateMapProgress,progressExport,mergeMapProgress,progressKey} from './map-progress.mjs';
 import {cleanHistory,HISTORY_KEY,HISTORY_LIMIT} from './recent-history.mjs';
@@ -180,4 +180,49 @@ export function planReference(plan,items){
 export function activeDailyStreak(record,today=new Date().toISOString().slice(0,10)){
   const yesterday=new Date(Date.parse(today)-86400000).toISOString().slice(0,10);
   return record&&(record.last===today||record.last===yesterday)?record.streak:0;
+}
+export function updateDashboardFavorites(snapshot,baseline,selected,ctx,now=Date.now()){
+  if(snapshot.errors.favorites||snapshot.errors.favoriteDates)throw Error('The saved favorites record needs attention before it can be edited.');
+  if(!Array.isArray(baseline)||!Array.isArray(selected)||selected.some(id=>!ctx.knownFavorites.has(id)))throw Error('Choose items from the current catalog.');
+  const before=new Set(baseline.filter(id=>ctx.knownFavorites.has(id))),choice=new Set(selected);
+  const removed=new Set([...before].filter(id=>!choice.has(id))),added=[...choice].filter(id=>!before.has(id));
+  const favorites=cleanFavoriteIds([...snapshot.data.favorites.filter(id=>!removed.has(id)),...added]);
+  const favoriteDates={...snapshot.data.favoriteDates};
+  for(const id of removed)delete favoriteDates[id];
+  for(const id of added)if(!favoriteDates[id])favoriteDates[id]=new Date(now).toISOString();
+  return {favorites,favoriteDates};
+}
+export function upsertDashboardNote(snapshot,input,ctx,now=Date.now()){
+  if(snapshot.errors.notes)throw Error('Saved map notes could not be read. They have not been changed.');
+  const notes=snapshot.data.notes.notes,previous=notes.find(n=>n.id===input.id);
+  if(input.editing&&!previous)throw Error('This note was removed in another tab.');
+  const map=ctx.maps.find(m=>m.id===input.mapId);if(!map)throw Error('Choose an available map.');
+  const row={id:input.id,mapId:input.mapId,title:input.title,text:input.text,u:input.u,v:input.v,archived:previous?.archived||false,mapVersion:map.version,updatedAt:new Date(now).toISOString()};
+  return {notes:cleanModule('notes',mapNotesExport([...notes.filter(n=>n.id!==row.id),row]),ctx)};
+}
+export function upsertDashboardTimer(snapshot,input,ctx,now=Date.now()){
+  if(snapshot.errors.servers)throw Error('Saved timers could not be read. They have not been changed.');
+  const rows=snapshot.data.servers,previous=rows.find(s=>s.id===input.id);
+  if(input.editing&&!previous)throw Error('This timer was removed in another tab.');
+  if(!['eu','us'].includes(input.region))throw Error('Choose a server region.');
+  const serverId=input.serverId?stateId(input.serverId,input.region):null;
+  if(input.serverId&&!serverId)throw Error('Enter a valid State ID, or leave it blank.');
+  const name=String(input.name||'').trim()||serverId;
+  if(!name||name.length>80)throw Error('Enter a name from 1 to 80 characters.');
+  if(input.mode!=='lifetime'&&input.mode!=='opening')throw Error('Choose opening time or Lifetime.');
+  const values=input.mode==='lifetime'?timerFromLifetime(input.days,input.hours,input.minutes,now):timerFromOpening(input.startAt,{source:'manual-opening',checkedAt:now});
+  if(previous&&previous.periodDays!==7&&input.mode==='opening'){values.periodDays=previous.periodDays;values.wipeAt=values.startAt+previous.periodDays*DAY;}
+  const region=serverId?.startsWith('US-')?'us':serverId?.startsWith('EU-')?'eu':input.region;
+  const row={...values,version:2,id:input.id,name,serverId,region};
+  return {servers:cleanModule('servers',[...rows.filter(s=>s.id!==row.id),row],ctx),mainState:row.id};
+}
+export function dashboardWorkspaceBridge(storage,ctx,onUpdate=null){
+  const byKey=new Map(Object.entries(moduleInfo).map(([name,info])=>[info.key,name]));
+  const legacy=new Set(['rr_tool_plan_v1_loot','rr_tool_plan_v1_sale','rr_tool_plan_v1_weapons']);
+  const apply=updates=>onUpdate?onUpdate(updates):writeDashboard(storage,updates,ctx);
+  return {
+    getItem(key){if(!byKey.has(key)&&!legacy.has(key))throw Error('This saved record is not part of the Dashboard.');return storage.getItem(key);},
+    setItem(key,value){const name=byKey.get(key);if(!name)throw Error('This saved record cannot be changed here.');const current=readDashboard(storage,ctx);if(current.errors[name])throw Error('This stored record is unreadable. It has not been overwritten.');const info=moduleInfo[name];apply({[name]:cleanModule(name,info.raw?value:JSON.parse(value),ctx)});},
+    removeItem(key){const name=byKey.get(key);if(!name)throw Error('This saved record cannot be removed here.');apply({[name]:moduleInfo[name].empty});},
+  };
 }

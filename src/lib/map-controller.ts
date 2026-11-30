@@ -5,6 +5,7 @@ import { filterMapData, readMapState, writeMapState, mapPosition, matchesMapQuer
 import { MAP_NOTES_KEY, mapNotesExport, validateMapNotes, mergeMapNotes } from './map-notes.mjs';
 import { MAP_PROGRESS_KEY, progressKey, progressExport, validateMapProgress, mergeMapProgress } from './map-progress.mjs';
 import { mount3DControls } from './map-3d-controller';
+import {workspaceStorage} from './dashboard-workspace.mjs';
 
 export async function mountMapExplorer(root: HTMLElement) {
   if (root.dataset.mounted) return;
@@ -40,9 +41,9 @@ export async function mountMapExplorer(root: HTMLElement) {
   let progressWritable=true;
   let savedFilter='all';
   const availableProgress=new Set([...mapPlaces.map(place=>`${place.mapId}:place:${place.id}`),...mapPoints.map(point=>`${point.mapId}:point:${point.id}`)]);
-  try{const stored=localStorage.getItem(MAP_PROGRESS_KEY);if(stored)progress=validateMapProgress(JSON.parse(stored),availableProgress);}
+  try{const stored=workspaceStorage().getItem(MAP_PROGRESS_KEY);if(stored)progress=validateMapProgress(JSON.parse(stored),availableProgress);}
   catch{progressError='Saved places could not be read. They have not been overwritten. Check this browser’s site-data settings before editing.';progressWritable=false;}
-  try{const stored=localStorage.getItem(MAP_NOTES_KEY);if(stored)notes=validateMapNotes(JSON.parse(stored),mapDefinitions.map(map=>map.id));}
+  try{const stored=workspaceStorage().getItem(MAP_NOTES_KEY);if(stored)notes=validateMapNotes(JSON.parse(stored),mapDefinitions.map(map=>map.id));}
   catch{notesError='Saved notes could not be read. They have not been overwritten. Check this browser’s site-data settings before editing notes.';notesWritable=false;}
   let fitZoom = 0;
   let isInitializing = true;
@@ -124,7 +125,7 @@ export async function mountMapExplorer(root: HTMLElement) {
   function persistNotes(next:MapNote[]){
     if(!notesWritable)throw new Error(notesError);
     const validated=validateMapNotes(mapNotesExport(next),mapDefinitions.map(map=>map.id));
-    localStorage.setItem(MAP_NOTES_KEY,JSON.stringify(mapNotesExport(validated)));notes=validated;
+    workspaceStorage().setItem(MAP_NOTES_KEY,JSON.stringify(mapNotesExport(validated)));notes=validated;
   }
   function selectNote(id:string){selectedNoteId=id;state.place=null;state.point=null;state.tab='notes';update();setPanel('detail');focusSelection();saveUrl();}
   function createDraft(position:{u:number;v:number},title='New note'){
@@ -203,7 +204,7 @@ export async function mountMapExplorer(root: HTMLElement) {
   }
   function detailParagraph(text: string, className='') { detail.append(element('p',className,text)); }
   function statusFor(kind:'place'|'point',id:string){return progress.find(entry=>entry.mapId===definition.id&&entry.kind===kind&&entry.id===id);}
-  function saveProgress(next:Progress[]){if(!progressWritable)throw new Error(progressError);localStorage.setItem(MAP_PROGRESS_KEY,JSON.stringify(progressExport(next)));progress=next;}
+  function saveProgress(next:Progress[]){if(!progressWritable)throw new Error(progressError);workspaceStorage().setItem(MAP_PROGRESS_KEY,JSON.stringify(progressExport(next)));progress=next;}
   function drawProgressControls(kind:'place'|'point',id:string){
     const current=statusFor(kind,id);
     const group=element('fieldset','map-personal-status');group.append(element('legend','','Your progress · this browser'));

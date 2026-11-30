@@ -162,6 +162,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 </style>
 
 <script>
+  import {workspaceStorage} from '../lib/dashboard-workspace.mjs';
   import items from '../data/items.json';
   const eligible = items.filter((i) => i.rarity && i.priceMin != null && i.name && i.name.length > 1);
 
@@ -205,7 +206,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   const STORE = 'rr_daily';
   let record: { last?: string; streak: number; total: number; done?: string } = { streak: 0, total: 0 };
   try {
-    record = JSON.parse(localStorage.getItem(STORE) || '{}');
+    record = JSON.parse(workspaceStorage().getItem(STORE) || '{}');
     record = { streak: 0, total: 0, ...record };
   } catch {
     record = { streak: 0, total: 0 };
@@ -213,7 +214,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   const alreadyDone = record.done === today;
 
   function save() {
-    localStorage.setItem(STORE, JSON.stringify(record));
+    workspaceStorage().setItem(STORE, JSON.stringify(record));
   }
   function renderRecord() {
     streakEl.textContent = String(record.streak || 0);

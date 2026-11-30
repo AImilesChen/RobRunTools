@@ -15,7 +15,7 @@ export async function dashboardPayload(){
  const locations=await Promise.all(profilePlaces.map(async p=>{const art=buildingIllustration(p.name,true,p.district);return {id:p.id,name:p.name,url:'/locations/'+p.slug+'/',mapId:p.mapId,u:p.u,v:p.v,art:(await getImage({src:art.image,width:480,format:'webp'})).src};}));
  return {
   items:toolItems.map(({id,name,art,sellBase,available,channel,width,height,stack})=>({id,name,art,sellBase,available,channel,width,height,stack})),weapons:toolWeapons.map(({id,name,art})=>({id,name,art})),
-  favorites:favoriteRecords.map(({id,name,url,art,sellBase,group})=>({id,name,url,art,sellBase,group})),
+  favorites:favoriteRecords.map(({id,name,url,art,sellBase,group,toolId,weaponId})=>({id,name,url,art,sellBase,group,toolId,weaponId})),
   containerIds:toolData.containers.map(c=>c.id),armorIds:toolData.armor.map(a=>a.id),maps,locations,
   references:[...mapPlaces.map(p=>({key:`${p.mapId}:place:${p.id}`,id:p.id,mapId:p.mapId,kind:'place',name:p.name,u:p.u,v:p.v})),...mapPoints.map(p=>({key:`${p.mapId}:point:${p.id}`,id:p.id,mapId:p.mapId,kind:'point',name:p.name||'Recorded map point',u:p.u,v:p.v}))],gameVersion:toolData.gameVersion,build:toolData.build,
  };

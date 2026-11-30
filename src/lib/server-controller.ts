@@ -1,4 +1,5 @@
 import { SERVER_STORE, DAY, stateId, timerFromLifetime, timerFromOpening, timerState, duration, cleanTimers, calendar } from './server-timer.mjs';
+import {workspaceStorage} from './dashboard-workspace.mjs';
 
 const root = document.querySelector<HTMLElement>('[data-server-center]')!;
 const el = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
@@ -15,13 +16,13 @@ let selected: Timer | null = null, region = 'eu', filter = 'all', page = 0, quer
 const pageSize = 6;
 let saved: any[] = [], originalInvalid = false, listBusy = false, searchSequence = 0;
 try {
-  const raw = localStorage.getItem(SERVER_STORE);
+  const raw = workspaceStorage().getItem(SERVER_STORE);
   if (raw) { const parsed = JSON.parse(raw); if (!Array.isArray(parsed)) throw Error(); saved = cleanTimers(parsed); }
 } catch { originalInvalid = true; message('[data-storage-feedback]', 'Saved timers could not be read. Your existing storage has been left untouched; saving a replacement is disabled.', true); }
 const sourceName = (timer: Timer) => ({ tracker: 'ROB RUN Tracker', status: 'ROB RUN Status', 'manual-lifetime': 'Your in-game Lifetime', 'manual-opening': 'Your opening time', legacy: 'Saved custom schedule' }[timer.source || 'legacy']);
 function commit(next: any[]) {
   if (originalInvalid) return false;
-  try { localStorage.setItem(SERVER_STORE, JSON.stringify(next)); saved = next; renderSaved(); renderDirectory(); message('[data-storage-feedback]'); return true; }
+  try { workspaceStorage().setItem(SERVER_STORE, JSON.stringify(next)); saved = next; renderSaved(); renderDirectory(); message('[data-storage-feedback]'); return true; }
   catch { message('[data-storage-feedback]', 'This browser could not save your timers. You can still calculate and export a calendar event.', true); return false; }
 }
 function selectTimer(timer: Timer, scroll = false) {
@@ -164,7 +165,7 @@ el('[data-save-timer]').addEventListener('click',()=>{
   const row={...selected,version:2,id,name};
   if(saved.length>=60&&!saved.some(s=>s.id===id)){message('[data-timer-feedback]','You have 60 saved timers. Remove one before adding another.',true);return;}
   const next=saved.some(s=>s.id===id)?saved.map(s=>s.id===id?row:s):[...saved,row];
-  if(commit(next)){selected=row;editingId=id;message('[data-timer-feedback]','Saved in this browser.');try{localStorage.setItem('rr_wipe_main',id);}catch{}}
+  if(commit(next)){selected=row;editingId=id;message('[data-timer-feedback]','Saved in this browser.');try{workspaceStorage().setItem('rr_wipe_main',id);}catch{}}
 });
 el('[data-calendar]').addEventListener('click',()=>{
   if(!selected||selected.wipeAt<=Date.now())return;
@@ -172,7 +173,7 @@ el('[data-calendar]').addEventListener('click',()=>{
   const a=document.createElement('a');a.href=url;a.download='rob-run-raid.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);message('[data-timer-feedback]','Calendar file prepared with a one-hour reminder. Import it into your calendar.');
 });
 changeMode('lifetime');text('[data-list-time]',fmt(directory.checkedAt,true));renderSaved();renderDirectory();
-try{const requested=new URLSearchParams(location.search).get('timer');const main=requested||localStorage.getItem('rr_wipe_main');const restored=saved.find(s=>s.id===main);if(restored){editingId=restored.id;selectTimer(restored);}}catch{}
+try{const requested=new URLSearchParams(location.search).get('timer');const main=requested||workspaceStorage().getItem('rr_wipe_main');const restored=saved.find(s=>s.id===main);if(restored){editingId=restored.id;selectTimer(restored);}}catch{}
 refreshList();
 api('overview').then(data=>{text('[data-steam-count]',data.players.toLocaleString('en-US'));text('[data-steam-time]','Whole game · '+data.source+' · '+fmt(data.checkedAt,true));const link=el<HTMLAnchorElement>('[data-steam-source]');link.href=data.sourceUrl;link.textContent=data.source+' ↗';}).catch(()=>{text('[data-steam-count]','Unavailable');text('[data-steam-time]','Steam could not be checked. Try again later.');});
 setInterval(tick,1000);setInterval(()=>{renderDirectory();if(!document.hidden)refreshList();},300000);

@@ -1,18 +1,19 @@
 import {cleanFavoriteIds} from './favorites-model.mjs';
+import {workspaceStorage} from './dashboard-workspace.mjs';
 export const FAVORITES_EVENT='rr:favorites';
 const KEY = 'rr_favorites';
 export function readFavoritesMeta():Record<string,string>{
- try{const value=JSON.parse(localStorage.getItem('rr_favorites_meta_v1')||'{}');if(!value||Array.isArray(value)||typeof value!=='object')return {};return Object.fromEntries(Object.entries(value).filter((entry):entry is [string,string]=>typeof entry[1]==='string'&&Number.isFinite(Date.parse(entry[1]))));}catch{return {};}
+ try{const value=JSON.parse(workspaceStorage().getItem('rr_favorites_meta_v1')||'{}');if(!value||Array.isArray(value)||typeof value!=='object')return {};return Object.fromEntries(Object.entries(value).filter((entry):entry is [string,string]=>typeof entry[1]==='string'&&Number.isFinite(Date.parse(entry[1]))));}catch{return {};}
 }
 export function writeFavorites(ids:string[]):string[]{
  const clean=cleanFavoriteIds(ids),previous=readFavorites(),meta=readFavoritesMeta();
- localStorage.setItem(KEY,JSON.stringify(clean));
- try{for(const id of clean)if(!previous.includes(id))meta[id]=new Date().toISOString();for(const id of Object.keys(meta))if(!clean.includes(id))delete meta[id];localStorage.setItem('rr_favorites_meta_v1',JSON.stringify(meta));}catch{}
+ workspaceStorage().setItem(KEY,JSON.stringify(clean));
+ try{for(const id of clean)if(!previous.includes(id))meta[id]=new Date().toISOString();for(const id of Object.keys(meta))if(!clean.includes(id))delete meta[id];workspaceStorage().setItem('rr_favorites_meta_v1',JSON.stringify(meta));}catch{}
  window.dispatchEvent(new Event(FAVORITES_EVENT));return clean;
 }
 
 export function readFavorites(): string[] {
-  const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+  const saved: unknown = JSON.parse(workspaceStorage().getItem(KEY) ?? '[]');
   if (!Array.isArray(saved) || saved.some(id => typeof id !== 'string')) {
     throw new Error('The saved items record is unreadable.');
   }
