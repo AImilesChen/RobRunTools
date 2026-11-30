@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {dashboardContext,moduleInfo,readDashboard,exportDashboard,parseDashboardBackup,mergeDashboard,writeDashboard,savedPlans,planReference,activeDailyStreak,cleanModule} from '../src/lib/dashboard-model.mjs';
+import {dashboardContext,moduleInfo,readDashboard,exportDashboard,parseDashboardBackup,mergeDashboard,writeDashboard,savedPlans,planReference,activeDailyStreak,cleanModule,dashboardSetup} from '../src/lib/dashboard-model.mjs';
 import {dashboardFixture} from '../src/lib/dashboard-fixture.mjs';
 import {rememberView,HISTORY_KEY} from '../src/lib/recent-history.mjs';
 const json=name=>JSON.parse(fs.readFileSync(new URL('../src/data/'+name+'.json',import.meta.url),'utf8'));
@@ -52,4 +52,17 @@ test('recent views keep stable IDs only, deduplicate by kind, cap at 24, and pre
 });
 test('streaks expire after a missed UTC day and future or malformed dates do not fabricate progress',()=>{
  assert.equal(activeDailyStreak({last:'2026-11-29',streak:4},'2026-11-30'),4);assert.equal(activeDailyStreak({last:'2026-11-28',streak:4},'2026-11-30'),0);assert.throws(()=>cleanModule('daily',{last:'2026-02-30',total:2,streak:1},ctx));assert.throws(()=>cleanModule('daily',{total:0,streak:2},ctx));
+});
+test('passive or no-longer-displayable records must not remove first-visit guidance',()=>{
+ const store=memory(),place=fixture().places.entries[0];
+ writeDashboard(store,{history:[{kind:'item',id:'retired-id',at:1000}],daily:{total:1,streak:0},places:{format:'robrun-map-progress',version:1,entries:[{...place,favorite:false,explored:false}]}},ctx);
+ const state=dashboardSetup(readDashboard(store,ctx));assert.equal(state.showGuidance,true);assert.deepEqual(state.missing,{plans:true,gear:true,maps:true});assert.equal(state.hasStoredData,true);
+});
+test('partial setup keeps each missing feature discoverable; populated modules do not duplicate their guide',()=>{
+ const store=memory();writeDashboard(store,{favorites:['gold_bar_1'],servers:fixture().servers},ctx);
+ assert.deepEqual(dashboardSetup(readDashboard(store,ctx)).missing,{plans:true,gear:false,maps:true});
+ writeDashboard(store,{inventory:fixture().inventory,notes:fixture().notes},ctx);assert.equal(dashboardSetup(readDashboard(store,ctx)).showGuidance,false);
+});
+test('an unreadable module is not called empty and does not suppress other valid setup guides',()=>{
+ const store=memory();store.setItem('rr_favorites','broken');const state=dashboardSetup(readDashboard(store,ctx));assert.equal(state.missing.gear,false);assert.equal(state.missing.plans,true);assert.equal(state.missing.maps,true);assert.equal(state.showGuidance,true);
 });

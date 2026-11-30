@@ -157,6 +157,21 @@ export function writeDashboard(storage,updates,ctx){
   }
 }
 export function savedPlans(snapshot){return planKinds.flatMap(kind=>(snapshot.data[kind]||[]).map(row=>({...row,kind}))).sort((a,b)=>b.updated-a.updated);}
+export function dashboardSetup(snapshot){
+  const {data,errors}=snapshot;
+  const hasPlans=savedPlans(snapshot).length>0;
+  const hasGear=(data.favorites?.length||0)>0;
+  const hasMap=(data.notes?.notes.length||0)>0||(data.places?.entries||[]).some(p=>p.favorite||p.explored);
+  // Passive history/daily records and cleared map flags are not completed setup.
+  // An unreadable section is reported as an error, never presented as empty.
+  const missing={
+    plans:!hasPlans&&!planKinds.some(kind=>errors[kind]),
+    gear:!hasGear&&!errors.favorites,
+    maps:!hasMap&&!errors.notes&&!errors.places,
+  };
+  const hasStoredData=Object.entries(data).some(([name,value])=>!['favoriteDates','mainState','recentTools'].includes(name)&&moduleCount(name,value)>0);
+  return {missing,showGuidance:Object.values(missing).some(Boolean),hasStoredData};
+}
 export function planReference(plan,items){
   let total=0,unknown=0;
   for(const row of plan.entries){const item=items.get(row.id);if(item?.sellBase==null)unknown+=row.qty;else total+=item.sellBase*row.qty;}
