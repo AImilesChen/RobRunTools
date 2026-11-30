@@ -87,7 +87,7 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
 
     <div id="page-content" tabindex="-1"><slot /></div>
 
-    <footer class="site-footer">
+    <footer class:list={['site-footer', { 'site-footer--home': isHome }]}>
       <div class:list={['container', 'footer-inner', { 'footer-inner--home': isHome }]}>
         <div>
           <p class="foot-brand">{isHome ? <a href="/">ROB RUN COMPANION</a> : 'ROB RUN COMPANION'}</p>
@@ -165,6 +165,8 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
       .reference-marker { display: inline-block; width: 7px; height: 7px; margin-right: 7px; background: var(--accent); }
       .reference-ribbon a:hover { color: var(--accent); }
       .site-footer { padding: 30px 0; background: var(--surface); border-top: 1px solid var(--border); }
+      /* Paint after the homepage stacking context, above its fixed ambient backdrop. */
+      .site-footer--home { position: relative; isolation: isolate; }
       .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; }
       .foot-brand { font: italic 900 22px var(--font-display); margin: 0; }
       .foot-note { color: var(--muted); margin: 5px 0 0; font-size: 13px; }
