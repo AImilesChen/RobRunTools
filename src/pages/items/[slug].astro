@@ -42,7 +42,7 @@ const relatedLocations = profilePlaces.filter(place => place.profile!.itemIds.in
 ---
 
 <BaseLayout title={`${item.name} — ROB RUN ${weapon ? 'Weapon Stats, Buy & Sell Prices' : hasPrice ? 'Listed Price & Details' : 'Item Details'}`} description={weapon ? `Check ${item.name} damage, fire rate, range, magazine and handling in ROB RUN. Compare this weapon, check buy and sell references, or plan its inventory space.` : `Look up ${item.name} in ROB RUN. Check its category, ${hasPrice ? 'listed prices' : 'available attributes'} and source.`}>
-  <main>
+  <main data-recent-kind="item" data-recent-id={item.id}>
     <div class="container detail">
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/items/">Items</a> <span aria-hidden="true">/</span> <a href={categoryUrl}>{item.categoryName}</a> <span aria-hidden="true">/</span> <span class="current" aria-current="page">{item.name}</span>

@@ -1,272 +1,31 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import {catalogItems as items} from '../lib/catalog-items';
-
-
+import {dashboardPayload} from '../lib/dashboard-data';
+import '../styles/dashboard.css';
+const payload=await dashboardPayload();
 ---
-
-<BaseLayout noindex title="Dashboard — ROB RUN Companion" description="Your ROB RUN Companion dashboard: favorites and saved servers, all stored locally.">
-  <main>
-    <section class="page-hero">
-      <span class="watermark" aria-hidden="true">DASHBOARD</span>
-      <div class="container">
-        <p class="eyebrow">// MY DASHBOARD</p>
-        <h1 class="page-title">Dashboard</h1>
-        <p class="page-sub">Your saved data. Favorites and timer settings are saved in this browser.</p>
-      </div>
-    </section>
-
-    <section class="dash-section">
-      <div class="container">
-        <div class="stat-row">
-          <div class="stat-card">
-            <span class="stat-label">FAVORITES</span>
-            <span class="stat-value" id="fav-count">0</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">SAVED SERVERS</span>
-            <span class="stat-value" id="srv-count">0</span>
-          </div>
-        </div>
-
-        <h2 class="block-title">Favorites</h2>
-        <div id="fav-grid" class="fav-grid"></div>
-        <p id="fav-empty" class="empty"></p>
-
-        <h2 class="block-title">Saved servers</h2>
-        <ul id="srv-list" class="srv-list"></ul>
-        <p id="srv-empty" class="empty"></p>
-
-        <div class="data-row">
-          <button id="clear-favs" class="btn btn-dark">Clear favorites</button>
-          <button id="clear-srvs" class="btn btn-dark">Clear servers</button>
-        </div>
-      </div>
-    </section>
-  </main>
+<BaseLayout noindex title="Your Dashboard — ROB RUN Companion" description="Continue your saved ROB RUN plans, check server timers and find your favorite gear and map notes. Saved locally, no account required.">
+ <main class="dashboard-page" data-dashboard aria-busy="true"><div class="dash-wrap">
+  <nav class="dash-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span aria-current="page">Dashboard</span></nav>
+  <aside class="dash-preview" data-preview-notice hidden><strong>Example data · UI preview</strong><span>Changes here do not change your saved data.</span><a href="/dashboard/">Return to my dashboard →</a></aside>
+  <header class="dash-heading"><h1>Your <span>next run.</span></h1><div class="dash-heading-copy"><p>Pick up your plans. Check your state. Find your saved gear.</p><span class="dash-device">Saved in this browser</span><p class="dash-summary" data-summary>Reading saved data…</p></div><div class="dash-hero-art" aria-hidden="true"><img src="/tool-art/backpack_3.webp" width="144" height="108" alt=""/><img src="/tool-art/gold_bar_1.webp" width="144" height="95" alt=""/></div></header>
+  <p class="dash-status" data-status role="status" aria-live="polite"></p><section class="dash-errors" data-errors hidden aria-label="Stored data warnings"></section>
+  <noscript><p class="dash-notice">Enable JavaScript to read and manage your saved data. Nothing has been changed. You can still <a href="/tools/">browse tools</a>, <a href="/items/">find items</a> and <a href="/map/">explore maps</a>.</p></noscript>
+  <div class="dash-primary-grid">
+   <section class="dash-panel dash-resume" aria-labelledby="resume-title"><h2 id="resume-title" data-resume-heading>Start your first plan.</h2><div data-resume-content><div class="dash-start"><img src="/tool-art/backpack_3.webp" width="210" height="160" alt="ROB RUN duffel bag"/><div><p>Choose loot, check what fits, then save a plan to continue here.</p><a class="dash-button dash-purple" href="/tools/inventory/">Plan your bag ↗</a><a class="dash-link" href="/tools/">Explore tools →</a></div></div></div></section>
+   <section class="dash-panel dash-state" aria-labelledby="state-title"><h2 id="state-title">My state.</h2><div data-state-content><h3>No state saved yet.</h3><p>Find your state or enter its opening time to estimate the next Federal Raid.</p><a class="dash-button dash-amber" href="/servers/">Find a state ↗</a></div></section>
+  </div>
+  <section class="dash-panel dash-onboarding" data-onboarding aria-labelledby="start-title"><h2 id="start-title">Build your dashboard.</h2><div class="dash-start-grid"><article><h3>Save your gear.</h3><img src="/tool-art/gold_bar_1.webp" width="144" height="95" alt="ROB RUN Gold Bar" loading="lazy"/><p>Save an item or weapon from its page. Find it here next time.</p><a class="dash-link" href="/items/">Browse items →</a></article><article><h3>Mark your places.</h3><img class="dash-map-art" src={payload.maps[0].image} width="220" height="170" alt="Looty Bay map" loading="lazy"/><p>Add a note or save a place on the map.</p><a class="dash-link" href="/map/">Open map →</a></article><article><h3>Keep your plans.</h3><img src="/tool-art/backpack_3.webp" width="144" height="108" alt="ROB RUN duffel bag" loading="lazy"/><p>Save a loot, sale, bag or weapon plan in a tool.</p><a class="dash-link" href="/tools/">Open tools →</a></article></div><p class="dash-muted">Your saved plans, favorites and map notes will appear here as you use the site. <a href="/dashboard/?preview=design">View an example dashboard →</a></p></section>
+  <section class="dash-panel" data-plans-section hidden aria-labelledby="plans-title"><div class="dash-section-head"><h2 id="plans-title">Your saved plans.</h2><a class="dash-link" href="/tools/">Open tools →</a></div><div class="dash-filters" data-plan-filters aria-label="Filter saved plans"></div><div class="dash-plan-labels" aria-hidden="true"><span>Plan</span><span>Type</span><span>Summary</span><span>Updated</span><span>Actions</span></div><div data-plans-list></div><p class="dash-muted" data-plans-empty hidden>No plans in this category.</p></section>
+  <section class="dash-panel" data-gear-section hidden aria-labelledby="gear-title"><div class="dash-section-head"><h2 id="gear-title">Your saved gear.</h2><span class="dash-muted" data-gear-count></span><a class="dash-link" href="/favorites/">View all favorites →</a></div><div class="dash-gear-grid" data-gear-list></div><p class="dash-muted" data-gear-warning hidden></p><a class="dash-button dash-purple dash-wide" href="/favorites/">Use favorites in a tool →</a></section>
+  <section class="dash-panel" data-map-section hidden aria-labelledby="map-title"><div class="dash-section-head"><h2 id="map-title">Your map notebook.</h2><p class="dash-muted">Your own notes and saved places.</p></div><div class="dash-map-grid"><div class="dash-map-preview" data-map-preview></div><div><div class="dash-map-list" data-map-list></div><p class="dash-muted" data-map-count></p><a class="dash-link" href="/map/">Open all maps →</a></div></div></section>
+  <section class="dash-panel" data-history-section hidden aria-labelledby="history-title"><div class="dash-section-head"><h2 id="history-title">Recently viewed.</h2><button class="dash-link" data-clear-history>Clear history</button></div><div class="dash-history-grid" data-history-list></div></section>
+  <section class="dash-panel" aria-labelledby="today-title"><h2 id="today-title">Today &amp; updates.</h2><div class="dash-today-grid"><div class="dash-today-task"><img src="/tool-art/backpack_3.webp" width="120" height="90" alt="" loading="lazy"/><div><h3 data-daily-title>Ready for today’s item?</h3><p class="dash-muted" data-daily-copy>Your record stays on this device. Puzzles follow the UTC date.</p><a class="dash-button dash-amber" href="/daily/" data-daily-link>Play daily challenge ↗</a></div></div><div><h3>Game data · {payload.gameVersion} / build {payload.build}</h3><p class="dash-muted">Review the latest game updates.</p><a class="dash-button" href="https://store.steampowered.com/news/app/4262460/">Official game updates ↗</a></div></div></section>
+  <section class="dash-panel dash-backup" aria-labelledby="backup-title"><h2 id="backup-title" data-backup-title>Keep your plans safe.</h2><div class="dash-backup-row"><img src="/tool-art/backpack_3.webp" width="150" height="112" alt="" loading="lazy"/><div><p>Your plans, favorites, timers and map notes stay in this browser. Export a backup before changing devices.</p><div class="dash-actions"><button class="dash-button dash-amber" data-export>Export backup</button><button class="dash-button dash-purple" data-import>Import backup</button><button class="dash-link" data-manage>Manage stored data</button></div><input type="file" accept=".json,application/json" data-import-file hidden/><p class="dash-muted" data-backup-note>Import a dashboard backup to combine it with your existing records. Matching IDs keep the current record.</p></div></div><div class="dash-faq-grid"><article><h3>Where is my data stored?</h3><p>On this browser and device. No account required.</p></article><article><h3>Can I move to another device?</h3><p>Export a backup, then preview and import it there. Records do not sync automatically.</p></article><article><h3>Is this my in-game inventory?</h3><p>No. These are bookmarks and plans you save on this site.</p></article><article><h3>What if I clear browser data?</h3><p>Saved records may be removed. Keep an exported backup.</p></article></div></section>
+  <p class="dash-source">Game {payload.gameVersion} · build {payload.build} · <a href="/sources/">Game data &amp; image sources</a> · <a href="/dashboard/?preview=design">Example dashboard</a></p>
+ </div>
+ <dialog class="dash-dialog" data-dialog aria-labelledby="dash-dialog-title"><div class="dash-section-head"><h2 id="dash-dialog-title"></h2><button class="dash-button" data-close-dialog aria-label="Close dialog">Close</button></div><div data-dialog-content></div><p class="dash-status" data-dialog-status role="status" aria-live="polite"></p><div class="dash-actions"><button class="dash-button dash-purple" data-confirm-dialog>Confirm</button><button class="dash-button" data-cancel-dialog>Cancel</button></div></dialog>
+ <script id="dashboard-data" type="application/json" set:html={JSON.stringify(payload).replaceAll('<','\\u003c')}/>
+ </main>
 </BaseLayout>
-
-<style>
-  .page-hero {
-    padding: 48px 0 40px;
-    border-bottom: 1px solid var(--border);
-    background: linear-gradient(90deg, rgba(20, 22, 27, 0.95) 0%, rgba(20, 22, 27, 0.5) 100%);
-  }
-  .page-title {
-    font-size: clamp(44px, 6vw, 72px);
-    margin: 12px 0 8px;
-  }
-  .page-sub {
-    color: var(--muted);
-    font-size: 17px;
-    margin: 0;
-  }
-  .dash-section {
-    padding: 32px 0 64px;
-  }
-  .stat-row {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-    margin-bottom: 40px;
-  }
-  .stat-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .stat-label {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 700;
-    color: var(--muted);
-    font-size: 13px;
-    letter-spacing: 0.08em;
-  }
-  .stat-value {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-style: italic;
-    font-size: 40px;
-    color: var(--accent);
-  }
-  .block-title {
-    font-size: 28px;
-    margin: 0 0 16px;
-  }
-  .fav-grid {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 12px;
-    margin-bottom: 40px;
-  }
-  .fav-grid :global(.f-chip) {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 12px;
-    text-align: center;
-  }
-  .fav-grid :global(.f-chip) a {
-    color: var(--text);
-    font-size: 14px;
-    font-weight: 500;
-  }
-  .fav-grid :global(.f-chip) a:hover {
-    color: var(--accent);
-  }
-  .fav-grid :global(.f-chip) .rarity {
-    display: block;
-    font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 700;
-    font-size: 11px;
-    text-transform: uppercase;
-    margin-top: 4px;
-  }
-  .srv-list {
-    list-style: none;
-    margin: 0 0 40px;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .srv-list :global(.srv-item) {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 14px 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .srv-list :global(.srv-name) {
-    font-weight: 500;
-    font-size: 15px;
-  }
-  .srv-list :global(.srv-count) {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-style: italic;
-    color: var(--accent);
-    font-variant-numeric: tabular-nums;
-  }
-  .data-row {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .empty {
-    color: var(--muted);
-    font-size: 14px;
-    margin: 0 0 24px;
-  }
-  @media (max-width: 900px) {
-    .fav-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-  @media (max-width: 560px) {
-    .fav-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .stat-row {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>
-
-<script>
-  import {catalogItems as items} from '../lib/catalog-items';
-
-  const rarityColor: Record<string, string> = {
-    common: '#92989B',
-    uncommon: '#57C68A',
-    epic: '#A88ADC',
-    legendary: '#F2C64A',
-    exotic: '#E91E76',
-  };
-  const rarityLabel: Record<string, string> = {
-    common: 'Common',
-    uncommon: 'Uncommon',
-    epic: 'Epic',
-    legendary: 'Legendary',
-    exotic: 'Exotic',
-  };
-  import { readFavorites,writeFavorites } from '../lib/favorites';
-  import { cleanTimers, duration } from '../lib/server-timer.mjs';
-
-  const byId = new Map(items.map((i) => [i.id, i]));
-  const favGrid = document.getElementById('fav-grid') as HTMLElement;
-  const favEmpty = document.getElementById('fav-empty') as HTMLElement;
-  const favCount = document.getElementById('fav-count') as HTMLElement;
-  const srvList = document.getElementById('srv-list') as HTMLElement;
-  const srvEmpty = document.getElementById('srv-empty') as HTMLElement;
-  const srvCount = document.getElementById('srv-count') as HTMLElement;
-
-  function renderFavs() {
-    let ids:string[];try{ids=readFavorites();}catch{favEmpty.textContent='Saved favorites could not be read. Your stored data has not been changed.';favCount.textContent='Unknown';return;}
-    favCount.textContent = String(ids.length);
-    favGrid.innerHTML = '';
-    if (ids.length === 0) {
-      favEmpty.textContent = 'No favorites yet. Save items from the database.';
-      return;
-    }
-    const unknown=ids.filter(id=>!byId.has(id));
-    favEmpty.textContent = unknown.length?`${unknown.length} saved records need a check on the Favorites page.`:'';
-    ids.forEach((id) => {
-      const i = byId.get(id);
-      if (!i) return;
-      const color = i.rarity ? rarityColor[i.rarity] : '#8A8F98';
-      const div = document.createElement('div');
-      div.className = 'f-chip';
-      div.innerHTML = `<a href="/items/${i.slug}">${i.name}</a><span class="rarity" style="color:${color}">${i.rarity ? rarityLabel[i.rarity] : 'None'}</span>`;
-      favGrid.appendChild(div);
-    });
-  }
-
-  function renderSrvs() {
-    let srvs: any[] = [];
-    try {
-      const saved = JSON.parse(localStorage.getItem('rr_wipe_servers') || '[]');
-      srvs = cleanTimers(saved);
-    } catch {
-      srvs = [];
-    }
-    srvCount.textContent = String(srvs.length);
-    srvList.innerHTML = '';
-    if (srvs.length === 0) {
-      srvEmpty.textContent = 'No saved servers. Add one on the Servers page.';
-      return;
-    }
-    srvEmpty.textContent = '';
-    srvs.forEach((s) => {
-      const li = document.createElement('li');
-      li.className = 'srv-item';
-      const name = document.createElement('span');
-      name.className = 'srv-name';
-      name.textContent = s.name;
-      const interval = document.createElement('span');
-      interval.className = 'srv-count';
-      interval.textContent = s.wipeAt <= Date.now() ? 'Estimated raid time reached' : `Raid in ${duration(s.wipeAt-Date.now())}`;
-      li.append(name, interval);
-      srvList.appendChild(li);
-    });
-  }
-
-  document.getElementById('clear-favs')?.addEventListener('click', () => {
-    try{const ids=readFavorites();if(!ids.length)return;if(!window.confirm(`Clear ${ids.length} favorites? Server timers and tool plans will be kept.`))return;writeFavorites([]);renderFavs();}catch{favEmpty.textContent='Favorites could not be cleared. Check this browser’s site-data settings.';}
-  });
-  document.getElementById('clear-srvs')?.addEventListener('click', () => {
-    localStorage.removeItem('rr_wipe_servers');
-    renderSrvs();
-  });
-
-  window.addEventListener("rr:favorites",renderFavs);
-  window.addEventListener("storage",e=>{if(e.key===null||e.key==="rr_favorites")renderFavs();});
-  window.addEventListener("pageshow",renderFavs);
-  renderFavs();
-  renderSrvs();
-</script>
+<script>import '../lib/dashboard-controller';</script>

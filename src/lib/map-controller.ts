@@ -104,7 +104,9 @@ export async function mountMapExplorer(root: HTMLElement) {
       state.y = Math.max(0,Math.min(1,1-center.lat/definition.height));
       state.z = map.getZoom();
     }
-    const href = location.pathname + writeMapState(state,options);
+    const params=new URLSearchParams(writeMapState(state,options).replace(/^#/,''));
+    if(selectedNoteId&&notes.some(note=>note.id===selectedNoteId&&note.mapId===definition.id&&!note.archived))params.set('note',selectedNoteId);
+    const href = location.pathname + (params.size?'#'+params.toString():'');
     if (href !== location.pathname+location.hash) history[push ? 'pushState' : 'replaceState'](null,'',href);
   }
   function syncInputs() {
@@ -124,7 +126,7 @@ export async function mountMapExplorer(root: HTMLElement) {
     const validated=validateMapNotes(mapNotesExport(next),mapDefinitions.map(map=>map.id));
     localStorage.setItem(MAP_NOTES_KEY,JSON.stringify(mapNotesExport(validated)));notes=validated;
   }
-  function selectNote(id:string){selectedNoteId=id;state.place=null;state.point=null;state.tab='notes';update();setPanel('detail');focusSelection();}
+  function selectNote(id:string){selectedNoteId=id;state.place=null;state.point=null;state.tab='notes';update();setPanel('detail');focusSelection();saveUrl();}
   function createDraft(position:{u:number;v:number},title='New note'){
     cancelAddNote();draftNote={id:'note-'+crypto.randomUUID(),mapId:definition.id,title,text:'',u:position.u,v:position.v,archived:false,mapVersion:definition.version,updatedAt:new Date().toISOString()};
     selectedNoteId=draftNote.id;state.place=null;state.point=null;state.tab='notes';update();setPanel('detail');focusSelection();
@@ -378,9 +380,11 @@ export async function mountMapExplorer(root: HTMLElement) {
     }
   }
   function restoreFromUrl() {
+    const requestedNote=new URLSearchParams(location.hash.replace(/^#/, '')).get('note');
     selectedNoteId=null;draftNote=null;cancelAddNote();
     state=readMapState(location.hash,options);resultLimit=50;syncInputs();update();
     if(three)void three.show(state.view,false);
+    if(requestedNote&&notes.some(note=>note.id===requestedNote&&note.mapId===definition.id&&!note.archived)){selectNote(requestedNote);return;}
     if(state.invalidSelection)shareStatus.textContent='That location is not in this map snapshot. Choose an available result.';
     if(state.point||state.place){setPanel('detail');focusSelection();}else if(narrow.matches)setPanel('closed');
     if(map&&state.x!==null&&state.y!==null&&state.z!==null)map.setView([definition.height*(1-state.y),definition.width*state.x],state.z,{animate:false});

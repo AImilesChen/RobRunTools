@@ -3,7 +3,7 @@ import {toolItems,toolWeapons,toolData,itemAliases} from './tool-data';
 import {weaponCatalog} from './weapon-catalog';
 const byCatalog=new Map(toolItems.filter(i=>i.catalogId).map(i=>[i.catalogId,i]));
 const byToolId=new Map(toolItems.map(i=>[i.id,i]));
-const byWeaponCatalog=new Map(weaponCatalog.map(i=>[i.catalogId,i]));
+const byWeaponCatalog=new Map<string,(typeof toolWeapons)[number]&{aliases:string}>(weaponCatalog.map((i:any)=>[i.catalogId,i] as const));
 const packGroups=new Set(['Armor','ArmorPlate','Medicine','Backpack','Belt','Ammo','Grenade','Consumable']);
 export const favoriteRecords=catalogItems.map(i=>{
  const item=byCatalog.get(i.id)||byToolId.get(itemAliases.get(i.id)||i.id),weapon=byWeaponCatalog.get(i.id);

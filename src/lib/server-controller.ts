@@ -172,7 +172,7 @@ el('[data-calendar]').addEventListener('click',()=>{
   const a=document.createElement('a');a.href=url;a.download='rob-run-raid.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);message('[data-timer-feedback]','Calendar file prepared with a one-hour reminder. Import it into your calendar.');
 });
 changeMode('lifetime');text('[data-list-time]',fmt(directory.checkedAt,true));renderSaved();renderDirectory();
-try{const main=localStorage.getItem('rr_wipe_main');const restored=saved.find(s=>s.id===main);if(restored){editingId=restored.id;selectTimer(restored);}}catch{}
+try{const requested=new URLSearchParams(location.search).get('timer');const main=requested||localStorage.getItem('rr_wipe_main');const restored=saved.find(s=>s.id===main);if(restored){editingId=restored.id;selectTimer(restored);}}catch{}
 refreshList();
 api('overview').then(data=>{text('[data-steam-count]',data.players.toLocaleString('en-US'));text('[data-steam-time]','Whole game · '+data.source+' · '+fmt(data.checkedAt,true));const link=el<HTMLAnchorElement>('[data-steam-source]');link.href=data.sourceUrl;link.textContent=data.source+' ↗';}).catch(()=>{text('[data-steam-count]','Unavailable');text('[data-steam-time]','Steam could not be checked. Try again later.');});
 setInterval(tick,1000);setInterval(()=>{renderDirectory();if(!document.hidden)refreshList();},300000);

@@ -25,7 +25,7 @@ const schemas=[{'@context':'https://schema.org','@type':'WebPage','@id':canonica
 {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://robrun.win/'},{'@type':'ListItem',position:2,name:'Locations',item:'https://robrun.win/locations/'},{'@type':'ListItem',position:3,name:place.name,item:canonical}]}];
 ---
 <BaseLayout title={title} description={profile.intro} shareImage={art.image.src}>
-  <main class="location-profile">
+  <main class="location-profile" data-recent-kind="location" data-recent-id={place.id}>
     <div class="profile-container">
       <nav class="profile-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/locations/">Locations</a><span>/</span><span aria-current="page">{place.name}</span></nav>
       <section class="profile-intro"><div class="profile-main-copy"><p class="profile-eyebrow">// LOOTY BAY · {place.district}</p><h1>{place.name}</h1><p class="profile-lead">{profile.intro}</p><div class="profile-actions"><a class="profile-primary" href={placeMapUrl(place)}><HomeIcon name="pin" size={19}/> Locate on map</a><a class="profile-secondary" href={placeRecordUrl(place)}>Browse {records.length} records <HomeIcon name="arrow" size={17}/></a></div><p class="profile-date">Community reference · game version 0.7.0 · checked {place.checkedAt}</p></div><figure class:list={['profile-image',{'is-artwork':art.label==='Type artwork'}]}><Image src={art.image} alt={art.alt} width={840} loading="eager"/><figcaption>{art.label} · <a href="/sources/">Image sources</a></figcaption></figure></section>
