@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { canonicalUrl } from '../lib/site-release.mjs';
+import { bingSiteVerification, canonicalUrl } from '../lib/site-release.mjs';
 import SiteMenu from '../components/SiteMenu.astro';
 import AnalyticsPreferences from '../components/AnalyticsPreferences.astro';
 import {menuSections} from '../lib/menu-sections.mjs';
@@ -22,7 +22,6 @@ const { title, description, noindex = false, shareImage: pageShareImage, pageTyp
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isHome = path === '/';
 const fullFooter = isHome || Astro.props.fullFooter;
-const bingVerification = import.meta.env.PUBLIC_BING_SITE_VERIFICATION?.trim();
 const canonical = canonicalUrl(Astro.url.pathname);
 const shareImage = new URL(pageShareImage || '/brand/robrun-social.jpg', canonical).href;
 const links = menuSections.slice(0,6);
@@ -37,7 +36,7 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
     <meta name="referrer" content="strict-origin" />
     <meta name="description" content={description} />
     {noindex || homeGameplayPreview ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    {isHome && !noindex && !homeGameplayPreview && bingVerification && <meta name="msvalidate.01" content={bingVerification} />}
+    {isHome && !noindex && !homeGameplayPreview && <meta name="msvalidate.01" content={bingSiteVerification} />}
     <title>{title}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

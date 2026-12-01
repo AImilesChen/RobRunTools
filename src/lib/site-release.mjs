@@ -1,4 +1,5 @@
 export const siteUrl = 'https://robrun.win';
+export const bingSiteVerification = '5B3F27784F92AB167C79A47A4BC185D0';
 export const contactEmail = 'contact@robrun.win';
 // This inbox received the Cloudflare Email Routing verification message.
 export const publicContact = process.env.ROBRUN_CONTACT_VERIFIED === 'false' ? null : contactEmail;
