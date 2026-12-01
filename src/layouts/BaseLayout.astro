@@ -14,11 +14,13 @@ interface Props {
   shareImage?: string;
   pageType?: 'website' | 'article';
   shareImageAlt?: string;
+  fullFooter?: boolean;
 }
 
 const { title, description, noindex = false, shareImage: pageShareImage, pageType = 'website', shareImageAlt = 'ROB RUN Companion brand mark' } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isHome = path === '/';
+const fullFooter = isHome || Astro.props.fullFooter;
 const canonical = canonicalUrl(Astro.url.pathname);
 const shareImage = new URL(pageShareImage || '/brand/robrun-social.jpg', canonical).href;
 const links = menuSections.slice(0,6);
@@ -88,13 +90,13 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
     <div id="page-content" tabindex="-1"><slot /></div>
 
     <footer class:list={['site-footer', { 'site-footer--home': isHome }]}>
-      <div class:list={['container', 'footer-inner', { 'footer-inner--home': isHome }]}>
+      <div class:list={['container', 'footer-inner', { 'footer-inner--home': fullFooter }]}>
         <div>
           <p class="foot-brand">{isHome ? <a href="/">ROB RUN COMPANION</a> : 'ROB RUN COMPANION'}</p>
           <p class="foot-note">Independent fan project. Not affiliated with or endorsed by Kefir.</p>
           {isHome && <p class="foot-note">Game names and materials belong to their respective rights holders.</p>}
         </div>
-        {isHome && (
+        {fullFooter && (
           <>
             <div class="footer-link-group">
               <p>Explore</p>
@@ -105,12 +107,12 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
             </div>
             <div class="footer-link-group">
               <p>Tools</p>
-              <nav aria-label="Tools">{tools.map(tool => <a href={tool.href}>{tool.name}</a>)}</nav>
+              <nav aria-label="Tools">{tools.map(tool => <a href={tool.href}>{tool.name}</a>)}{!isHome&&<a href="/tools/inventory/">Inventory & Trunk Planner</a>}</nav>
             </div>
           </>
         )}
-        <div class:list={{ 'footer-link-group': isHome }}>
-          {isHome && <p>About this site</p>}
+        <div class:list={{ 'footer-link-group': fullFooter }}>
+          {fullFooter && <p>About this site</p>}
           <nav aria-label="About this site">
             <a href="/about">About</a><a href="/sources">Sources</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a>
           </nav>

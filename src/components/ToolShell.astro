@@ -2,13 +2,14 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/tool-workspace.css';
 import '../styles/tool-themes.css';
+import '../styles/tool-redesign.css';
 interface Props {title:string;description:string;kind:string;eyebrow?:string;}
 const {title,description,kind,eyebrow='CALCULATE YOUR NEXT MOVE'}=Astro.props;
 const nav=[['loot','Loot value','/tools/loot-calculator/'],['sale','Sell your loot','/tools/sale-calculator/'],['weapons','Compare weapons','/tools/weapon-compare/'],['inventory','Pack your bag','/tools/inventory/']];
 const canonical='https://robrun.win'+nav.find(([id])=>id===kind)![2];
 const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://robrun.win/'},{'@type':'ListItem',position:2,name:'Tools',item:'https://robrun.win/tools/'},{'@type':'ListItem',position:3,name:title,item:canonical}]};
 ---
-<BaseLayout title={`ROB RUN ${title} — Free Game Tool`} description={description}>
+<BaseLayout title={`ROB RUN ${title} — Free Game Tool`} description={description} fullFooter>
  <main class="tool-page" data-tool-theme={kind}>
   <header class="tool-heading container"><nav class="tool-crumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/tools/">Tools</a><span>/ {title}</span><a class="tool-jump" href="#tool-workspace">Jump to tool ↓</a></nav><p class="eyebrow">// {eyebrow}</p><h1>{title}</h1><p class="tool-intro">{description}</p></header>
   <nav class="tool-switch container" aria-label="Game tools">{nav.map(([id,label,href])=><a class:list={['tool-tab',{active:id===kind}]} data-tool-kind={id} data-tool-theme={id} href={href} aria-current={id===kind?'page':undefined}>{label}</a>)}</nav>
