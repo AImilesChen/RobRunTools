@@ -1,4 +1,294 @@
 ---
-import GuideArticle from '../../components/GuideArticle.astro';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HomeIcon from '../../components/HomeIcon.astro';
+import InteriorHero from '../../components/InteriorHero.astro';
+import { gameScenes } from '../../lib/game-scenes';
+import { guideArt } from '../../lib/guide-art';
+import { guideBySlug, guideSources } from '../../lib/guides';
+import { canonicalUrl } from '../../lib/site-release.mjs';
+import { toolData } from '../../lib/tool-data';
+import lockpick from '../../../assets/item-icons/lockpick_1.webp';
+import '../../styles/beginner-guide.css';
+
+const guide = guideBySlug('beginner-guide')!;
+const title = 'ROB RUN Beginner Guide: Your First Hour in Looty Bay';
+const description = 'Follow a five-step ROB RUN beginner checklist. Find the prison exits, learn Looty Bay, plan your bag, locate a Fence and check your State’s wipe time.';
+const scene = gameScenes.prison;
+const reviewed = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(guide.reviewedAt));
+const gameVersion = `Game data ${toolData.gameVersion} · build ${toolData.build}`;
+const fenceMap = '/map/#point=reference-fence-downtown-south&tab=points';
+const stateFinder = '/servers/#find-server';
+
+const steps = [
+  {
+    id: 'finish-the-intro', title: 'Finish the introduction',
+    primary: { label: 'See prison exits', href: '/map/prison/#prison-exits' },
+    supportHref: '/map/prison/#place=prison-tattoo-artist',
+  },
+  {
+    id: 'learn-your-role', title: 'Learn the city',
+    primary: { label: 'Open the city map', href: '/map/' },
+    supportHref: '/map/#types=s-parking&tab=points',
+  },
+  {
+    id: 'plan-one-target', title: 'Choose a target and pack',
+    primary: { label: 'Open bag planner', href: '/tools/inventory/#tool-workspace' },
+    supportHref: '/locations/#location-results',
+  },
+  {
+    id: 'finish-the-loop', title: 'Find a buyer and collect your cash',
+    primary: { label: 'Find a Fence', href: fenceMap },
+    supportHref: '/tools/sale-calculator/#tool-workspace',
+  },
+  {
+    id: 'protect-your-cash', title: 'Store your cash and check the reset',
+    primary: { label: 'Check your State', href: stateFinder },
+    supportHref: '/guides/cash-and-banking/',
+  },
+];
+
+const situations = [
+  { label: 'Still in prison', copy: 'Complete the introduction, learn the basics and prepare to leave.', href: '#finish-the-intro', icon: 'bars' },
+  { label: 'At Lenny’s Motel', copy: 'Finish the intro and get your bearings.', href: '#learn-your-role', icon: 'bed' },
+  { label: 'Already have loot', copy: 'Find the right buyer and collect your cash.', href: '#finish-the-loop', icon: 'sale' },
+] as const;
+const nextReads = [
+  { title: 'Sell your loot', copy: 'Find the right buyer for your haul and see how Notoriety affects the payout.', label: 'Read the selling guide', href: '/guides/where-to-sell-loot/', art: gameScenes.loot, position: '50% 62%' },
+  { title: 'Leave Looty Bay', copy: 'Find your way out of the city and see what changes when you leave.', label: 'Explore off-island', href: '/guides/leave-looty-bay/', art: gameScenes.desert, position: '50% 66%' },
+  { title: 'Check your State', copy: 'Find your State’s reset time and plan around the next Federal Raid.', label: 'Open State info', href: stateFinder, art: gameScenes.server, position: '50% 100%' },
+];
+const contents = [
+  { title: 'First session at a glance', href: '#first-session' },
+  { title: 'Your first run checklist', href: '#checklist' },
+  { title: 'Walk through your first run', href: '#walkthrough' },
+  { title: 'Common questions', href: '#questions' },
+  { title: 'What to do next', href: '#read-next' },
+  { title: 'Sources & review', href: '#sources' },
+];
+const faq = [
+  { question: 'Do I have to start as a Criminal?', answer: 'You can explore Looty Bay as a Civilian. Get familiar with the city and plan your exit before putting on the mask.' },
+  { question: 'What can I store at Lenny’s Motel?', answer: 'Lenny can hold cash. Store stolen items at your base, where they can still be lost in a raid.' },
+  { question: 'What happens at the Federal Raid?', answer: 'Kefir says each State resets after seven days. Plots, bases, weapons and cash are confiscated and converted into jail time and Authority. Tutorial progress, cosmetics and settings carry over.' },
+];
+const cashStorage = [
+  { title: 'Cash', text: 'With Lenny', icon: 'sale' },
+  { title: 'Banked funds', text: 'Bank account', icon: 'document' },
+  { title: 'Base storage', text: 'Items at base', icon: 'box' },
+] as const;
+const sourceLinks = [
+  { title: 'Kefir Help Center', href: guideSources.intro.url, text: 'Introduction and routes after the tutorial' },
+  { title: 'Official patch notes', href: 'https://store.steampowered.com/news/app/4262460', text: 'Kefir’s latest changes and announcements' },
+  { title: 'Game data & image sources', href: '/sources/', text: 'Map records, item data and gameplay images' },
+];
+const articleUrl = canonicalUrl(guide.href);
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.title,
+    description,
+    url: articleUrl,
+    mainEntityOfPage: articleUrl,
+    image: [new URL(scene.image.src, articleUrl).href],
+    dateModified: guide.reviewedAt,
+    author: { '@type': 'Organization', name: 'ROB RUN Companion', url: canonicalUrl('/about/') },
+    publisher: { '@type': 'Organization', name: 'ROB RUN Companion', url: canonicalUrl('/') },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { name: 'Home', path: '/' },
+      { name: 'Guides', path: '/guides/' },
+      { name: guide.title, path: guide.href },
+    ].map(({ name, path }, index) => ({ '@type': 'ListItem', position: index + 1, name, item: canonicalUrl(path) })),
+  },
+];
+const stepNumber = (index: number) => String(index + 1).padStart(2, '0');
 ---
-<GuideArticle slug="beginner-guide"/>
+<BaseLayout title={title} description={description} pageType="article" shareImage={scene.image.src} shareImageAlt={scene.alt}>
+  <main class="beginner-page">
+    <article aria-labelledby="beginner-title">
+      <InteriorHero theme="guides" watermark="FIRST RUN">
+        <div class="container beginner-hero">
+          <nav class="beginner-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides/">Guides</a><span aria-hidden="true">/</span><span aria-current="page">Getting started</span>
+          </nav>
+          <div class="beginner-hero-grid">
+            <div>
+              <p class="eyebrow">// First steps</p>
+              <h1 id="beginner-title">Your first hour<br class="beginner-title-break" /> in ROB RUN</h1>
+              <p class="beginner-lead">From the introduction to your first sale and safe return.</p>
+              <p class="beginner-meta">Reviewed <time datetime={guide.reviewedAt}>{reviewed}</time><span aria-hidden="true"> · </span>{gameVersion}</p>
+              <a class="btn beginner-button" href="#checklist">Start the checklist <HomeIcon name="arrow" size={17} /></a>
+            </div>
+            <Image class="beginner-hero-picture" src={scene.image} alt={scene.alt} widths={[400, 720, 1100]} sizes="(max-width: 760px) 92vw, 49vw" loading="eager" fetchpriority="high" />
+          </div>
+        </div>
+      </InteriorHero>
+
+      <div class="container beginner-content">
+        <details class="beginner-mobile-toc" data-beginner-jump>
+          <summary>Jump to a step</summary>
+          <nav aria-label="Jump to a step">
+            <ul>{steps.map((step, index) => <li><a href={`#${step.id}`}><span aria-hidden="true">{stepNumber(index)}</span>{step.title}</a></li>)}</ul>
+          </nav>
+        </details>
+
+        <div class="beginner-start">
+          <div>
+            <section id="first-session" class="beginner-section" aria-labelledby="beginner-overview-title">
+              <h2 id="beginner-overview-title">First session at a glance</h2>
+              <p id="quick-answer" class="beginner-section-lead">Finish the intro, learn a short route, then sell and collect your first payout. Start where you are.</p>
+              <div class="beginner-situations">
+                {situations.map(({ label, copy, href, icon }) => (
+                  <a href={href} class="beginner-situation">
+                    <span class="beginner-situation-icon">
+                      {icon === 'sale' ? <Image src={guideArt.cash} width={44} alt="" /> : <HomeIcon name={icon} size={30} />}
+                    </span>
+                    <strong>{label}</strong><span class="beginner-situation-copy">{copy}</span>
+                    <span class="beginner-situation-arrow"><HomeIcon name="arrow" size={17} /></span>
+                  </a>
+                ))}
+              </div>
+            </section>
+
+            <section class="beginner-section beginner-checklist" id="checklist" aria-labelledby="beginner-checklist-title" data-beginner-checklist>
+              <div class="beginner-checklist-heading">
+                <h2 id="beginner-checklist-title" tabindex="-1">Your first run checklist</h2>
+                <output aria-live="polite" data-beginner-count>0 of {steps.length} complete</output>
+              </div>
+              <progress aria-label="First run checklist progress" max={steps.length} value="0" data-beginner-progress></progress>
+              <ol class="beginner-checklist-steps">
+                {steps.map((step, index) => (
+                  <li>
+                    <label class:list={['beginner-check-row', { 'is-next': index === 0 }]}>
+                      <input type="checkbox" value={step.id} data-beginner-step data-title={step.title} autocomplete="off" disabled />
+                      <span class="beginner-check-number" aria-hidden="true">{stepNumber(index)}</span>
+                      <span>{step.title}</span>
+                      <span class="beginner-next-label" aria-hidden="true" hidden={index !== 0}>Next</span>
+                    </label>
+                  </li>
+                ))}
+              </ol>
+              <div class="beginner-checklist-actions">
+                <a href={`#${steps[0].id}`} class="btn beginner-button" data-beginner-continue>
+                  <span data-beginner-continue-label>Continue: {steps[0].title}</span><HomeIcon name="arrow" size={17} />
+                </a>
+                <button type="button" class="beginner-reset" data-beginner-reset disabled><HomeIcon name="reset" size={17} /> Reset progress</button>
+                <span class="beginner-storage" role="status" data-beginner-storage hidden>Progress stays in this browser.</span>
+              </div>
+              <noscript><p class="beginner-storage">The guide links work on their own. Enable JavaScript to track your progress.</p></noscript>
+            </section>
+          </div>
+
+          <aside class="beginner-desktop-toc">
+            <nav aria-labelledby="beginner-contents-title">
+              <h2 id="beginner-contents-title">On this page</h2>
+              <ol>{contents.map((entry, index) => <li><a href={entry.href}><span aria-hidden="true">{stepNumber(index)}</span>{entry.title}</a></li>)}</ol>
+            </nav>
+          </aside>
+        </div>
+
+        <section id="walkthrough" class="beginner-section" aria-labelledby="beginner-walkthrough-title">
+          <h2 id="beginner-walkthrough-title">Walk through your first run</h2>
+          <ol class="beginner-walkthrough">
+            {steps.map((step, index) => (
+              <li>
+                <section class="beginner-step" id={step.id} aria-labelledby={`${step.id}-title`} tabindex="-1">
+                  <span class="beginner-step-number" aria-hidden="true">{stepNumber(index)}</span>
+                  <div class="beginner-step-copy">
+                    <h3 id={`${step.id}-title`}>{step.title}</h3>
+                    {index === 0 && <p>Follow the tutorial and learn the controls. The diagram shows the <a href={step.supportHref}>Tattoo Artist</a> (T) and the two recorded exits (E1 and E2).</p>}
+                    {index === 1 && <p>Explore the city as a Civilian. Learn how the districts connect and find a <a href={step.supportHref}>Parking Terminal</a> before your first run.</p>}
+                    {index === 2 && <p>Pick one <a href={step.supportHref}>location</a>, check its recorded points and choose an exit. Check whether your gear and expected loot fit in your bag.</p>}
+                    {index === 3 && <><p>Take valuables to a Fence and cargo to a cargo buyer. You can <a href={step.supportHref}>estimate your sale</a> before you go.</p><p class="beginner-caution">Take the cash from the counter before leaving.</p></>}
+                    {index === 4 && <p>Keep cash with Lenny, <a href={step.supportHref}>open a bank account</a> and store items at your base. Check your State’s Lifetime before making a longer plan.</p>}
+                  </div>
+
+                  {index === 0 && (
+                    <a class="beginner-step-art beginner-diagram" href={step.primary.href} aria-label="Open the prison exit diagram">
+                      <img src="/maps/prison-exits.svg" alt="Prison layout showing escape points E1 and E2 and the Tattoo Artist marked T" width="640" height="540" loading="lazy" />
+                    </a>
+                  )}
+                  {index === 1 && (
+                    <a class="beginner-step-art beginner-city-art" href={step.primary.href} aria-label="Open the interactive Looty Bay map">
+                      <Image src={guideArt.cityMap} alt="Looty Bay map with districts, roads and bridges" widths={[360, 660]} sizes="(max-width: 760px) 90vw, 30vw" loading="lazy" />
+                    </a>
+                  )}
+                  {index === 2 && (
+                    <a class="beginner-step-art beginner-packing-art" href={step.primary.href} aria-label="Open the bag planner">
+                      <Image src={guideArt.backpack} alt="" width={180} loading="lazy" />
+                      <span class="beginner-packing-slots" aria-hidden="true">
+                        {[lockpick, guideArt.camera, guideArt.cash].map(art => <span><Image src={art} alt="" width={54} loading="lazy" /></span>)}
+                      </span>
+                    </a>
+                  )}
+                  {index === 3 && (
+                    <div class="beginner-step-art">
+                      <Image src={gameScenes.cashRoom.image} alt={gameScenes.cashRoom.alt} widths={[360, 660]} sizes="(max-width: 760px) 90vw, 30vw" loading="lazy" />
+                    </div>
+                  )}
+                  {index === 4 && (
+                    <dl class="beginner-storage-guide">
+                      {cashStorage.map(({ title, text, icon }) => <div><dt><HomeIcon name={icon} size={22} />{title}</dt><dd>{text}</dd></div>)}
+                    </dl>
+                  )}
+                  <div class="beginner-step-links">
+                    <a class="beginner-primary-link" href={step.primary.href}>{step.primary.label}<HomeIcon name="arrow" size={17} /></a>
+                  </div>
+                </section>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="questions" class="beginner-section" aria-labelledby="beginner-faq-title">
+          <h2 id="beginner-faq-title">Common questions</h2>
+          <div class="beginner-faq">
+            {faq.map(({ question, answer }, index) => <details open={index === 1}><summary>{question}</summary><p>{answer}</p></details>)}
+          </div>
+        </section>
+
+        <section class="beginner-section" aria-labelledby="read-next">
+          <h2 id="read-next">What to do next</h2>
+          <div class="beginner-reads">
+            {nextReads.map(({ title, copy, label, href, art, position }) => (
+              <article class="beginner-read-card">
+                <a href={href}>
+                  <span class="beginner-read-cover" style={{ '--cover-position': position }}>
+                    <Image src={art.image} alt="" widths={[360, 640]} sizes="(max-width: 760px) 92vw, 30vw" loading="lazy" />
+                  </span>
+                  <div class="beginner-read-copy">
+                    <h3>{title}</h3><p>{copy}</p>
+                    <span class="beginner-primary-link">{label}<HomeIcon name="arrow" size={16} /></span>
+                  </div>
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="sources" class="beginner-section beginner-sources" aria-labelledby="beginner-sources-title">
+          <h2 id="beginner-sources-title">Sources &amp; review</h2>
+          <p class="beginner-section-lead">Where this guide’s information comes from and how it’s kept up to date.</p>
+          <ul>{sourceLinks.map(({ title, href, text }) => <li><a href={href}>{title}</a> <span>· {text}</span></li>)}</ul>
+          <p class="beginner-source-notes">
+            Kefir’s rules on
+            <a href={guideSources.sale.url}>selling</a>,
+            <a href={guideSources.storage.url}>cash and item storage</a> and
+            <a href={guideSources.wipe.url}>the Federal Raid</a>.
+            <a href="/contact/">Report a correction</a>.
+          </p>
+          <p class="beginner-meta">Last reviewed <time datetime={guide.reviewedAt}>{reviewed}</time><span aria-hidden="true"> · </span>{gameVersion}</p>
+        </section>
+      </div>
+    </article>
+  </main>
+  {schemas.map(schema => <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />)}
+</BaseLayout>
+
+<script>
+  import '../../lib/beginner-checklist';
+</script>
