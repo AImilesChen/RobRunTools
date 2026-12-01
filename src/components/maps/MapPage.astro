@@ -5,6 +5,7 @@ import MapExplorer from './MapExplorer.astro';
 import PrisonContent from './PrisonContent.astro';
 import CityContent from './CityContent.astro';
 import HomeIcon from '../HomeIcon.astro';
+import InteriorHero from '../InteriorHero.astro';
 import cityImage from '../../../assets/maps/looty-bay.webp';
 import worldImage from '../../../assets/maps/world.webp';
 import motelImage from '../../../assets/maps/motel.webp';
@@ -24,7 +25,21 @@ const geometry = geometryDefinitions[mapId as keyof typeof geometryDefinitions];
 const places = mapPlaces.filter(place => place.mapId === mapId);
 const isRegional=!['looty-bay','world'].includes(mapId);
 const mapImages={ 'looty-bay':cityImage,world:worldImage,motel:motelImage,prison:prisonImage,'sales-center':salesImage,settlements:settlementImage };
-const image = await getImage({src:mapImages[mapId as keyof typeof mapImages],format:'webp'});
+const mapImage = mapImages[mapId as keyof typeof mapImages];
+const image = await getImage({src:mapImage,format:'webp'});
+const scenePositions: Record<string, string> = {
+  'looty-bay': 'center 55%', world: 'center 48%', motel: 'center 60%',
+  prison: 'center 54%', 'sales-center': 'center 47%', settlements: 'center 64%',
+};
+const sceneDescriptions: Record<string, string> = {
+  'looty-bay': 'Search buildings, services and recorded loot points across the city.',
+  world: 'Explore districts by level and find the city on the coast.',
+  motel: 'Find Lenny, the ATM and other services around the motel.',
+  prison: 'Find prison activities, the Tattoo Artist and the recorded exits.',
+  'sales-center': 'Find recorded buyers, cargo exchange and services at the Sales Center.',
+  settlements: 'Compare 31 candidate plots and find entrances and services in Layout A.',
+};
+const intro = threeD ? 'Rotate the city, find a building and look below its roof.' : sceneDescriptions[mapId];
 const breadcrumb = { '@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
   {'@type':'ListItem',position:1,name:'Home',item:'https://robrun.win/'},
   {'@type':'ListItem',position:2,name:definition.name+' map',item:'https://robrun.win'+definition.path},
@@ -33,7 +48,18 @@ const webpage = {'@context':'https://schema.org','@type':'WebPage','@id':'https:
 ---
 <BaseLayout title={definition.title} description={definition.description} shareImage={image.src}>
   <main class="maps-page">
-    <div class="map-page-heading map-shell"><nav class="map-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/map/">Maps</a>{(mapId!=='looty-bay'||threeD)&&<><span>/</span><span aria-current="page">{threeD?'3D map':definition.name}</span></>}</nav><div class="map-heading-line"><div><p class="map-eyebrow">// EXPLORE THE {mapId==='world'?'WORLD':isRegional?'LAYOUT':'CITY'}</p><h1>{threeD?'ROB RUN 3D Map':mapId==='world'?'ROB RUN World Map':isRegional?'ROB RUN Location Map':'ROB RUN Interactive Map'}<span>{definition.name}</span></h1></div><p>{threeD?'Rotate the city. Find a building. Look below its roof.':mapId==='world'?'Explore districts by level and find the city on the coast.':isRegional?definition.description:'Find a building. Inspect recorded points. Plan your next stop.'}<small>Static reference · no account required</small></p></div></div>
+    <InteriorHero theme="map" watermark={definition.name} scene={mapImage} scenePosition={scenePositions[mapId]} motion>
+      <div class="map-page-heading map-shell">
+        <nav class="map-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a><span aria-hidden="true">/</span><a href="/map/" aria-current={mapId==='looty-bay'&&!threeD?'page':undefined}>Maps</a>
+          {(mapId!=='looty-bay'||threeD)&&<><span aria-hidden="true">/</span><span aria-current="page">{threeD?'3D map':definition.name}</span></>}
+        </nav>
+        <div class="map-heading-line">
+          <h1>{threeD?'ROB RUN 3D Map':mapId==='world'?'ROB RUN':isRegional?'ROB RUN Location Map':'ROB RUN Interactive Map'} <span>{mapId==='world'?'World Map':definition.name}</span></h1>
+          <p>{intro}</p>
+        </div>
+      </div>
+    </InteriorHero>
     <div class="map-shell"><MapExplorer definition={definition} imageUrl={image.src} initialView={threeD?'3d':'2d'}/></div>
     {geometry&&mapId!=='prison'&&mapId!=='looty-bay'&&<section class="map-info-section map-shell map-3d-intro"><p class="map-eyebrow">// ANOTHER PERSPECTIVE</p><h2>Explore in 2D or 3D.</h2><p>Choose 3D above to rotate the reference and simplified structures. Use the same search, location details, saved places and notes in either view. The viewer loads when you choose it; 2D remains available on devices without WebGL. Switching between supported maps keeps your 3D view.</p><nav aria-label="3D maps">{mapDefinitions.filter(map=>geometryDefinitions[map.id as keyof typeof geometryDefinitions]).map(map=><a href={map.id==='looty-bay'?'/map/3d/':map.path+'#view=3d'}>{map.name} 3D map →</a>)}</nav><p>{mapId==='looty-bay'?'Choose a city building and open 3D controls to cut below its roof. ':''}Cut height is a visual slice, not a verified floor plan. {mapId==='prison'?'Prison uses indoor collision geometry without a terrain grid. Its activity markers are approximate projections from the 2D reference.':'Object markers are projected from the 2D reference onto terrain; they do not identify an interior floor.'} Vegetation capsules and game textures are omitted. This is a static geometry reference, without live loot or plot ownership.</p><p>Geometry reference: <a href={geometry.source}>ROB RUN WIKI ↗</a>.</p></section>}
     {mapId==='world'&&<section class="map-info-section map-shell map-3d-intro"><p class="map-eyebrow">// WORLD OVERVIEW</p><h2>World overview in 2D. Local places in 3D.</h2><p>This page shows district areas on the world-map image. A complete world terrain mesh has not been verified for this release. Open a local scene to inspect its real geometry.</p><nav aria-label="3D maps">{mapDefinitions.filter(map=>geometryDefinitions[map.id as keyof typeof geometryDefinitions]).map(map=><a href={map.id==='looty-bay'?'/map/3d/':map.path+'#view=3d'}>{map.name} 3D map →</a>)}</nav></section>}

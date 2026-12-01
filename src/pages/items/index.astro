@@ -1,7 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CatalogItemCard from '../../components/CatalogItemCard.astro';
+import InteriorHero from '../../components/InteriorHero.astro';
 import HomeIcon from '../../components/HomeIcon.astro';
+import camera from '../../../assets/item-icons/action_camera_1_cumulative.webp';
+import armor from '../../../assets/item-icons/vest5_m1.webp';
+import vehicleKey from '../../../assets/item-icons/yacht_key_1.webp';
+import gold from '../../../assets/item-icons/gold_bar_1.webp';
 import { catalogCategories, catalogItems, itemRarities, referencePrice } from '../../lib/catalog-items';
 import { priceRange } from '../../lib/item-value';
 import '../../styles/catalog-items.css';
@@ -22,15 +27,19 @@ const lookupExamples = ['action_camera_1_cumulative', 'gold_bar_1'].flatMap(id =
   description="Check ROB RUN item prices and rarity for loot, weapons, keys and vehicles. Compare listed values and use the loot calculator to estimate your haul."
 >
   <main class="catalog-main">
-    <header class="catalog-intro catalog-intro--compact">
-      <div class="container">
+    <InteriorHero theme="items" watermark="ITEMS">
+      <div slot="art" class="catalog-hero-art">
+        {[camera, gold, armor, vehicleKey].map(item => <div><img src={item.src} width={item.width} height={item.height} alt="" decoding="async" /></div>)}
+      </div>
+      <div class="container catalog-intro catalog-intro--compact">
         <nav class="catalog-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Items</span></nav>
         <div class="catalog-intro-row">
           <h1>ROB RUN Item Database</h1>
+          <p>Look up loot, keys and gear by price, category and rarity.</p>
           <p class="catalog-data"><strong>{pricedCount}</strong> with prices <span aria-hidden="true">·</span> {catalogCategories.length} categories <a href="/sources/">Data sources <HomeIcon name="arrow" size={15} /></a></p>
         </div>
       </div>
-    </header>
+    </InteriorHero>
 
     <div class="container catalog-lookup-wrap">
       <section class="catalog-lookup" aria-labelledby="item-lookup-title">

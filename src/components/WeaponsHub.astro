@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import WeaponCard from './WeaponCard.astro';
+import InteriorHero from './InteriorHero.astro';
+import cb45 from '../../assets/item-icons/cb45_m1.webp';
+import rc556 from '../../assets/item-icons/rc556_m1.webp';
 import motelMap from '../../assets/maps/motel.webp';
 import {weaponCatalog,weaponClassCatalog,weaponPageSize,weaponPageUrl,weaponReference} from '../lib/weapon-catalog';
 import {weaponPlan} from '../lib/weapon-catalog-model.mjs';
@@ -25,7 +28,18 @@ const faq=[
 ---
 <BaseLayout title={`ROB RUN Weapons — Stats, Range, Prices & Comparison${initialPage>1?` · Page ${initialPage}`:''}`} description="Browse 46 ROB RUN weapon variants with game images, damage, range, Black Market buy prices and Mk filters. Shortlist two to four guns and compare your next run.">
  <main class="weapons-hub" data-weapons-hub data-initial-page={initialPage}>
-  <header class="arsenal-hero container"><div><nav class="arsenal-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/weapons/" aria-current={initialPage===1?'page':undefined}>Weapons</a>{initialPage>1&&<><span>/</span><span>Page {initialPage}</span></>}</nav><p class="eyebrow">// BUILD YOUR NEXT LOADOUT</p><h1>ROB RUN <span>Weapons</span></h1><p class="arsenal-lead">Find a weapon. Check its stats. Compare your shortlist.</p><p class="arsenal-reference">{weaponCatalog.length} variants · {weaponClassCatalog.length} classes · data {weaponReference.gameVersion}, build {weaponReference.build}</p><div class="arsenal-hero-actions"><a class="arsenal-button" href="#arsenal">Browse weapons ↓</a><a href="/tools/weapon-compare/">Open weapon comparison ↗</a></div></div><div class="arsenal-hero-art" aria-hidden="true">{pair.map(w=><img src={w.art} width="320" height="150" alt="" decoding="async"/>)}</div></header>
+  <InteriorHero theme="weapons" watermark="WEAPONS">
+    <div slot="art" class="arsenal-hero-art">
+      {[cb45, rc556].map(art => <img src={art.src} width={art.width} height={art.height} alt="" decoding="async" />)}
+    </div>
+    <div class="arsenal-hero container">
+      <nav class="arsenal-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/weapons/" aria-current={initialPage===1?'page':undefined}>Weapons</a>{initialPage>1&&<><span aria-hidden="true">/</span><span aria-current="page">Page {initialPage}</span></>}</nav>
+      <h1>ROB RUN <span>Weapons</span></h1>
+      <p class="arsenal-lead">Find a weapon. Check its stats. Compare your shortlist.</p>
+      <p class="arsenal-reference">{weaponCatalog.length} variants · {weaponClassCatalog.length} classes · data {weaponReference.gameVersion}, build {weaponReference.build}</p>
+      <div class="arsenal-hero-actions"><a class="arsenal-button" href="#arsenal">Browse weapons ↓</a><a href="/tools/weapon-compare/">Open weapon comparison ↗</a></div>
+    </div>
+  </InteriorHero>
   <section class="container arsenal-section" aria-labelledby="weapon-classes"><h2 id="weapon-classes">Choose your class</h2><div class="arsenal-classes">{weaponClassCatalog.map(c=><button type="button" data-weapon-class={c.id} aria-pressed="false" disabled><img src={c.weapon.art} width="220" height="100" alt="" loading="lazy"/><span><strong>{c.label}</strong><small>{c.count} {c.count===1?'variant':'variants'}</small></span></button>)}</div></section>
   <section class="container arsenal-section" id="arsenal" aria-labelledby="browse-weapons"><div class="arsenal-section-heading"><div><p class="eyebrow">// THE ARMOURY</p><h2 id="browse-weapons">Find your next weapon</h2></div><p data-weapon-count role="status" aria-live="polite">{weaponCatalog.length} weapons · page {initialPage} of {pages}</p></div>
    <div class="arsenal-toolbar"><label class="arsenal-search">Search weapons<input id="weapon-search" type="search" placeholder="CB45, RC 5.56, Mark 3…" maxlength="100" autocomplete="off"/></label><button type="button" data-open-weapon-filters class="arsenal-filter-trigger" disabled>Filters</button><label>Sort by<select data-weapon-sort><option value="name">Name / Mk</option><option value="price">Buy price: low to high</option><option value="price-desc">Buy price: high to low</option><option value="damage">Damage per shot</option><option value="dps">Full-hit DPS</option><option value="range">Full-damage range</option><option value="rpm">Fire rate</option><option value="magazine">Magazine</option></select></label><div class="arsenal-view" role="group" aria-label="Weapon view"><button type="button" data-weapon-view="cards" aria-pressed="true" disabled>Cards</button><button type="button" data-weapon-view="table" aria-pressed="false" disabled>Table</button></div></div>

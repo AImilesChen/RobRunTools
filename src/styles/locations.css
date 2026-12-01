@@ -90,9 +90,12 @@
 }
 .location-watermark {
   z-index: -1;
-  opacity: .04;
-  right: 0;
-  top: 10%;
+  opacity: .045;
+  left: max(-55px, calc((100% - 1500px) / 2 - 90px));
+  right: auto;
+  top: auto;
+  bottom: -12%;
+  transform: none;
   font-size: clamp(180px,24vw,380px);
 }
 .location-hero-content {
