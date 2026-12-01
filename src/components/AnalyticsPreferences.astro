@@ -1,0 +1,57 @@
+---
+interface Props {
+  indexable: boolean;
+}
+const { indexable } = Astro.props;
+---
+
+<aside class="analytics-preferences" data-analytics-panel data-indexable={String(indexable)} aria-labelledby="analytics-preferences-title" hidden>
+  <div>
+    <h2 id="analytics-preferences-title" tabindex="-1">Analytics preferences</h2>
+    <p>Allow audience measurement and session replay on selected public pages. You can change your choice in the footer. <a href="/privacy/#analytics">Privacy details</a></p>
+  </div>
+  <div class="analytics-preferences-actions">
+    <button type="button" data-analytics-choice="denied">Decline</button>
+    <button type="button" data-analytics-choice="granted">Allow analytics</button>
+  </div>
+</aside>
+
+<script>
+  import { setupAnalyticsPreferences } from '../lib/site-analytics.mjs';
+  setupAnalyticsPreferences(window, document);
+</script>
+
+<style>
+  .analytics-preferences {
+    position: fixed;
+    z-index: 20;
+    inset: auto var(--page-gutter) max(14px, env(safe-area-inset-bottom)) auto;
+    display: grid;
+    gap: 13px;
+    width: min(440px, calc(100% - 2 * var(--page-gutter)));
+    padding: 16px 18px;
+    border: 1px solid #4c606b;
+    border-top: 3px solid var(--accent);
+    background: var(--surface);
+    box-shadow: 0 6px 28px #0008;
+  }
+  .analytics-preferences h2 { font-size: 25px; line-height: 1.1; }
+  .analytics-preferences p { margin: 7px 0 0; font-size: 14px; line-height: 1.45; }
+  .analytics-preferences a { color: var(--accent); text-decoration: underline; }
+  .analytics-preferences-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .analytics-preferences-actions button {
+    flex: 1 0 auto;
+    min-height: 44px;
+    padding: 7px 12px;
+    border: 1px solid #6d828c;
+    background: var(--input);
+    color: var(--text);
+    font: 700 14px var(--font-body);
+    cursor: pointer;
+  }
+  .analytics-preferences-actions button:hover { border-color: var(--accent); }
+  .analytics-preferences-actions button[data-analytics-choice='granted'] {
+    background: var(--accent);
+    color: #11181b;
+  }
+</style>

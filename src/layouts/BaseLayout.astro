@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { canonicalUrl } from '../lib/site-release.mjs';
 import SiteMenu from '../components/SiteMenu.astro';
+import AnalyticsPreferences from '../components/AnalyticsPreferences.astro';
 import {menuSections} from '../lib/menu-sections.mjs';
 import { tools } from '../lib/site-catalog';
 import { homeGameplayPreview } from '../lib/home-game-media.mjs';
@@ -21,6 +22,7 @@ const { title, description, noindex = false, shareImage: pageShareImage, pageTyp
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isHome = path === '/';
 const fullFooter = isHome || Astro.props.fullFooter;
+const bingVerification = import.meta.env.PUBLIC_BING_SITE_VERIFICATION?.trim();
 const canonical = canonicalUrl(Astro.url.pathname);
 const shareImage = new URL(pageShareImage || '/brand/robrun-social.jpg', canonical).href;
 const links = menuSections.slice(0,6);
@@ -35,6 +37,7 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
     <meta name="referrer" content="strict-origin" />
     <meta name="description" content={description} />
     {noindex || homeGameplayPreview ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {isHome && !noindex && !homeGameplayPreview && bingVerification && <meta name="msvalidate.01" content={bingVerification} />}
     <title>{title}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -115,10 +118,13 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
           {fullFooter && <p>About this site</p>}
           <nav aria-label="About this site">
             <a href="/about">About</a><a href="/sources">Sources</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a>
+            {!homeGameplayPreview && <button class="footer-analytics" type="button" data-analytics-preferences aria-expanded="false" hidden>Analytics preferences</button>}
           </nav>
         </div>
       </div>
     </footer>
+
+    {!homeGameplayPreview && <AnalyticsPreferences indexable={!noindex} />}
 
     <script>
       const dialog = document.querySelector<HTMLDialogElement>('#site-menu');
@@ -178,6 +184,8 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
       .footer-link-group > p { font-weight: 700; margin: 0 0 6px; }
       .footer-link-group nav { flex-direction: column; gap: 1px; }
       .footer-link-group a { display: flex; align-items: center; min-height: 32px; width: fit-content; }
+      .footer-analytics { border: 0; background: transparent; color: var(--muted); font: inherit; min-height: 32px; padding: 0; cursor: pointer; }
+      .footer-analytics:hover { color: var(--accent); text-decoration: underline; }
       @media (max-width: 650px) {
         .footer-inner--home { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .footer-inner--home > div:first-child { grid-column: 1 / -1; }
