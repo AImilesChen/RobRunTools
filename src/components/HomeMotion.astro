@@ -1,0 +1,26 @@
+---
+import {Image} from 'astro:assets';
+import first from '../../assets/home-motion/first-run.webp';
+import sale from '../../assets/home-motion/sale.webp';
+import explore from '../../assets/home-motion/explore.webp';
+import prepare from '../../assets/home-motion/prepare.webp';
+import weapons from '../../assets/home-motion/weapons.webp';
+import inventory from '../../assets/home-motion/inventory.webp';
+import state from '../../assets/home-motion/state.webp';
+const clips = {
+ 'first-run': {poster:first,alt:'ROB RUN gameplay at Lenny’s Motel'},
+ sale: {poster:sale,alt:'ROB RUN cash-room gameplay'},
+ explore: {poster:explore,alt:'ROB RUN gameplay showing Looty Bay streets'},
+ prepare: {poster:prepare,alt:'ROB RUN gameplay with a robber carrying a bag'},
+ weapons: {poster:weapons,alt:'ROB RUN robber using a weapon'},
+ inventory: {poster:inventory,alt:'ROB RUN player with a packed bag in a garage'},
+ state: {poster:state,alt:'ROB RUN police and getaway vehicles'},
+};
+interface Props {name:keyof typeof clips; sizes?:string;}
+const {name,sizes='(max-width: 760px) 100vw, 33vw'}=Astro.props;
+const clip=clips[name];
+---
+<div class="home-motion-media">
+ <Image src={clip.poster} width={clip.poster.width} sizes={sizes} alt={clip.alt} loading="lazy" decoding="async"/>
+ <video data-home-clip={'/home-motion/'+name+'.mp4'} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+</div>

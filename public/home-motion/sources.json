@@ -1,0 +1,93 @@
+{
+  "first-run": {
+    "file": "first-run.mp4",
+    "poster": "first-run.webp",
+    "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/extras/8320e7e90ed978791b61178f8030656c.mp4?t=1795595062",
+    "sourcePage": "https://store.steampowered.com/app/4262460/ROB_RUN/",
+    "copyright": "Game footage \u00a9 Kefir / ROB RUN",
+    "subject": "Lenny\u2019s Motel and the first place to start",
+    "sourceStartSeconds": 0,
+    "sourceDurationSeconds": 2.8,
+    "playbackDurationSeconds": 2.8,
+    "bytes": 77397,
+    "sha256": "fe446402b7f2a8c865a34775b4604c42f3453b15fe514b21df013ab3874d0663"
+  },
+  "sale": {
+    "file": "sale.mp4",
+    "poster": "sale.webp",
+    "source": "https://kefirgames-public.ams3.digitaloceanspaces.com/app/uploads/kefirgames_public/7f7b93fb-759b-4549-88c4-0a3a81fe9565.mp4",
+    "sourcePage": "https://robrun.com/en",
+    "copyright": "Game footage \u00a9 Kefir / ROB RUN",
+    "subject": "Cash-room gameplay; imagery, not a live sale quote",
+    "sourceStartSeconds": 16.02,
+    "sourceDurationSeconds": 0.8,
+    "playbackDurationSeconds": 1.6,
+    "bytes": 102028,
+    "sha256": "90cfd6cbdc1ab4a6a1db0bb47218274538b2e88273015efa5cbcaafa02964b29"
+  },
+  "explore": {
+    "file": "explore.mp4",
+    "poster": "explore.webp",
+    "source": "https://kefirgames-public.ams3.digitaloceanspaces.com/app/uploads/kefirgames_public/7f7b93fb-759b-4549-88c4-0a3a81fe9565.mp4",
+    "sourcePage": "https://robrun.com/en",
+    "copyright": "Game footage \u00a9 Kefir / ROB RUN",
+    "subject": "Looty Bay streets and city landmarks",
+    "sourceStartSeconds": 34.0,
+    "sourceDurationSeconds": 1.65,
+    "playbackDurationSeconds": 1.65,
+    "bytes": 271691,
+    "sha256": "f9aaa9cbfcf40099e81c542d458dd2de732a818a347c0ffea4fb7364b6cc9884"
+  },
+  "prepare": {
+    "file": "prepare.mp4",
+    "poster": "prepare.webp",
+    "source": "https://kefirgames-public.ams3.digitaloceanspaces.com/app/uploads/kefirgames_public/7f7b93fb-759b-4549-88c4-0a3a81fe9565.mp4",
+    "sourcePage": "https://robrun.com/en",
+    "copyright": "Game footage \u00a9 Kefir / ROB RUN",
+    "subject": "A robber carrying a bag inside a building",
+    "sourceStartSeconds": 26.7,
+    "sourceDurationSeconds": 2.8,
+    "playbackDurationSeconds": 2.8,
+    "bytes": 486408,
+    "sha256": "d3e4301196629f9e98cb99c9ff0b921e8a663a2816e50d0c650154e9d2c5f3bf"
+  },
+  "weapons": {
+    "file": "weapons.mp4",
+    "poster": "weapons.webp",
+    "source": "https://kefirgames-public.ams3.digitaloceanspaces.com/app/uploads/kefirgames_public/7f7b93fb-759b-4549-88c4-0a3a81fe9565.mp4",
+    "sourcePage": "https://robrun.com/en",
+    "copyright": "Game footage \u00a9 Kefir / ROB RUN",
+    "subject": "A masked robber firing a weapon; combat illustration",
+    "sourceStartSeconds": 0.15,
+    "sourceDurationSeconds": 2.2,
+    "playbackDurationSeconds": 2.2,
+    "bytes": 365145,
+    "sha256": "e2f16fab015804d1ce1d9b2d82166b380cd573b0204655da9a64a186b5c56fad"
+  },
+  "inventory": {
+    "file": "inventory.mp4",
+    "poster": "inventory.webp",
+    "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/extras/8664158e9f4ec8fdccca84b17d7d6370.mp4?t=1795595062",
+    "sourcePage": "https://store.steampowered.com/app/4262460/ROB_RUN/",
+    "copyright": "Game footage \u00a9 Kefir / ROB RUN",
+    "subject": "A player with a packed bag in garage gameplay",
+    "sourceStartSeconds": 1.8,
+    "sourceDurationSeconds": 2.4,
+    "playbackDurationSeconds": 2.4,
+    "bytes": 79112,
+    "sha256": "76717d1b6633ca01dfbd2b3971e972b8d0ca4f0506f4531358b678d00f5f4efb"
+  },
+  "state": {
+    "file": "state.mp4",
+    "poster": "state.webp",
+    "source": "https://kefirgames-public.ams3.digitaloceanspaces.com/app/uploads/kefirgames_public/7f7b93fb-759b-4549-88c4-0a3a81fe9565.mp4",
+    "sourcePage": "https://robrun.com/en",
+    "copyright": "Game footage \u00a9 Kefir / ROB RUN",
+    "subject": "Police and getaway vehicles; illustration, not live server footage",
+    "sourceStartSeconds": 3.1,
+    "sourceDurationSeconds": 2.1,
+    "playbackDurationSeconds": 2.1,
+    "bytes": 500078,
+    "sha256": "75ea5e5fe34608130dec80e1015911246c8462ba5ca75a2ae313d76962161028"
+  }
+}
