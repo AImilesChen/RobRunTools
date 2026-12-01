@@ -1216,3 +1216,5 @@
 .location-region-nav a:hover:not([aria-current]) { color: var(--location-accent); border-color: var(--location-accent); }
 .regional-group .location-building-grid { align-items: stretch; }
 .regional-place:not([open]) > summary { height: 100%; }
+
+.location-building-name>a{color:inherit;text-decoration:none}.location-building-name>a:hover{color:#20dfca}.location-guide-preview{display:flex;flex-direction:column;gap:8px;margin:14px 0 8px;font:13px/1.5 var(--font-body);color:#bdcbd4}.location-guide-rewards{display:flex;flex-wrap:wrap;gap:7px 12px}.location-guide-rewards>span{display:inline-flex;align-items:center;gap:5px;color:#e8edf0}.location-guide-rewards img{width:28px;height:28px;object-fit:contain}

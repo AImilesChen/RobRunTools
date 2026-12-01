@@ -11,6 +11,7 @@ export async function mountMapExplorer(root: HTMLElement) {
   if (root.dataset.mounted) return;
   root.dataset.mounted = 'true';
   const definition = mapDefinitions.find(map => map.id === root.dataset.mapId)!;
+  const locationSummaries=JSON.parse(root.querySelector('[data-location-summaries]')?.textContent||'[]');
   const places = mapPlaces.filter(place => place.mapId === definition.id);
   const points = mapPoints.filter(point => point.mapId === definition.id);
   const types = mapTypes.filter(type=>points.some(point=>point.type===type.id));
@@ -268,7 +269,16 @@ export async function mountMapExplorer(root: HTMLElement) {
         detail.append(dl);detailParagraph('These counts come from separate datasets; they are not one-to-one matches.','map-detail-note');
       }
     }
-    if(place?.profile) detail.append(link(`/locations/${place.slug}/`,'Open location guide →','map-primary-button'));
+    if(place?.profile){
+      const summary=locationSummaries.find((p:any)=>p.slug===place.slug);
+      if(summary){
+        const box=element('div','map-guide-summary');box.append(element('h4','','Loot & access'));
+        const items=element('div','map-guide-items');
+        for(const item of summary.loot){const row=element('div');if(item.art){const img=element('img');img.src=item.art;img.alt='';img.width=44;img.height=44;img.loading='lazy';row.append(img);}row.append(element('span','',item.name));items.append(row);}
+        box.append(items,element('p','',summary.kit.join(' · ')));detail.append(box);
+      }
+      detail.append(link(`/locations/${place.slug}/`,'Open location guide →','map-primary-button'),link(`/locations/${place.slug}/#access`,'Prepare a visit →','map-secondary-button'));
+    }
     if(place?.recordIds.length) detail.append(link(placeRecordUrl(place),point?'Browse this building’s records →':'Browse building records →'));
     if(place?.id==='world-looty-bay') detail.append(link('/map/','Open Looty Bay map →','map-primary-button'));
     if(place?.referenceUrl) detail.append(link(place.referenceUrl,place.mapId==='prison'?'Read about this place →':'Open regional location references →','map-primary-button'));

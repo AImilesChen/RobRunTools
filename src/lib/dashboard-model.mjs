@@ -5,6 +5,7 @@ import {validateMapNotes,mapNotesExport,mergeMapNotes} from './map-notes.mjs';
 import {validateMapProgress,progressExport,mergeMapProgress,progressKey} from './map-progress.mjs';
 import {cleanHistory,HISTORY_KEY,HISTORY_LIMIT} from './recent-history.mjs';
 import {cleanDailyRecord,mergeDailyRecords} from './daily-model.mjs';
+import {cleanLocationPreparations,LOCATION_PREPARATION_KEY} from './location-plan.mjs';
 
 export const planKinds=Object.keys(workspacePaths);
 export const moduleInfo={
@@ -18,6 +19,7 @@ export const moduleInfo={
   mainState:{key:'rr_wipe_main',label:'Selected server',empty:'',raw:true},
   notes:{key:'robrun.map-notes.v1',label:'Map notes',empty:mapNotesExport([])},
   places:{key:'robrun.map-progress.v1',label:'Saved map places',empty:progressExport([])},
+  preparations:{key:LOCATION_PREPARATION_KEY,label:'Location preparations',empty:[]},
   history:{key:HISTORY_KEY,label:'Recently viewed',empty:[]},
   daily:{key:'rr_daily',label:'Daily challenge record',empty:{streak:0,total:0}},
   recentTools:{key:'rr_tools_recent_v1',label:'Recently used tools',empty:[]},
@@ -70,6 +72,7 @@ export function cleanModule(name,raw,ctx){
     case 'mainState':if(raw!==''&&!safeId(raw))throw Error('The selected server could not be read.');return raw;
     case 'notes':return mapNotesExport(validateMapNotes(raw,ctx.mapIds));
     case 'places':return progressExport(validateMapProgress(raw,ctx.availablePlaces));
+    case 'preparations':return cleanLocationPreparations(raw,ctx.items);
     case 'history':return cleanHistory(raw);
     case 'recentTools':if(!Array.isArray(raw)||raw.length>5||raw.some(k=>![...planKinds,'timer'].includes(k)))throw Error('Recent tools could not be read.');return [...new Set(raw)];
     case 'daily':return cleanDailyRecord(raw);
@@ -124,6 +127,7 @@ export function mergeDashboard(current,incoming,ctx){
       });
       result=[...existing,...additions];
     }else if(name==='notes')result=mapNotesExport(mergeMapNotes(existing.notes,value.notes));
+    else if(name==='preparations')result=[...existing,...value.filter(row=>!existing.some(r=>r.id===row.id))];
     else if(name==='places')result=progressExport(mergeMapProgress(existing.entries,value.entries));
     else if(name==='history'){
       const records=[...existing,...value].sort((a,b)=>b.at-a.at),seen=new Set();

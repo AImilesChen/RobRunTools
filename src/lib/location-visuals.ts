@@ -1,6 +1,7 @@
 import bank from '../../assets/locations/bank.jpg';
 import hotel from '../../assets/locations/hotel.webp';
 import gallery from '../../assets/locations/gallery.webp';
+import police from '../../assets/home-gameplay/crew.webp';
 import perfume from '../../assets/item-icons/perfume_2.webp';
 import comic from '../../assets/item-icons/comics_3.webp';
 import magazine from '../../assets/item-icons/journal_5.webp';
@@ -69,7 +70,7 @@ const directoryArtwork = {
 // Each directory card has its own image assignment. No shared category fallback.
 export function buildingIllustration(name: string, named: boolean, district: string) {
   const photo = buildingPhotos[name as keyof typeof buildingPhotos];
-  if (photo) return { image: photo.image, alt: photo.alt, label: 'Building reference' };
+  if (photo) return { image: photo.image, alt: photo.alt, label: 'contextOnly' in photo ? 'Police gameplay reference' : 'Building reference' };
   const key = named ? name : '@' + district;
   const art = directoryArtwork[key as keyof typeof directoryArtwork];
   if (!art) throw new Error('Missing directory artwork for ' + key);
@@ -79,6 +80,7 @@ export const buildingPhotos = {
   'Looty Bay Bank': { image: bank, alt: 'Inside the vault at Looty Bay Bank', caption: 'Bank vault · interior gameplay', source: 'https://robrungame.app/guides/rob-run-bank-heist/' },
   'Grand Hotel': { image: hotel, alt: 'Grand Hotel entrance and towers in ROB RUN', caption: 'Grand Hotel · building artwork', source: 'https://robrunbase.com/place/grand-hotel' },
   'Art Gallery': { image: gallery, alt: 'Art Gallery facade in ROB RUN', caption: 'Art Gallery · building artwork', source: 'https://robrunbase.com/place/galeria-de-arte' },
+  'Police Station': { image: police, alt: 'ROB RUN police gameplay on a city street, not a station interior', caption: 'Police gameplay · role reference', contextOnly: true, source: 'https://store.steampowered.com/app/4262460/' },
 };
 export const districtStories = {
   'Sunny Beach': { code: 'SB', title: 'Hotels & the waterfront', description: 'Explore Grand Hotel, the beach cafés and the western shops.', buildings: 'Grand Hotel · Ocean Breeze Café', photo: buildingPhotos['Grand Hotel'], alias: '' },
@@ -88,8 +90,8 @@ export const districtStories = {
 };
 export const residentialItems = [{ image: perfume, name: 'FLERS Perfume' }, { image: comic, name: 'DIGITAL SOUL Comic Book' }, { image: magazine, name: 'OPALINE Magazine' }];
 export const featuredStories = [
-  { name: 'Looty Bay Bank', eyebrow: '01 / Downtown', description: 'Look inside the bank’s vault records, containers and access points.', ...buildingPhotos['Looty Bay Bank'] },
-  { name: 'Grand Hotel', eyebrow: '02 / Sunny Beach', description: 'A landmark hotel with jewelry search nodes and other recorded points.', ...buildingPhotos['Grand Hotel'] },
-  { name: 'Art Gallery', eyebrow: '03 / Parkside', description: 'Explore the gallery’s painting, antique and container records.', ...buildingPhotos['Art Gallery'] },
+  { name: 'Looty Bay Bank', eyebrow: '01 / Downtown', description: 'Check the gold, vault access and tools for your bank visit.', ...buildingPhotos['Looty Bay Bank'] },
+  { name: 'Grand Hotel', eyebrow: '02 / Sunny Beach', description: 'Compare jewelry and prepare for the hotel’s locked room.', ...buildingPhotos['Grand Hotel'] },
+  { name: 'Art Gallery', eyebrow: '03 / Parkside', description: 'Choose art or the special exhibit, then match the access tools.', ...buildingPhotos['Art Gallery'] },
 ];
 export const buildingAnchor = (name: string, district: string) => 'building-' + (district + '-' + name).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');

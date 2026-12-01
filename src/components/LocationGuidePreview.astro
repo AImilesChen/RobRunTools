@@ -1,0 +1,6 @@
+---
+import {resolvedLocationProfile} from '../lib/location-profile-data';
+const {slug}=Astro.props;
+const profile=resolvedLocationProfile(slug);
+---
+<span class="location-guide-preview"><span class="location-guide-rewards">{profile.loot.slice(0,3).map(({item})=><span>{item.art&&<img src={item.art} width="30" height="30" alt="" loading="lazy"/>}{item.name}</span>)}</span><span>{profile.kit.length} access tools · loot, keys &amp; preparation</span></span>

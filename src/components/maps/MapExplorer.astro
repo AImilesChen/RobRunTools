@@ -3,12 +3,14 @@ import { mapDefinitions, mapPlaces, mapPoints, mapTypes, placeDetailUrl, placeMa
 import type { MapDefinition } from '../../lib/map-data';
 import HomeIcon from '../HomeIcon.astro';
 import geometryDefinitions from '../../data/map-3d.json';
+import {resolvedLocationProfile} from '../../lib/location-profile-data';
 
 interface Props { definition: MapDefinition; imageUrl: string; initialView?: string; }
 const { definition, imageUrl, initialView = '2d' } = Astro.props;
 const geometry = geometryDefinitions[definition.id as keyof typeof geometryDefinitions];
 const searchPlaceholder = ({world:'District or city…',motel:'Lenny, ATM, vehicle…',prison:'Tattoo, phone, yard…','sales-center':'Buyer, cargo, helipad…',settlements:'Plot 12, parking, entrance…'} as Record<string,string>)[definition.id] || 'Bank, safe, camera…';
 const places = mapPlaces.filter(place => place.mapId === definition.id);
+const locationSummaries=places.filter(p=>p.profile).map(p=>{const profile=resolvedLocationProfile(p.slug);return {slug:p.slug,kit:profile.kit.map(t=>t.label),loot:profile.loot.slice(0,3).map(({item})=>({name:item.name,art:item.art,url:item.url}))};});
 const points = mapPoints.filter(point => point.mapId === definition.id);
 const localTypes=mapTypes.filter(type=>points.some(point=>point.type===type.id));
 const districts = [...new Set(places.map(place => place.district))].sort();
@@ -79,6 +81,7 @@ const groups = definition.id==='settlements'?[{name:'Resident entrances',types:l
     </aside>
   </div>
   <div class="map-caption"><span>{definition.version}</span><span>Checked {definition.checkedAt} · <a href={definition.source}>Map source</a></span></div>
+  <script type="application/json" data-location-summaries set:html={JSON.stringify(locationSummaries).replaceAll('<','\\u003c')}/>
 </section>
 
 <script>
