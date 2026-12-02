@@ -23,7 +23,17 @@ for(const url of resources)assert.ok(fs.existsSync(local(url)),'Missing local re
 for(const m of html.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(m[1]),'Broken fragment: '+m[1]);
 const home=fs.readFileSync(path.join(dist,'index.html'),'utf8');for(const id of faqHomeIds)assert.ok(home.includes('/faq/#'+id),'Homepage not connected to shared FAQ: '+id);
 const search=fs.readFileSync(path.join(dist,'search/index.html'),'utf8');const scripts=[...search.matchAll(/<script\b[^>]*src="(\/[^\"]+\.js)"/g)].map(m=>m[1]);
-assert.ok(scripts.some(url=>fs.readFileSync(local(url),'utf8').includes('FAQ answers')),'Global search is missing FAQ group');
+// Vite may place the search index in a shared ESM chunk used by the header.
+const visited = new Set();
+function includesFaqGroup(url) {
+  if (visited.has(url)) return false;
+  visited.add(url);
+  const code = fs.readFileSync(local(url), 'utf8');
+  if (code.includes('FAQ answers')) return true;
+  const imports = code.matchAll(/(?:from\s*|import\s*(?:\(\s*)?)["'](\.[^"']*\.js)["']/g);
+  return [...imports].some(([,specifier]) => includesFaqGroup(path.posix.join(path.posix.dirname(url), specifier)));
+}
+assert.ok(scripts.some(includesFaqGroup), 'Global search is missing FAQ group');
 const sitemap=fs.readFileSync(path.join(dist,'sitemap.xml'),'utf8');assert.ok(sitemap.includes('https://robrun.win/faq/'));assert.ok(!sitemap.includes('/faq/?'));
 const checks={html:'passed',questions:articles.length,topics:faqCategories.length,quickAnswers:faqQuickIds.length,initialAnswers:'all 32 visible in static HTML',copyableIds:'32 stable question anchors',linksAndArt:'all local targets exist',priceIllustration:{base:example.base,saleAt5:example.total,uses:'shared saleEstimate'},seo:'canonical, WebPage, BreadcrumbList and sitemap checked',homepage:'shared FAQ records',globalSearch:'FAQ answers group included',browser:'not verified'};
 if(process.argv.includes('--http')){

@@ -216,5 +216,5 @@ if(homeState){
   el<HTMLInputElement>('#state-query').value=homeState;
   el<HTMLFormElement>('[data-server-search]').requestSubmit();
 }
-api('overview').then(data=>{text('[data-steam-count]',data.players.toLocaleString('en-US'));text('[data-steam-time]','Whole game · '+data.source+' · '+fmt(data.checkedAt,true));const link=el<HTMLAnchorElement>('[data-steam-source]');link.href=data.sourceUrl;link.textContent=data.source+' ↗';}).catch(()=>{text('[data-steam-count]','Unavailable');text('[data-steam-time]','Steam could not be checked. Try again later.');});
+api('overview').then(data=>{text('[data-steam-count]',data.players.toLocaleString('en-US'));text('[data-steam-time]','Whole game · '+data.source+' · '+fmt(data.checkedAt,true));const link=el<HTMLAnchorElement>('[data-steam-source]');link.href=data.source==='Steam Web API'?'https://store.steampowered.com/app/4262460/ROB_RUN/':'#server-sources';link.textContent=data.source==='Steam Web API'?'Steam source ↗':'Player count source ↓';}).catch(()=>{text('[data-steam-count]','Unavailable');text('[data-steam-time]','Steam could not be checked. Try again later.');});
 setInterval(tick,1000);setInterval(()=>{renderDirectory();if(!document.hidden)refreshList();},300000);

@@ -1,131 +1,38 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { officialGamePage, officialSteamPage } from '../lib/game-media.mjs';
-import itemArt from '../../assets/item-icons/sources.json';
-import supplementalArt from '../../assets/item-icons/supplemental.json';
 
-const sources = [
-  { name: 'ROB RUN — Kefir', url: officialGamePage, note: 'The developer’s overview and creator program.' },
-  { name: 'ROB RUN on Steam', url: officialSteamPage, note: 'Official store page, game screenshots, description and system requirements.' },
-  { name: 'Steam Announcements', url: 'https://store.steampowered.com/news/app/4262460', note: 'Patch notes and outage notices from Kefir.' },
-  { name: 'Kefir Help Center', url: 'https://kefirgames.helpshift.com/hc/en/14-rob-run/', note: 'Official answers and the error code list.' },
-  { name: 'ROB RUN Wiki — Community Open Data', url: 'https://robrunwiki.com/en/data/', note: 'Community tables for items, weapons and location records (game version 0.7.0). Used with attribution.' },
+const official = [
+  { title: 'Game overview', label: 'ROB RUN at Kefir', href: officialGamePage, note: 'Game features and the developer’s creator program.' },
+  { title: 'Game and system requirements', label: 'Steam store', href: officialSteamPage, note: 'Supported platforms, trailers and official screenshots.' },
+  { title: 'Patch notes and maintenance', label: 'Steam announcements', href: 'https://store.steampowered.com/news/app/4262460', note: 'Dated notices and changes published by Kefir.' },
+  { title: 'Game rules and account support', label: 'Kefir Help Center', href: 'https://kefirgames.helpshift.com/hc/en/14-rob-run/', note: 'Official answers about progression, account issues and server rules.' },
 ];
-const artSources = [
-  { name: 'ROB RUN Wiki', url: 'https://robrunwiki.com/' },
-  { name: 'Community image archive', url: 'https://robrunwiki.net/' },
-  { name: 'ROB RUN Wiki Japan', url: 'https://robrunwikijp.com/' },
-  { name: 'ROB RUN Wiki on robrun.pro', url: 'https://robrun.pro/' },
-].filter(source => Object.values(itemArt).some(art => art.source.startsWith(source.url)));
-const supplementalSources = [
-  { name: 'ROB RUN Calc · in-game tattoo screenshots', url: 'https://robruncalc.com/en/tattoos/' },
-  { name: 'ROB RUN Wiki · vehicle and Authority screenshots', url: 'https://robrun-wiki.ru/en/shop/' },
-  { name: 'Rob Run Guide · vehicle images', url: 'https://robrunguide.app/en-US/vehicles' },
-  { name: 'Rob Run Romania · Arsenal', url: 'https://robrun.ro/en/iteme' },
-  { name: 'ROB RUN Game · Steam Community screenshots', url: 'https://robrungame.app/guides/rob-run-bank-heist/' },
-  { name: 'ROB RUN Wiki on robrun.pro · workbench images', url: 'https://robrun.pro/en/guides/set_furniture' },
-  { name: 'MetaForge · Larry’s Shipments', url: 'https://metaforge.app/rob-run/shipments' },
-].filter(source => Object.values(supplementalArt).some(art => new URL(art.reference).host === new URL(source.url).host));
 ---
-
-<BaseLayout title="Sources — ROB RUN Companion" description="The data sources behind ROB RUN Companion, with attribution.">
-  <main>
-    <section class="page-hero">
-      <span class="watermark" aria-hidden="true">SOURCES</span>
-      <div class="container">
-        <p class="eyebrow">// SOURCES</p>
-        <h1 class="page-title">Sources</h1>
-        <p class="page-sub">Where our data comes from, and who to credit.</p>
-      </div>
-    </section>
-
-    <section class="src-section">
-      <div class="container">
-        <div class="src-list">
-          {sources.map((s) => (
-            <div class="src-item">
-              <a href={s.url} target="_blank" rel="noopener" class="src-name">{s.name} →</a>
-              <p class="src-note">{s.note}</p>
-            </div>
-          ))}
-        </div>
-        <section class="src-item" id="map-data">
-          <h2 class="src-name">Map imagery and coordinate references</h2>
-          <p class="src-note">City-map imagery and the world-map screenshot © Kefir / ROB RUN. The city image and build 26464639 coordinate snapshot are referenced from <a href="https://robrunwiki.net/map/">ROB RUN Wiki’s community map</a>. The world view follows the labelled districts on <a href="https://store.steampowered.com/news/app/4262460/view/717917092255368502">Kefir’s world-map reference</a>.</p>
-          <p class="src-note">The viewer, controls and directory integration are independently implemented with Leaflet. We corrected 243 unassigned source points that the earlier importer had incorrectly associated with the last building. Coordinate points and the separate 927 directory records are not matched one to one. The <a href="https://robrunwiki.com/en/map/">numbered cottage references</a> locate No. 3 in the north-east, No. 4 in the south-east and No. 5 in the south-west of the residential group; their calibrated positions now link to the corresponding building records.</p>
-          <p class="src-note">Our <a href="/map/settlements/">settlement coordinate diagram</a> is drawn independently from numeric plot footprints, services and entrance references published by <a href="https://robrunwikijp.com/en/places/settlement-a/">ROB RUN WIKI, layout A</a> (client build 4052, 21 November 2026). The 31 candidate plot positions were cross-checked against <a href="https://robrunwiki.com/en/map/settlement/">ROB RUN Wiki</a>. Roads and terrain are omitted. Reference numbers may differ from in-game numbers; available plots, the active plot set and ownership are not supplied.</p>
-          <p class="src-note">World pins identify district areas, not precise settlement boundaries, ownership or free plots. Source and image attribution describe provenance, not an endorsement or a new license grant. <a href="/contact/">Report a map correction</a>.</p>
-          <p class="src-note">The <a href="/map/3d/">city 3D view</a>, <a href="/map/settlements/#view=3d">settlement A</a>, <a href="/map/motel/#view=3d">Lenny’s Motel</a>, <a href="/map/prison/#view=3d">Prison</a> and <a href="/map/sales-center/#view=3d">Sales Center</a> independently decode numeric terrain and collision-geometry references from <a href="https://robrunwikijp.com/en/city/3d/">ROB RUN WIKI Japan</a> and its <a href="https://robrunwikijp.com/en/places/">local-scene references</a>. Sales Center is matched to the district Hangar using four parking positions, the helipad and two dumpsters. Motel alignment uses its ATM, two parking positions and helipad. Prison has no terrain grid; its tattoo reference and visible collision boundaries align the indoor view, while other activity positions remain approximate 2D projections. Game geometry © Kefir / ROB RUN. Rendering and map integration are independently implemented with <a href="https://threejs.org/">Three.js</a> (<a href="/maps/3d/THREE-LICENSE.txt">MIT license</a>). No competitor viewer code is included. Flat reference materials replace game textures; capsule vegetation is omitted. Snapshot provenance and checksums: <a href="/maps/3d/sources.json">3D source manifest</a>.</p>
-        </section>
-        <section class="src-item" id="game-scenes">
-          <h2 class="src-name">Gameplay scenes and page illustrations</h2>
-          <p class="src-note">Game scenes © Kefir / ROB RUN. Gameplay images are referenced from the <a href="https://store.steampowered.com/app/4262460/ROB_RUN/">official Steam gallery</a> and the <a href="https://robrun.com/en">game website</a>, with additional game captures from <a href="https://robrun.ro/en">Rob Run Romania</a> and the existing bank and Server Lifetime references. Scene illustrations provide context; they do not show your live inventory, saved plans, prices or server status.</p>
-          <p class="src-note">Homepage gameplay previews use distinct excerpts from the official Steam gallery and the trailer published on <a href="https://robrun.com/en">ROB RUN’s website</a>. Game footage © Kefir. Clips are silent, loaded only when played, and keep their original framing. The cash-room excerpt plays at half speed. <a href="/home-motion/sources.json">Clip sources and checksums</a>.</p>
-          <p class="src-note">We select scenes by topic, keep complete maps and interfaces visible, and retain the source annotation on the Server Lifetime teaching image. <a href="/game-media/sources.json">Scene sources and usage register</a>.</p>
-        </section>
-        <section class="src-item" id="item-art">
-          <h2 class="src-name">Catalog Image Sources</h2>
-          <p class="src-note">Game icons and screenshots © Kefir. Images were matched to catalog entries using these community archives and in-game references.</p>
-          <ul class="src-note">
-            {[...artSources, ...supplementalSources].map(source => <li><a href={source.url}>{source.name}</a></li>)}
-          </ul>
-        </section>
-        <p class="src-foot">
-          Item data is from game version 0.7.0. ROB RUN is in Early Access and numbers change with every patch. We do
-          not publish guessed values — missing data is marked Unknown or Unverified.
-        </p>
-      </div>
-    </section>
+<BaseLayout title="Data Sources & Credits — ROB RUN Companion" description="Check the game versions behind ROB RUN item prices, maps and planners, find official patch notes, and report a data correction." fullFooter>
+  <main class="credits">
+    <header class="page-hero"><div class="container"><nav aria-label="Breadcrumb"><a href="/">Home</a> / Sources</nav>
+      <h1 class="page-title">Data sources &amp; credits</h1>
+      <p>Check which game version a number comes from, what the maps cover and where to confirm a recent change.</p></div></header>
+    <div class="container content">
+      <section id="official"><h2>Official ROB RUN resources</h2><div class="official-grid">{official.map(entry=><article><h3>{entry.title}</h3><p>{entry.note}</p><a href={entry.href}>{entry.label} ↗</a></article>)}</div></section>
+      <section id="game-data"><h2>Prices, stats &amp; planner estimates</h2><p>The item directory uses community records for game version 0.7.0. The budget and packing tools use reference build 4055. Purchase price, base sale value and estimated income are separate figures. Unknown prices stay unpriced.</p><p>Shipment research fees and production timings come from versioned reference tables. A planner total depends on the inputs you select. Check the version on the tool when a patch changes the game.</p><p>Data credits include ROB RUN Wiki Community Open Data, ROB RUN Wiki Japan, ROB RUN Game and Rob Run Romania. <a href="/items/">Browse item records</a> · <a href="/tools/">Open the planners</a></p></section>
+      <section id="map-data"><h2>Maps &amp; location records</h2><p>The city map uses the community coordinate snapshot for build 26464639. The 927 location-directory records form a separate dataset. A marker locates a recorded point or building area. It cannot confirm current loot or occupancy.</p><p>The settlement diagram uses layout A from client build 4052, with 31 candidate plots. World pins identify districts. Motel, Prison and Sales Center use local geometry references. Some indoor activity markers are approximate.</p><p>The numbered cottage references place No. 3 to the north-east, No. 4 to the south-east and No. 5 to the south-west of the group. An import correction restored 243 unassigned points to their original status.</p><p>Coordinate and geometry credits include ROB RUN Wiki and ROB RUN Wiki Japan. Game geometry and imagery © Kefir. The viewer uses Leaflet and Three.js. <a href="/maps/3d/THREE-LICENSE.txt">Three.js license</a> · <a href="/maps/3d/sources.json">Geometry credits and checksums</a> · <a href="/map/">Explore the map</a> · <a href="/locations/">Browse locations</a></p></section>
+      <section id="game-scenes"><h2>Gameplay screenshots &amp; footage</h2><p>Game scenes and footage © Kefir. The homepage uses footage from the official Steam gallery and ROB RUN website. Additional gameplay captures are credited to Rob Run Romania and the community references for the bank and Server Lifetime. Illustrations show example scenes.</p><a href="/game-media/sources.json">Scene credits and usage register</a> · <a href="/home-motion/sources.json">Clip credits</a></section>
+      <section id="item-art"><h2>Catalog image credits</h2><p>Game icons and screenshots © Kefir. Catalog images were matched to item records using ROB RUN Wiki, Community Image Archive, ROB RUN Wiki Japan, ROB RUN Pro, ROB RUN Calc, ROB RUN Wiki (RU), Rob Run Guide, Rob Run Romania, ROB RUN Game and MetaForge.</p></section>
+      <section id="corrections"><h2>Report a data correction</h2><p>Include the page, the value you saw, the game build and the value shown in game. For a map correction, include the map name and marker.</p><a href="/contact/">Contact ROB RUN Companion →</a></section>
+    </div>
   </main>
 </BaseLayout>
-
 <style>
-  .page-hero {
-    padding: 48px 0 40px;
-    border-bottom: 1px solid var(--border);
-    background: linear-gradient(90deg, rgba(20, 22, 27, 0.95) 0%, rgba(20, 22, 27, 0.5) 100%);
-  }
-  .page-title {
-    font-size: clamp(44px, 6vw, 72px);
-    margin: 12px 0 8px;
-  }
-  .page-sub {
-    color: var(--muted);
-    font-size: 17px;
-    margin: 0;
-  }
-  .src-section {
-    padding: 32px 0 64px;
-  }
-  .src-section .container {
-    max-width: 760px;
-  }
-  .src-list {
-    display: flex;
-    flex-direction: column;
-  }
-  .src-item {
-    padding: 20px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .src-name {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 700;
-    font-size: 18px;
-    color: var(--accent);
-    margin: 0;
-  }
-  .src-note {
-    color: var(--muted);
-    font-size: 15px;
-    margin: 6px 0 0;
-    line-height: 1.6;
-  }
-  .src-foot {
-    color: var(--muted);
-    font-size: 13px;
-    margin-top: 28px;
-    line-height: 1.7;
-  }
+  .credits .page-hero{padding:2rem 0;border-bottom:1px solid var(--border)}
+  .credits h1{font-size:clamp(40px,5vw,68px);margin:.5rem 0}
+  .credits p{color:var(--muted);font-size:1rem;line-height:1.65;max-width:80ch}
+  .credits a{color:var(--accent)}
+  .credits .content{max-width:1000px;padding-block:0 3rem}
+  .content section{padding:1.6rem 0;border-bottom:1px solid var(--border);scroll-margin-top:6rem}
+  .content h2{font-family:var(--font-display);font-size:clamp(24px,3vw,36px);margin:0 0 1rem}
+  .official-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:.8rem}
+  .official-grid article{border:1px solid var(--border);padding:1rem;background:var(--surface,#1d2329)}
+  .official-grid h3{font-size:1.15rem;margin:0}.official-grid p{margin:.35rem 0 .65rem}
 </style>

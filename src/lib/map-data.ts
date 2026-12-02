@@ -34,4 +34,4 @@ export const profilePlaces = mapPlaces.filter(place => place.profile);
 export const placeForBuilding = (building: string) => mapPlaces.find(place => place.mapId === 'looty-bay' && place.name === building && place.recordMatch === 'building-level');
 export const placeMapUrl = (place: MapPlace) => `${mapDefinitions.find(map => map.id === place.mapId)!.path}#place=${encodeURIComponent(place.id)}`;
 export const placeRecordUrl = (place: MapPlace) => `/locations/?q=${encodeURIComponent(place.name)}#location-results`;
-export const placeDetailUrl = (place: MapPlace) => place.profile ? `/locations/${place.slug}/` : place.recordIds.length ? placeRecordUrl(place) : place.referenceUrl ?? place.source;
+export const placeDetailUrl = (place: MapPlace) => place.profile ? `/locations/${place.slug}/` : place.recordIds.length ? placeRecordUrl(place) : place.referenceUrl ?? placeMapUrl(place);

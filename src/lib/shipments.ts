@@ -43,7 +43,7 @@ export const shipmentNodes: ShipmentNode[] = snapshot.nodes.map(item => {
     id: item.id, name: item.name + suffix, branch: item.branch, cost: item.cost,
     tier: item.tier, years: item.years, prerequisites: item.prerequisites, rarity: item.rarity,
     art: illustration ? '/research-art/' + illustration + '.webp' : tool?.art || (catalog && catalogItemArt(catalog, true)?.src) || null,
-    href: catalog ? '/items/' + encodeURIComponent(catalog.slug) + '/' : item.referenceUrl ?? null,
+    href: catalog ? '/items/' + encodeURIComponent(catalog.slug) + '/' : null,
   };
 });
 

@@ -66,7 +66,7 @@ const schema = {
         <h2 class="shipment-heading" id="shipment-source-heading">Sources &amp; coverage</h2>
         <ul>
           <li><img class="shipment-rule-icon" alt="" width="28" height="28" src="/research-art/game.png" /><div><h3>In-game research cash</h3><p>Prices show research fees from the game. The featured Production path uses planner illustrations.</p></div></li>
-          <li><img class="shipment-rule-icon" alt="" width="28" height="28" src="/research-art/community.png" /><div><h3>Community references · <time datetime={shipmentSnapshot.reviewedOn}>{reviewed}</time></h3><p>Dependencies and costs cross-checked against <a href={shipmentSnapshot.sources[0].url}>ROB RUN Wiki</a> and <a href={shipmentSnapshot.sources[1].url}>ROB RUN Game</a>.</p></div></li>
+          <li><img class="shipment-rule-icon" alt="" width="28" height="28" src="/research-art/community.png" /><div><h3>Community references · <time datetime={shipmentSnapshot.reviewedOn}>{reviewed}</time></h3><p>Dependencies and costs cross-checked against ROB RUN Wiki and ROB RUN Game.</p></div></li>
           <li><img class="shipment-rule-icon" alt="" width="28" height="28" src="/research-art/book.png" /><div><h3>Data coverage and sources</h3><p>{shipmentNodes.length} verified unlocks across {shipmentSnapshot.branches.length} branches.{shipmentSnapshot.excluded.length > 0 && ' Awaiting confirmation: ' + shipmentSnapshot.excluded.map(item => item.name).join(', ') + '.'}</p><a href="/sources/">View site data sources →</a></div></li>
         </ul>
       </section>

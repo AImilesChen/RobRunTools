@@ -1237,12 +1237,12 @@
       "url": "https://store.steampowered.com/app/4262460/ROB_RUN/"
     },
     "loop": {
-      "title": "ROB RUN WIKI: game-data introduction and exits",
-      "url": "https://robrunwikijp.com/en/start/"
+      "title": "Companion map and coordinate notes",
+      "url": "/sources/#map-data"
     },
     "data": {
-      "title": "ROB RUN WIKI: reference game data",
-      "url": "https://robrunwikijp.com/en/data/"
+      "title": "Companion game data and versions",
+      "url": "/sources/#game-data"
     },
     "site": {
       "title": "Companion data and image sources",

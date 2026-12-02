@@ -103,7 +103,7 @@ const pageDescription = weapon
           <div class="price-box">
             <span class="price-label">{weapon ? 'Black Market buy reference' : referenceItem ? 'Fence base sale reference · Notoriety 1' : 'Listed price'}</span>
             <span class="price-value">{weapon ? (weapon.buyPrice===null?'Unknown':'$'+weapon.buyPrice.toLocaleString('en-US')) : priceRange(item.priceMin, item.priceMax)}</span>
-            <p class="price-note">{weapon ? 'Purchase reference, separate from Fence sale income.' : referenceItem ? 'This specific variant uses the inventory dataset’s base sale value. Full and cumulative variants are separate records.' : hasPrice ? 'Reference value from the listed source. Actual sale values may differ.' : 'The current source provides no usable price.'} <a href={item.url}>View source ↗</a></p>
+            <p class="price-note">{weapon ? 'Purchase reference, separate from Fence sale income.' : referenceItem ? 'This specific variant uses the inventory dataset’s base sale value. Full and cumulative variants are separate records.' : hasPrice ? 'Reference value from the listed source. Actual sale values may differ.' : 'The current source provides no usable price.'} <a href="/sources/#game-data">Price data notes →</a></p>
           </div>
           {weapon && <p class="weapon-sale-base">Fence base · {weapon.sellBase===null?'Unknown':'$'+weapon.sellBase.toLocaleString('en-US')} before Notoriety. <a href={`/tools/sale-calculator/?add=${weapon.id}&qty=1`}>Estimate sale ↗</a></p>}
           <div class="detail-actions">
@@ -123,9 +123,9 @@ const pageDescription = weapon
       <section class="source-card">
         <p class="eyebrow">// SOURCE</p>
         <p class="source-line">
-          Source: <a href={item.url}>ROB RUN Wiki community record</a>. Listed prices can change with Early Access updates.
+          Source: ROB RUN Wiki community record. Listed prices can change with Early Access updates.
         </p>
-        {imageReference && <p class="source-line">Game image © Kefir. <a href={imageReference}>View image source ↗</a></p>}
+        {imageReference && <p class="source-line">Game image © Kefir. <a href="/sources/#item-art">Image credits →</a></p>}
         <p class="source-line muted">Unofficial fan site · not affiliated with Kefir.</p>
       </section>
       {relatedItems.length > 0 && (

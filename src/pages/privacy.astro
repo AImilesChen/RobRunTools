@@ -30,7 +30,7 @@ import { homeGameplayEnabled } from '../lib/home-game-media.mjs';
         <p>Delivering a page or asset involves information such as your IP address, requested address and browser headers. Search terms submitted from the homepage appear in the page address and may appear in browser history or delivery logs. Use game terms in search and keep personal information out of tool inputs.</p>
 
         <h2>External resources and links</h2>
-        <p>Pages request fonts from Google Fonts. Those requests expose connection details, such as your IP address, to the provider. See <a href="https://policies.google.com/privacy">Google’s privacy policy</a>. Following a link to Steam or a wiki takes you to that service.</p>
+        <p>Pages request fonts from Google Fonts. Those requests expose connection details, such as your IP address, to the provider. See <a href="https://policies.google.com/privacy">Google’s privacy policy</a>. Following an official Steam link takes you to Steam.</p>
         {(officialArtPreview || communityItemImageBase) && <p>This design preview also loads game screenshots from Steam’s image servers and item thumbnails from the community image host. Those hosts receive requests from your browser.</p>}
         {!homeGameplayEnabled && <p>Gameplay images and video on the homepage load from Steam and the official ROB RUN site. Item images load from the <a href="/sources/#item-art">listed community archives</a>. Your browser sends connection details, such as your IP address, to these services when it loads the media.</p>}
         <h2 id="analytics">Optional audience analytics</h2>

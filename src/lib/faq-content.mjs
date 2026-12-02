@@ -20,7 +20,7 @@ export const faqSources={
  errors:source('Kefir: error codes',official('1377-what-should-i-do-if-i-get-an-error-code')),
  fps:source('Kefir: mouse-movement FPS drops',official('1383-what-should-i-do-if-my-fps-drops-drastically-when-moving-the-mouse')),
  support:source('Kefir: official support',official('1381-how-do-i-contact-support-and-find-official-communities')),
- data:source('ROB RUN WIKI: game-data tables','https://robrunwikijp.com/en/data/','Game data'),
+ data:source('Companion: game data and versions','/sources/#game-data','Game data'),
  sources:source('Companion: data and image sources','/sources/','This site'),
  maps:source('Companion: maps and recorded places','/map/','This site'),
  saleTool:source('Companion: sale calculation rules','/tools/sale-calculator/','This site'),

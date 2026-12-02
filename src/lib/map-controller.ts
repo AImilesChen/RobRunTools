@@ -283,11 +283,11 @@ export async function mountMapExplorer(root: HTMLElement) {
     if(place?.id==='world-looty-bay') detail.append(link('/map/','Open Looty Bay map →','map-primary-button'));
     if(place?.referenceUrl) detail.append(link(place.referenceUrl,place.mapId==='prison'?'Read about this place →':'Open regional location references →','map-primary-button'));
     if(place?.recordMatch==='unmatched-numbering') detailParagraph('This residential marker is named by direction. Its match to the numbered cottages in the location directory has not been confirmed.');
-    if(place?.numberingSource)detail.append(link(place.numberingSource,'Numbered cottage reference ↗'));
+    if(place?.numberingSource)detail.append(link('/sources/#map-data','Cottage numbering notes →'));
     drawProgressControls(point?'point':'place',selected.id);
     const addNote=element('button','map-secondary-button','Add a personal note here');addNote.type='button';addNote.disabled=!notesWritable;addNote.addEventListener('click',()=>createDraft(selected,point?(point.name??type?.name??'Point'):place!.name));detail.append(addNote);
     const share=element('button','map-secondary-button','Copy link to this position');share.type='button';share.addEventListener('click',copyView);detail.append(share);
-    detail.append(link(definition.source,'View coordinate source ↗'));
+    detail.append(link(definition.id==='world'?definition.source:'/sources/#map-data','Map data and credits →'));
     detailParagraph(`${point?.origin==='service-reference'?'Community service/event reference':definition.version} · checked ${definition.checkedAt}`,'map-detail-note');
   }
   function resultButton(kind:'places'|'points', object:MapPlace|MapPoint) {
@@ -411,7 +411,7 @@ export async function mountMapExplorer(root: HTMLElement) {
         if(map)map.remove();
         map=L.map(canvas,{crs:L.CRS.Simple,zoomControl:false,attributionControl:true,preferCanvas:true,zoomSnap:.25,zoomDelta:.5,minZoom:-3,maxZoom:4,maxBoundsViscosity:.75,scrollWheelZoom:'center',zoomAnimation:!reducedMotion.matches});
         map.attributionControl.setPrefix('<a href="https://leafletjs.com/">Leaflet</a>');
-        map.attributionControl.addAttribution('Game map © Kefir · <a href="https://robrunwiki.net/map/">Community data</a>');
+        map.attributionControl.addAttribution('Game map © Kefir · <a href="/sources/#map-data">Community data</a>');
         // Leaflet defers adding image layers until a view exists. Establish it
         // before waiting for the image load event, otherwise both wait forever.
         fitWholeMap();

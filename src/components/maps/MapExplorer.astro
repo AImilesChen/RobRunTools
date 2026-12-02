@@ -53,7 +53,7 @@ const groups = definition.id==='settlements'?[{name:'Resident entrances',types:l
           {definition.id==='looty-bay'&&<button type="button" class="map-secondary-button" data-3d-roof>Cut selected roof</button>}
           {definition.id!=='looty-bay'&&<button type="button" data-3d-roof hidden>Cut selected roof</button>}
           <button type="button" class="map-text-button" data-3d-reset-cut>Reset cut</button><p data-3d-feedback role="status"></p>
-          <p>Drag to rotate · right-drag to pan · scroll to zoom. Touch: one finger to rotate, two to pan or zoom.</p><p>Simplified collision geometry. Object points are projected onto terrain; interior floors are unverified.</p><a href={geometry.source}>Geometry source ↗</a>
+          <p>Drag to rotate · right-drag to pan · scroll to zoom. Touch: one finger to rotate, two to pan or zoom.</p><p>Simplified collision geometry. Object points are projected onto terrain; interior floors are unverified.</p><a href="/sources/#map-data">Geometry source ↗</a>
         </div></details>
       </>}
       <div class="map-canvas" data-map-canvas role="region" aria-label={`${definition.name} map`}>
@@ -80,7 +80,7 @@ const groups = definition.id==='settlements'?[{name:'Resident entrances',types:l
       <input type="file" data-import-notes accept="application/json,.json" aria-label="Import map notes" hidden/>
     </aside>
   </div>
-  <div class="map-caption"><span>{definition.version}</span><span>Checked {definition.checkedAt} · <a href={definition.source}>Map source</a></span></div>
+  <div class="map-caption"><span>{definition.version}</span><span>Checked {definition.checkedAt} · <a href={definition.id==='world'?definition.source:'/sources/#map-data'}>Map source</a></span></div>
   <script type="application/json" data-location-summaries set:html={JSON.stringify(locationSummaries).replaceAll('<','\\u003c')}/>
 </section>
 
