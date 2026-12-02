@@ -1,0 +1,111 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeIcon from '../components/HomeIcon.astro';
+import ShipmentPlanner from '../components/ShipmentPlanner';
+import { shipmentNodes, shipmentSnapshot, shipmentTree } from '../lib/shipments';
+import { canonicalUrl } from '../lib/site-release.mjs';
+import hero from '../../assets/game-scenes/shipments-hero.webp';
+import '../styles/research.css';
+
+const fee = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const branches = shipmentSnapshot.branches;
+const researchIcons = { search: 'search', external: 'external', arrow: 'arrow' } as const;
+const reviewed = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(shipmentSnapshot.reviewedOn));
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'ROB RUN Shipments Research Tree',
+  description: 'An interactive planner for ROB RUN Shipment research costs, prerequisites and unlock order.',
+  url: canonicalUrl('/research/'),
+  dateModified: shipmentSnapshot.reviewedOn,
+};
+---
+
+<BaseLayout title="ROB RUN Shipments Research Tree & Unlock Planner" description="Plan ROB RUN Shipments across eight branches. Find prerequisite unlocks, check remaining research cash and district or jail time requirements, and save your plan." fullFooter>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <main class="container research-page">
+    <svg class="shipment-symbols" width="0" height="0" aria-hidden="true">
+      <defs>{Object.entries(researchIcons).map(([id, name]) => <symbol id={'research-icon-' + id} viewBox="0 0 24 24"><HomeIcon name={name} size={24} /></symbol>)}
+        <symbol id="research-icon-tree" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4M5 17v-4h14v4"/><rect x="9" y="3" width="6" height="6" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/></g></symbol>
+        <symbol id="research-icon-list" viewBox="0 0 24 24"><path d="M3 5h3m3 0h12M3 12h3m3 0h12M3 19h3m3 0h12" stroke="currentColor" stroke-width="2.5"/></symbol>
+        <symbol id="research-icon-expand" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+      </defs>
+    </svg>
+    <header class="shipment-hero">
+      <Image src={hero} alt="" width={1600} height={500} fetchpriority="high" />
+      <div class="shipment-hero-copy">
+        <nav aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Research</span></nav>
+        <h1>Shipments <span>research tree</span></h1>
+        <p>Find an unlock. See what it takes to get there.</p>
+        <a class="shipment-hero-jump" href="#research-workspace">Jump to research ↓</a>
+      </div>
+    </header>
+
+    <div class="shipment-page-grid">
+      <ShipmentPlanner client:load nodes={shipmentNodes} branches={branches} />
+      <noscript><p class="shipment-noscript">Enable JavaScript to search, calculate and save a plan. <a href="#shipment-directory">Browse the shipment directory</a>.</p></noscript>
+      <section class="shipment-rules" aria-labelledby="shipment-rules-heading">
+        <h2 class="shipment-heading" id="shipment-rules-heading">How costs are counted</h2>
+        <ul>
+          <li><img class="shipment-rule-icon" alt="" width="28" height="28" src="/research-art/prerequisites.png" /><div><h3>Shared prerequisites count once</h3><p>If two goals need Chemical Laboratory, include its research fee only once.</p></div></li>
+          <li><img class="shipment-rule-icon" alt="" width="28" height="28" src="/research-art/unlocked.png" /><div><h3>Already unlocked costs are excluded</h3><p>Mark each shipment you have already researched to reduce the remaining total.</p></div></li>
+          <li><img class="shipment-rule-icon" alt="" width="28" height="28" src="/research-art/cash.png" /><div><h3>Purchase costs are separate</h3><p>Research fees unlock items. The Trade Laptop price and any crafting costs are separate.</p></div></li>
+        </ul>
+      </section>
+
+      <section class="shipment-branch-links" aria-labelledby="shipment-branches-heading">
+        <h2 class="shipment-heading" id="shipment-branches-heading">Browse the branches</h2>
+        <p>Find a shipment in its branch and check its research cost and requirements.</p>
+        <nav aria-label="Shipment directory branches">
+          {branches.map(branch => <a href={'#shipment-' + branch.id}><span aria-hidden="true" class="shipment-branch-icon" style={{ maskImage: "url(/research-art/" + branch.id + ".png)" }}></span><span>{branch.name}</span><small>{branch.count}</small><span class="shipment-link-arrow" aria-hidden="true">→</span></a>)}
+        </nav>
+      </section>
+
+      <section class="shipment-source" aria-labelledby="shipment-source-heading">
+        <h2 class="shipment-heading" id="shipment-source-heading">Sources &amp; coverage</h2>
+        <ul>
+          <li><img class="shipment-rule-icon" alt="" width="28" height="28" src="/research-art/game.png" /><div><h3>In-game research cash</h3><p>Prices show research fees from the game. The featured Production path uses planner illustrations.</p></div></li>
+          <li><img class="shipment-rule-icon" alt="" width="28" height="28" src="/research-art/community.png" /><div><h3>Community references · <time datetime={shipmentSnapshot.reviewedOn}>{reviewed}</time></h3><p>Dependencies and costs cross-checked against <a href={shipmentSnapshot.sources[0].url}>ROB RUN Wiki</a> and <a href={shipmentSnapshot.sources[1].url}>ROB RUN Game</a>.</p></div></li>
+          <li><img class="shipment-rule-icon" alt="" width="28" height="28" src="/research-art/book.png" /><div><h3>Data coverage and sources</h3><p>{shipmentNodes.length} verified unlocks across {shipmentSnapshot.branches.length} branches.{shipmentSnapshot.excluded.length > 0 && ' Awaiting confirmation: ' + shipmentSnapshot.excluded.map(item => item.name).join(', ') + '.'}</p><a href="/sources/">View site data sources →</a></div></li>
+        </ul>
+      </section>
+
+      <details class="shipment-directory" id="shipment-directory">
+        <summary class="shipment-heading">Shipment reference directory</summary>
+        <p>Browse research fees, direct prerequisites and listed requirements by branch.</p>
+        <div class="shipment-directory-list">
+          {shipmentSnapshot.branches.map(branch => (
+            <details id={'shipment-' + branch.id}>
+              <summary>{branch.name} <small>{branch.count} unlocks</small></summary>
+              <ul>
+                {shipmentNodes.filter(node => node.branch === branch.name).map(node => (
+                  <li>
+                    <div>{node.href ? <a href={node.href}>{node.name}</a> : <strong>{node.name}</strong>}<strong class="shipment-money">{node.cost === null ? 'Unknown' : fee.format(node.cost)}</strong></div>
+                    <small>{node.prerequisites.length ? 'Requires ' + node.prerequisites.map(id => shipmentTree.byId.get(id).name).join(', ') : 'Starting unlock'}
+                      {node.tier > 0 && ' · District tier ' + node.tier}{node.years > 0 && ' · ' + node.years.toLocaleString('en-US') + ' jail years'}</small>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </div>
+      </details>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  function openBranchFromHash() {
+    const hash = location.hash.slice(1);
+    if (!/^shipment-[a-z]+$/.test(hash)) return;
+    const details = document.getElementById(hash);
+    if (!(details instanceof HTMLDetailsElement)) return;
+    const directory = document.getElementById('shipment-directory');
+    if (directory instanceof HTMLDetailsElement) directory.open = true;
+    details.open = true;
+    if (details !== directory) details.scrollIntoView({ block: 'start' });
+  }
+  window.addEventListener('hashchange', openBranchFromHash);
+  openBranchFromHash();
+</script>

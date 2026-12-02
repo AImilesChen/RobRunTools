@@ -11,6 +11,7 @@ export const menuSections = [
   {id:'favorites',href:'/favorites',label:'Saved items',tag:'Keep your gear close',detail:'Find your saved items and weapons, then use them in your next plan.',position:'36% 90%',mobilePosition:'36% 95%',tone:'purple'},
   {id:'dashboard',href:'/dashboard',label:'Dashboard',tag:'Your next run',detail:'Continue saved plans, check your State and return to your map notes.',position:'43% 30%',tone:'purple'},
   {id:'daily',href:'/daily',label:'Daily challenges',tag:'A new challenge every day',detail:'Identify today’s loot, test your game knowledge and keep your record.',position:'42% 30%',tone:'gold'},
+  {id:'research',href:'/research',label:'Shipments',tag:'Plan your unlocks',detail:'Find research prerequisites and calculate how much cash your Shipments need.',position:'52% 45%',tone:'cyan'},
   {id:'faq',href:'/faq',label:'FAQ',tag:'Quick answers',detail:'Find help with loot, wipes, game errors and your saved Companion data.',position:'50% 75%',mobilePosition:'50% 75%',tone:'cyan'},
 ].map((section,index)=>({...section,number:String(index+1).padStart(2,'0'),image:`/menu-art/${section.id}.webp`,fit:section.fit||'cover'}));
 

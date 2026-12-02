@@ -1,0 +1,2495 @@
+{
+  "reviewedOn": "2026-12-02",
+  "sources": [
+    {
+      "name": "ROB RUN Wiki",
+      "url": "https://robrunwiki.com/en/shipments/",
+      "records": 171,
+      "sha256": "0c8fd29433c295926901779a9a5f6187388ce26c6b2e0618a80e91333ecd1eb0"
+    },
+    {
+      "name": "ROB RUN Game",
+      "url": "https://robrungame.com/planner/",
+      "records": 172,
+      "sha256": "5e36abe53927897d82dc88e11bb62f6cf22605cc72d14114adab44f1939661c2"
+    }
+  ],
+  "branches": [
+    {
+      "name": "Documents",
+      "id": "documents",
+      "count": 9
+    },
+    {
+      "name": "Vehicles",
+      "id": "vehicles",
+      "count": 24
+    },
+    {
+      "name": "Construction",
+      "id": "construction",
+      "count": 17
+    },
+    {
+      "name": "Furnishings",
+      "id": "furnishings",
+      "count": 29
+    },
+    {
+      "name": "Weapons",
+      "id": "weapons",
+      "count": 42
+    },
+    {
+      "name": "Production",
+      "id": "production",
+      "count": 19
+    },
+    {
+      "name": "Gear",
+      "id": "gear",
+      "count": 19
+    },
+    {
+      "name": "Gadgets",
+      "id": "gadgets",
+      "count": 11
+    }
+  ],
+  "excluded": [
+    {
+      "name": "Frag Grenade",
+      "reason": "Sources disagree on prerequisites"
+    },
+    {
+      "name": "Smoke Grenade",
+      "reason": "Only in the ROB RUN Game snapshot"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "fukurou_tensa",
+      "name": "Fukurou Tensa",
+      "branch": "Vehicles",
+      "cost": 50000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "fukurou_tensa",
+      "toolId": "fukurou_tensa",
+      "referenceUrl": "https://robrungame.com/items/fukurou-tensa/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "car_suspension_2",
+      "name": "Racing Rotor",
+      "branch": "Vehicles",
+      "cost": 100000,
+      "tier": 2,
+      "years": 75,
+      "prerequisites": [
+        "car_steering_rack_1"
+      ],
+      "catalogId": "car_suspension_2",
+      "toolId": "car_suspension_2",
+      "referenceUrl": "https://robrungame.com/items/racing-rotor/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "car_steering_rack_1",
+      "name": "Steering Rack",
+      "branch": "Vehicles",
+      "cost": 100000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "fukurou_tensa"
+      ],
+      "catalogId": "car_steering_rack_1",
+      "toolId": "car_steering_rack_1",
+      "referenceUrl": "https://robrungame.com/items/steering-rack/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "car_steering_rack_2",
+      "name": "Reinforced Steering Rack",
+      "branch": "Vehicles",
+      "cost": 220000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "car_steering_rack_1"
+      ],
+      "catalogId": "car_steering_rack_2",
+      "toolId": "car_steering_rack_2",
+      "referenceUrl": "https://robrungame.com/items/reinforced-steering-rack/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "car_ecu_1",
+      "name": "ECU",
+      "branch": "Vehicles",
+      "cost": 30000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "fukurou_tensa"
+      ],
+      "catalogId": "car_ecu_1",
+      "toolId": "car_ecu_1",
+      "referenceUrl": "https://robrungame.com/items/ecu/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "car_ecu_2",
+      "name": "Improved ECU",
+      "branch": "Vehicles",
+      "cost": 160000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "car_ecu_1"
+      ],
+      "catalogId": "car_ecu_2",
+      "toolId": "car_ecu_2",
+      "referenceUrl": "https://robrungame.com/items/improved-ecu/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "car_ecu_3",
+      "name": "High-performance ECU",
+      "branch": "Vehicles",
+      "cost": 260000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "car_ecu_2"
+      ],
+      "catalogId": "car_ecu_3",
+      "toolId": "car_ecu_3",
+      "referenceUrl": "https://robrungame.com/items/high-performance-ecu/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "royal_e",
+      "name": "Royal E",
+      "branch": "Vehicles",
+      "cost": 200000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "fukurou_tensa"
+      ],
+      "catalogId": "royal_e",
+      "toolId": "royal_e",
+      "referenceUrl": "https://robrungame.com/items/royal-e/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "longhorn_wild",
+      "name": "Longhorn Wild",
+      "branch": "Vehicles",
+      "cost": 500000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "royal_e"
+      ],
+      "catalogId": "longhorn_wild",
+      "toolId": "longhorn_wild",
+      "referenceUrl": "https://robrungame.com/items/longhorn-wild/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "buletti_soltempra",
+      "name": "Buletti Soltempra",
+      "branch": "Vehicles",
+      "cost": 2000000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "longhorn_wild"
+      ],
+      "catalogId": "buletti_soltempra",
+      "toolId": "buletti_soltempra",
+      "referenceUrl": "https://robrungame.com/items/buletti-soltempra/",
+      "rarity": "Exotic"
+    },
+    {
+      "id": "car_turbocharger_1",
+      "name": "Turbo Kit",
+      "branch": "Vehicles",
+      "cost": 110000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "royal_e"
+      ],
+      "catalogId": "car_turbocharger_1",
+      "toolId": "car_turbocharger_1",
+      "referenceUrl": "https://robrungame.com/items/turbo-kit/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "car_turbocharger_2",
+      "name": "Improved Turbo Kit",
+      "branch": "Vehicles",
+      "cost": 210000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "car_turbocharger_1"
+      ],
+      "catalogId": "car_turbocharger_2",
+      "toolId": "car_turbocharger_2",
+      "referenceUrl": "https://robrungame.com/items/improved-turbo-kit/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "car_engine_cooling_1",
+      "name": "Intercooler",
+      "branch": "Vehicles",
+      "cost": 120000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "fukurou_tensa"
+      ],
+      "catalogId": "car_engine_cooling_1",
+      "toolId": "car_engine_cooling_1",
+      "referenceUrl": "https://robrungame.com/items/intercooler/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "car_engine_cooling_2",
+      "name": "Improved Intercooler",
+      "branch": "Vehicles",
+      "cost": 200000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "car_engine_cooling_1"
+      ],
+      "catalogId": "car_engine_cooling_2",
+      "toolId": "car_engine_cooling_2",
+      "referenceUrl": "https://robrungame.com/items/improved-intercooler/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "longhorn_van",
+      "name": "Longhorn Van",
+      "branch": "Vehicles",
+      "cost": 50000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "longhorn_van",
+      "toolId": "longhorn_van",
+      "referenceUrl": "https://robrungame.com/items/longhorn-van/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "longhorn_titan",
+      "name": "Longhorn Titan",
+      "branch": "Vehicles",
+      "cost": 200000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "longhorn_van"
+      ],
+      "catalogId": "longhorn_titan",
+      "toolId": "longhorn_titan",
+      "referenceUrl": "https://robrungame.com/items/longhorn-titan/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "royal_j",
+      "name": "Royal J",
+      "branch": "Vehicles",
+      "cost": 500000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "longhorn_titan"
+      ],
+      "catalogId": "royal_j",
+      "toolId": "royal_j",
+      "referenceUrl": "https://robrungame.com/items/royal-j/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "car_police_radio_1",
+      "name": "Police Radio",
+      "branch": "Vehicles",
+      "cost": 200000,
+      "tier": 3,
+      "years": 275,
+      "prerequisites": [
+        "longhorn_titan"
+      ],
+      "catalogId": "car_police_radio_1",
+      "toolId": "car_police_radio_1",
+      "referenceUrl": "https://robrungame.com/items/police-radio-car-police-radio-1/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "car_inventory_1",
+      "name": "Trunk Bags",
+      "branch": "Vehicles",
+      "cost": 20000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "longhorn_van"
+      ],
+      "catalogId": "car_inventory_1",
+      "toolId": "car_inventory_1",
+      "referenceUrl": "https://robrungame.com/items/trunk-bags/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "car_inventory_2",
+      "name": "Large Trunk Bags",
+      "branch": "Vehicles",
+      "cost": 130000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "car_inventory_1"
+      ],
+      "catalogId": "car_inventory_2",
+      "toolId": "car_inventory_2",
+      "referenceUrl": "https://robrungame.com/items/large-trunk-bags/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "car_inventory_3",
+      "name": "Spacious Trunk Bags",
+      "branch": "Vehicles",
+      "cost": 220000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "car_inventory_2"
+      ],
+      "catalogId": "car_inventory_3",
+      "toolId": "car_inventory_3",
+      "referenceUrl": "https://robrungame.com/items/spacious-trunk-bags/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "car_cargo_1",
+      "name": "Cargo Rack",
+      "branch": "Vehicles",
+      "cost": 150000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "longhorn_titan"
+      ],
+      "catalogId": "car_cargo_1",
+      "toolId": "car_cargo_1",
+      "referenceUrl": "https://robrungame.com/items/cargo-rack/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "car_cargo_2",
+      "name": "Reinforced Cargo Rack",
+      "branch": "Vehicles",
+      "cost": 250000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "car_cargo_1"
+      ],
+      "catalogId": "car_cargo_2",
+      "toolId": "car_cargo_2",
+      "referenceUrl": "https://robrungame.com/items/reinforced-cargo-rack/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "romanov_r8",
+      "name": "Romanov R8",
+      "branch": "Vehicles",
+      "cost": 2000000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "romanov_r8",
+      "toolId": "romanov_r8",
+      "referenceUrl": "https://robrungame.com/items/romanov-r8/",
+      "rarity": "Exotic"
+    },
+    {
+      "id": "action_camera_1_cumulative",
+      "name": "Action Camera",
+      "branch": "Gadgets",
+      "cost": 5000,
+      "tier": 0,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "action_camera_1_cumulative",
+      "toolId": "action_camera_1_cumulative",
+      "referenceUrl": "https://robrungame.com/items/action-camera-action-camera-1-cumulative/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "tablet_1_cumulative",
+      "name": "Code Tablet",
+      "branch": "Gadgets",
+      "cost": 25000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "action_camera_1_cumulative"
+      ],
+      "catalogId": "tablet_1_cumulative",
+      "toolId": "tablet_1_cumulative",
+      "referenceUrl": "https://robrungame.com/items/code-tablet-tablet-1-cumulative/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "usb_1_cumulative",
+      "name": "USB Hacking Tool",
+      "branch": "Gadgets",
+      "cost": 50000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "tablet_1_cumulative"
+      ],
+      "catalogId": "usb_1_cumulative",
+      "toolId": "usb_1_cumulative",
+      "referenceUrl": "https://robrungame.com/items/usb-hacking-tool-usb-1-cumulative/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "lockpick_1",
+      "name": "Lockpick",
+      "branch": "Gadgets",
+      "cost": 5000,
+      "tier": 0,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "lockpick_1",
+      "toolId": "lockpick_1",
+      "referenceUrl": "https://robrungame.com/items/lockpick/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "storage_lockpick_1",
+      "name": "Master Key",
+      "branch": "Gadgets",
+      "cost": 50000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "lockpick_1"
+      ],
+      "catalogId": "storage_lockpick_1",
+      "toolId": "storage_lockpick_1",
+      "referenceUrl": "https://robrungame.com/items/master-key/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "mini_drill_1",
+      "name": "Mini Drill",
+      "branch": "Gadgets",
+      "cost": 100000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "lockpick_1"
+      ],
+      "catalogId": "mini_drill_1",
+      "toolId": "mini_drill_1",
+      "referenceUrl": "https://robrungame.com/items/mini-drill/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "deposit_box_1_cumulative",
+      "name": "Deposit Box Keys",
+      "branch": "Gadgets",
+      "cost": 100000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "usb_1_cumulative"
+      ],
+      "catalogId": "deposit_box_1_cumulative",
+      "toolId": "deposit_box_1_cumulative",
+      "referenceUrl": "https://robrungame.com/items/deposit-box-keys-deposit-box-1-cumulative/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "plot_sale_1",
+      "name": "Land Plot Title",
+      "branch": "Documents",
+      "cost": 50000,
+      "tier": 0,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "plot_sale_1",
+      "toolId": "plot_sale_1",
+      "referenceUrl": "https://robrungame.com/items/land-plot-title-plot-sale-1/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "plot_sale_2",
+      "name": "Land Plot Title",
+      "branch": "Documents",
+      "cost": 200000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "plot_sale_1"
+      ],
+      "catalogId": "plot_sale_2",
+      "toolId": "plot_sale_2",
+      "referenceUrl": "https://robrungame.com/items/land-plot-title-plot-sale-2/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "plot_sale_3",
+      "name": "Land Plot Title",
+      "branch": "Documents",
+      "cost": 1000000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "plot_sale_2"
+      ],
+      "catalogId": "plot_sale_3",
+      "toolId": "plot_sale_3",
+      "referenceUrl": "https://robrungame.com/items/land-plot-title-plot-sale-3/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "settlement_sale_1",
+      "name": "Settlement Title",
+      "branch": "Documents",
+      "cost": 100000,
+      "tier": 0,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "settlement_sale_1",
+      "toolId": "settlement_sale_1",
+      "referenceUrl": "https://robrungame.com/items/settlement-title-settlement-sale-1/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "settlement_sale_2",
+      "name": "Settlement Title",
+      "branch": "Documents",
+      "cost": 500000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "settlement_sale_1"
+      ],
+      "toolId": "settlement_sale_2",
+      "referenceUrl": "https://robrungame.com/items/settlement-title-settlement-sale-2/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "settlement_sale_3",
+      "name": "Settlement Title",
+      "branch": "Documents",
+      "cost": 2000000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "settlement_sale_2"
+      ],
+      "toolId": "settlement_sale_3",
+      "referenceUrl": "https://robrungame.com/items/settlement-title-settlement-sale-3/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "dp9_m1",
+      "name": "DP-9 Mk1",
+      "branch": "Weapons",
+      "cost": 0,
+      "tier": 0,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "dp9_m1",
+      "toolId": "dp9_m1",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "dp9_m2",
+      "name": "DP-9 Mk2",
+      "branch": "Weapons",
+      "cost": 25000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "dp9_m1"
+      ],
+      "catalogId": "weapon_dp9_mk2",
+      "toolId": "weapon_dp9_mk2",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "lbr44_m1",
+      "name": "LBR-44 Mk1",
+      "branch": "Weapons",
+      "cost": 100000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "dp9_m1"
+      ],
+      "catalogId": "lbr44_m1",
+      "toolId": "lbr44_m1",
+      "rarity": "Epic"
+    },
+    {
+      "id": "lbr44_m2",
+      "name": "LBR-44 Mk2",
+      "branch": "Weapons",
+      "cost": 200000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "lbr44_m1"
+      ],
+      "catalogId": "weapon_lbr44_mk2",
+      "toolId": "weapon_lbr44_mk2",
+      "rarity": "Epic"
+    },
+    {
+      "id": "vulture50_m1",
+      "name": "Vulture 50 Mk1",
+      "branch": "Weapons",
+      "cost": 300000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "lbr44_m1"
+      ],
+      "catalogId": "vulture_m1",
+      "toolId": "vulture_m1",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "vulture50_m2",
+      "name": "Vulture 50 Mk2",
+      "branch": "Weapons",
+      "cost": 600000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "vulture50_m1"
+      ],
+      "catalogId": "vulture_m2",
+      "toolId": "vulture_m2",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "harris500_m1",
+      "name": "Harris 500 Mk1",
+      "branch": "Weapons",
+      "cost": 15000,
+      "tier": 0,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "harris500_m1",
+      "toolId": "harris500_m1",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "harris500_m2",
+      "name": "Harris 500 Mk2",
+      "branch": "Weapons",
+      "cost": 30000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "harris500_m1"
+      ],
+      "catalogId": "harris500_m2",
+      "toolId": "harris500_m2",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "harris500_m3",
+      "name": "Harris 500 Mk3",
+      "branch": "Weapons",
+      "cost": 60000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "harris500_m2"
+      ],
+      "catalogId": "harris500_m3",
+      "toolId": "harris500_m3",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "ordr12_m1",
+      "name": "ORDR-12 Mk1",
+      "branch": "Weapons",
+      "cost": 160000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "harris500_m1"
+      ],
+      "catalogId": "ordr12_m1",
+      "toolId": "ordr12_m1",
+      "rarity": "Epic"
+    },
+    {
+      "id": "ordr12_m2",
+      "name": "ORDR-12 Mk2",
+      "branch": "Weapons",
+      "cost": 320000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "ordr12_m1"
+      ],
+      "catalogId": "ordr12_m2",
+      "toolId": "ordr12_m2",
+      "rarity": "Epic"
+    },
+    {
+      "id": "ordr12_m3",
+      "name": "ORDR-12 Mk3",
+      "branch": "Weapons",
+      "cost": 640000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "ordr12_m2"
+      ],
+      "catalogId": "ordr12_m3",
+      "toolId": "ordr12_m3",
+      "rarity": "Epic"
+    },
+    {
+      "id": "tag12k_m1",
+      "name": "TAG-12K Mk1",
+      "branch": "Weapons",
+      "cost": 400000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "ordr12_m1"
+      ],
+      "catalogId": "tag12_m1",
+      "toolId": "tag12_m1",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "tag12k_m2",
+      "name": "TAG-12K Mk2",
+      "branch": "Weapons",
+      "cost": 800000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "tag12k_m1"
+      ],
+      "catalogId": "weapon_tag12_mk2",
+      "toolId": "weapon_tag12_mk2",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "tag12k_m3",
+      "name": "TAG-12K Mk3",
+      "branch": "Weapons",
+      "cost": 1600000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "tag12k_m2"
+      ],
+      "catalogId": "weapon_tag12_mk3",
+      "toolId": "weapon_tag12_mk3",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "mc10_m1",
+      "name": "MC-10 Mk1",
+      "branch": "Weapons",
+      "cost": 15000,
+      "tier": 0,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "mc10_m1",
+      "toolId": "mc10_m1",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "mc10_m2",
+      "name": "MC-10 Mk2",
+      "branch": "Weapons",
+      "cost": 30000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "mc10_m1"
+      ],
+      "catalogId": "mc10_m2",
+      "toolId": "mc10_m2",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "mc10_m3",
+      "name": "MC-10 Mk3",
+      "branch": "Weapons",
+      "cost": 60000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "mc10_m2"
+      ],
+      "catalogId": "mc10_m3",
+      "toolId": "mc10_m3",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "jp7_m1",
+      "name": "JP-7 Mk1",
+      "branch": "Weapons",
+      "cost": 160000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "mc10_m1"
+      ],
+      "catalogId": "jp7_m1",
+      "toolId": "jp7_m1",
+      "rarity": "Epic"
+    },
+    {
+      "id": "jp7_m2",
+      "name": "JP-7 Mk2",
+      "branch": "Weapons",
+      "cost": 320000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "jp7_m1"
+      ],
+      "catalogId": "jp7_m2",
+      "toolId": "jp7_m2",
+      "rarity": "Epic"
+    },
+    {
+      "id": "jp7_m3",
+      "name": "JP-7 Mk3",
+      "branch": "Weapons",
+      "cost": 640000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "jp7_m2"
+      ],
+      "catalogId": "jp7_m3",
+      "toolId": "jp7_m3",
+      "rarity": "Epic"
+    },
+    {
+      "id": "apscalar_m1",
+      "name": "AP Scalar Mk1",
+      "branch": "Weapons",
+      "cost": 400000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "jp7_m1"
+      ],
+      "catalogId": "apscalar_m1",
+      "toolId": "apscalar_m1",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "apscalar_m2",
+      "name": "AP Scalar Mk2",
+      "branch": "Weapons",
+      "cost": 800000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "apscalar_m1"
+      ],
+      "catalogId": "apscalar_m2",
+      "toolId": "apscalar_m2",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "apscalar_m3",
+      "name": "AP Scalar Mk3",
+      "branch": "Weapons",
+      "cost": 1600000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "apscalar_m2"
+      ],
+      "catalogId": "apscalar_m3",
+      "toolId": "apscalar_m3",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "kl545_m1",
+      "name": "KL-545 Mk1",
+      "branch": "Weapons",
+      "cost": 25000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "kl545_m1",
+      "toolId": "kl545_m1",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "kl545_m2",
+      "name": "KL-545 Mk2",
+      "branch": "Weapons",
+      "cost": 50000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "kl545_m1"
+      ],
+      "catalogId": "kl545_m2",
+      "toolId": "kl545_m2",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "kl545_m3",
+      "name": "KL-545 Mk3",
+      "branch": "Weapons",
+      "cost": 100000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "kl545_m2"
+      ],
+      "catalogId": "kl545_m3",
+      "toolId": "kl545_m3",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "rc556_m1",
+      "name": "RC 5.56 Mk1",
+      "branch": "Weapons",
+      "cost": 200000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "kl545_m1"
+      ],
+      "catalogId": "rc556_m1",
+      "toolId": "rc556_m1",
+      "rarity": "Epic"
+    },
+    {
+      "id": "rc556_m2",
+      "name": "RC 5.56 Mk2",
+      "branch": "Weapons",
+      "cost": 400000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "rc556_m1"
+      ],
+      "catalogId": "rc556_m2",
+      "toolId": "rc556_m2",
+      "rarity": "Epic"
+    },
+    {
+      "id": "rc556_m3",
+      "name": "RC 5.56 Mk3",
+      "branch": "Weapons",
+      "cost": 800000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "rc556_m2"
+      ],
+      "catalogId": "rc556_m3",
+      "toolId": "rc556_m3",
+      "rarity": "Epic"
+    },
+    {
+      "id": "srreaper_m1",
+      "name": "SR Reaper Mk1",
+      "branch": "Weapons",
+      "cost": 400000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "rc556_m1"
+      ],
+      "catalogId": "srreaper_m1",
+      "toolId": "srreaper_m1",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "srreaper_m2",
+      "name": "SR Reaper Mk2",
+      "branch": "Weapons",
+      "cost": 800000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "srreaper_m1"
+      ],
+      "catalogId": "srreaper_m2",
+      "toolId": "srreaper_m2",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "srreaper_m3",
+      "name": "SR Reaper Mk3",
+      "branch": "Weapons",
+      "cost": 1600000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "srreaper_m2"
+      ],
+      "catalogId": "srreaper_m3",
+      "toolId": "srreaper_m3",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "backpack_2",
+      "name": "Sports Bag",
+      "branch": "Gear",
+      "cost": 5000,
+      "tier": 0,
+      "years": 0,
+      "prerequisites": [],
+      "toolId": "backpack_2",
+      "referenceUrl": "https://robrungame.com/items/sports-bag-backpack-2/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "backpack_3",
+      "name": "Sports Bag",
+      "branch": "Gear",
+      "cost": 35000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "backpack_2"
+      ],
+      "toolId": "backpack_3",
+      "referenceUrl": "https://robrungame.com/items/sports-bag-backpack-3/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "backpack_4",
+      "name": "Sports Bag",
+      "branch": "Gear",
+      "cost": 150000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "backpack_3"
+      ],
+      "toolId": "backpack_4",
+      "referenceUrl": "https://robrungame.com/items/sports-bag-backpack-4/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "flash_grenade_1",
+      "name": "Flash Grenade",
+      "branch": "Gear",
+      "cost": 25000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "belt_2"
+      ],
+      "catalogId": "flash_grenade_1",
+      "toolId": "flash_grenade_1",
+      "referenceUrl": "https://robrungame.com/items/flash-grenade/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "vest1_m1",
+      "name": "Light Body Armor",
+      "branch": "Gear",
+      "cost": 5000,
+      "tier": 0,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "vest1_m1",
+      "toolId": "vest1_m1",
+      "referenceUrl": "https://robrungame.com/items/light-body-armor/",
+      "rarity": "Common"
+    },
+    {
+      "id": "vest2_m1",
+      "name": "Medium Body Armor",
+      "branch": "Gear",
+      "cost": 15000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "vest1_m1"
+      ],
+      "catalogId": "vest2_m1",
+      "toolId": "vest2_m1",
+      "referenceUrl": "https://robrungame.com/items/medium-body-armor/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "vest3_m1",
+      "name": "Assault Body Armor",
+      "branch": "Gear",
+      "cost": 250000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "vest2_m1"
+      ],
+      "catalogId": "vest3_m1",
+      "toolId": "vest3_m1",
+      "referenceUrl": "https://robrungame.com/items/assault-body-armor/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "vest4_m1",
+      "name": "Heavy Body Armor",
+      "branch": "Gear",
+      "cost": 500000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "vest3_m1"
+      ],
+      "catalogId": "vest4_m1",
+      "toolId": "vest4_m1",
+      "referenceUrl": "https://robrungame.com/items/heavy-body-armor/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "armor_plate_1",
+      "name": "Steel Plate",
+      "branch": "Gear",
+      "cost": 5000,
+      "tier": 0,
+      "years": 0,
+      "prerequisites": [
+        "vest1_m1"
+      ],
+      "catalogId": "armor_plate_1",
+      "toolId": "armor_plate_1",
+      "referenceUrl": "https://robrungame.com/items/steel-plate-armor-plate-1/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "armor_plate_2",
+      "name": "Steel Plate",
+      "branch": "Gear",
+      "cost": 100000,
+      "tier": 3,
+      "years": 225,
+      "prerequisites": [
+        "armor_plate_1"
+      ],
+      "toolId": "armor_plate_2",
+      "referenceUrl": "https://robrungame.com/items/steel-plate-armor-plate-2/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "belt_1",
+      "name": "Versatile Pouch",
+      "branch": "Gear",
+      "cost": 5000,
+      "tier": 0,
+      "years": 0,
+      "prerequisites": [],
+      "toolId": "belt_1",
+      "referenceUrl": "https://robrungame.com/items/versatile-pouch-belt-1/",
+      "rarity": "Common"
+    },
+    {
+      "id": "belt_2",
+      "name": "Versatile Pouch",
+      "branch": "Gear",
+      "cost": 10000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "belt_1"
+      ],
+      "toolId": "belt_2",
+      "referenceUrl": "https://robrungame.com/items/versatile-pouch-belt-2/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "belt_3",
+      "name": "Versatile Pouch",
+      "branch": "Gear",
+      "cost": 25000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "belt_2"
+      ],
+      "toolId": "belt_3",
+      "referenceUrl": "https://robrungame.com/items/versatile-pouch-belt-3/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "belt_4",
+      "name": "Versatile Pouch",
+      "branch": "Gear",
+      "cost": 50000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "belt_3"
+      ],
+      "toolId": "belt_4",
+      "referenceUrl": "https://robrungame.com/items/versatile-pouch-belt-4/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "afak_1",
+      "name": "AFAK",
+      "branch": "Gear",
+      "cost": 5000,
+      "tier": 1,
+      "years": 5,
+      "prerequisites": [
+        "painkiller_1"
+      ],
+      "catalogId": "afak_1",
+      "toolId": "afak_1",
+      "referenceUrl": "https://robrungame.com/items/afak/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "painkiller_1",
+      "name": "Painkillers",
+      "branch": "Gear",
+      "cost": 10000,
+      "tier": 0,
+      "years": 0,
+      "prerequisites": [
+        "belt_1"
+      ],
+      "catalogId": "painkiller_1",
+      "toolId": "painkiller_1",
+      "referenceUrl": "https://robrungame.com/items/painkillers-painkiller-1/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "painkiller_2",
+      "name": "Painkillers",
+      "branch": "Gear",
+      "cost": 20000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "painkiller_1"
+      ],
+      "toolId": "painkiller_2",
+      "referenceUrl": "https://robrungame.com/items/painkillers-painkiller-2/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "injector_1",
+      "name": "Injector",
+      "branch": "Gear",
+      "cost": 25000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "painkiller_2"
+      ],
+      "catalogId": "injector_1",
+      "toolId": "injector_1",
+      "referenceUrl": "https://robrungame.com/items/injector-injector-1/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "injector_2",
+      "name": "Injector",
+      "branch": "Gear",
+      "cost": 50000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "injector_1"
+      ],
+      "toolId": "injector_2",
+      "referenceUrl": "https://robrungame.com/items/injector-injector-2/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "home_1",
+      "name": "Trailer",
+      "branch": "Construction",
+      "cost": 0,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "home_1",
+      "toolId": "home_1",
+      "referenceUrl": "https://robrungame.com/items/trailer/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "home_2",
+      "name": "Small House",
+      "branch": "Construction",
+      "cost": 200000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "home_1"
+      ],
+      "catalogId": "home_2",
+      "toolId": "home_2",
+      "referenceUrl": "https://robrungame.com/items/small-house/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "wall_2",
+      "name": "Mesh Fence",
+      "branch": "Construction",
+      "cost": 25000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "wall_2",
+      "toolId": "wall_2",
+      "referenceUrl": "https://robrungame.com/items/mesh-fence/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "wall_3",
+      "name": "Metal Fence",
+      "branch": "Construction",
+      "cost": 100000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "wall_2"
+      ],
+      "catalogId": "wall_3",
+      "toolId": "wall_3",
+      "referenceUrl": "https://robrungame.com/items/metal-fence/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "wall_4",
+      "name": "Concrete Fence",
+      "branch": "Construction",
+      "cost": 200000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "wall_3"
+      ],
+      "catalogId": "wall_4",
+      "toolId": "wall_4",
+      "referenceUrl": "https://robrungame.com/items/concrete-fence/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "defense_module_1",
+      "name": "Electronic Fuse",
+      "branch": "Construction",
+      "cost": 10000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "defense_module_1",
+      "toolId": "defense_module_1",
+      "referenceUrl": "https://robrungame.com/items/electronic-fuse-defense-module-1/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "defense_module_2",
+      "name": "Electronic Fuse",
+      "branch": "Construction",
+      "cost": 150000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "defense_module_1"
+      ],
+      "catalogId": "defense_module_2",
+      "toolId": "defense_module_2",
+      "referenceUrl": "https://robrungame.com/items/electronic-fuse-defense-module-2/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "defense_module_3",
+      "name": "Electronic Fuse",
+      "branch": "Construction",
+      "cost": 500000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "defense_module_2"
+      ],
+      "toolId": "defense_module_3",
+      "referenceUrl": "https://robrungame.com/items/electronic-fuse-defense-module-3/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "clan_alarm_1",
+      "name": "Alarm System",
+      "branch": "Construction",
+      "cost": 50000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "personal_alarm_1"
+      ],
+      "catalogId": "clan_alarm_1",
+      "toolId": "clan_alarm_1",
+      "referenceUrl": "https://robrungame.com/items/alarm-system-clan-alarm-1/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "location_alarm_1",
+      "name": "Alarm System",
+      "branch": "Construction",
+      "cost": 15000,
+      "tier": 1,
+      "years": 105,
+      "prerequisites": [
+        "defense_module_1"
+      ],
+      "catalogId": "location_alarm_1",
+      "toolId": "location_alarm_1",
+      "referenceUrl": "https://robrungame.com/items/alarm-system-location-alarm-1/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "personal_alarm_1",
+      "name": "Alarm System",
+      "branch": "Construction",
+      "cost": 25000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "defense_module_1"
+      ],
+      "catalogId": "personal_alarm_1",
+      "toolId": "personal_alarm_1",
+      "referenceUrl": "https://robrungame.com/items/alarm-system-personal-alarm-1/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "money_workbench_speedup_1",
+      "name": "Banknote Counter",
+      "branch": "Furnishings",
+      "cost": 10000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "money_workbench_speedup_1",
+      "toolId": "money_workbench_speedup_1",
+      "referenceUrl": "https://robrungame.com/items/banknote-counter-money-workbench-speedup-1/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "money_workbench_speedup_2",
+      "name": "Banknote Counter",
+      "branch": "Furnishings",
+      "cost": 50000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "money_workbench_speedup_1"
+      ],
+      "toolId": "money_workbench_speedup_2",
+      "referenceUrl": "https://robrungame.com/items/banknote-counter-money-workbench-speedup-2/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "money_workbench_speedup_3",
+      "name": "Banknote Counter",
+      "branch": "Furnishings",
+      "cost": 150000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "money_workbench_speedup_2"
+      ],
+      "toolId": "money_workbench_speedup_3",
+      "referenceUrl": "https://robrungame.com/items/banknote-counter-money-workbench-speedup-3/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "collection_upgrade_1",
+      "name": "Additional Collection",
+      "branch": "Furnishings",
+      "cost": 25000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "collection_table"
+      ],
+      "catalogId": "collection_upgrade_1",
+      "toolId": "collection_upgrade_1",
+      "referenceUrl": "https://robrungame.com/items/additional-collection/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "collection_upgrade_2",
+      "name": "Special Collection",
+      "branch": "Furnishings",
+      "cost": 50000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "collection_upgrade_1"
+      ],
+      "catalogId": "collection_upgrade_2",
+      "toolId": "collection_upgrade_2",
+      "referenceUrl": "https://robrungame.com/items/special-collection/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "collection_upgrade_3",
+      "name": "Unique Collection",
+      "branch": "Furnishings",
+      "cost": 100000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "collection_upgrade_2"
+      ],
+      "catalogId": "collection_upgrade_3",
+      "toolId": "collection_upgrade_3",
+      "referenceUrl": "https://robrungame.com/items/unique-collection/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "cargo_workbench_1",
+      "name": "Cargo Workbench",
+      "branch": "Furnishings",
+      "cost": 5000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [],
+      "toolId": "cargo_workbench_1",
+      "referenceUrl": "https://robrungame.com/items/cargo-workbench/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "cargo_workbench_slot_1",
+      "name": "Bench Vise",
+      "branch": "Furnishings",
+      "cost": 100000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "cargo_workbench_circular_saw_1"
+      ],
+      "catalogId": "cargo_open_workbench_slot_1",
+      "toolId": "cargo_open_workbench_slot_1",
+      "referenceUrl": "https://robrungame.com/items/bench-vise/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "cargo_workbench_toolbox_1",
+      "name": "Locksmith Tools",
+      "branch": "Furnishings",
+      "cost": 20000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "cargo_workbench_1"
+      ],
+      "catalogId": "cargo_open_workbench_toolbox_1",
+      "toolId": "cargo_open_workbench_toolbox_1",
+      "referenceUrl": "https://robrungame.com/items/locksmith-tools/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "cargo_workbench_circular_saw_1",
+      "name": "Cargo Saw",
+      "branch": "Furnishings",
+      "cost": 45000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "cargo_workbench_toolbox_1"
+      ],
+      "catalogId": "cargo_open_workbench_circular_saw_1",
+      "toolId": "cargo_open_workbench_circular_saw_1",
+      "referenceUrl": "https://robrungame.com/items/cargo-saw/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "cargo_exchange_workbench_1",
+      "name": "Contraband Workbench",
+      "branch": "Furnishings",
+      "cost": 20000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "cargo_exchange_workbench_1",
+      "toolId": "cargo_exchange_workbench_1",
+      "referenceUrl": "https://robrungame.com/items/contraband-workbench/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "cargo_exchange_workbench_additional_slot_upgrade",
+      "name": "Tool Box",
+      "branch": "Furnishings",
+      "cost": 150000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "cargo_exchange_workbench_1"
+      ],
+      "toolId": "cargo_exchange_workbench_additional_slot_upgrade",
+      "referenceUrl": "https://robrungame.com/items/tool-box-cargo-exchange-workbench-additional-slot-upgrade/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "cargo_exchange_workbench_additional_double_slot_upgrade",
+      "name": "Tool Box",
+      "branch": "Furnishings",
+      "cost": 300000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "cargo_exchange_workbench_additional_slot_upgrade"
+      ],
+      "toolId": "cargo_exchange_workbench_additional_double_slot_upgrade",
+      "referenceUrl": "https://robrungame.com/items/tool-box-cargo-exchange-workbench-additional-double-slot-upgrade/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "cargo_exchange_workbench_speedup_upgrade_1",
+      "name": "Label Printer",
+      "branch": "Furnishings",
+      "cost": 15000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "cargo_exchange_workbench_1"
+      ],
+      "catalogId": "cargo_exchange_workbench_speedup_upgrade_1",
+      "toolId": "cargo_exchange_workbench_speedup_upgrade_1",
+      "referenceUrl": "https://robrungame.com/items/label-printer-cargo-exchange-workbench-speedup-upgrade-1/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "cargo_exchange_workbench_speedup_upgrade_2",
+      "name": "Label Printer",
+      "branch": "Furnishings",
+      "cost": 75000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "cargo_exchange_workbench_speedup_upgrade_1"
+      ],
+      "toolId": "cargo_exchange_workbench_speedup_upgrade_2",
+      "referenceUrl": "https://robrungame.com/items/label-printer-cargo-exchange-workbench-speedup-upgrade-2/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "first_aid_cabinet_1",
+      "name": "First Aid Cabinet",
+      "branch": "Furnishings",
+      "cost": 5000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "first_aid_cabinet_1",
+      "toolId": "first_aid_cabinet_1",
+      "referenceUrl": "https://robrungame.com/items/first-aid-cabinet/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "storage_4",
+      "name": "Small Nightstand",
+      "branch": "Furnishings",
+      "cost": 15000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "storage_4",
+      "toolId": "storage_4",
+      "referenceUrl": "https://robrungame.com/items/small-nightstand/",
+      "rarity": "Common"
+    },
+    {
+      "id": "storage_1",
+      "name": "Small Safe",
+      "branch": "Furnishings",
+      "cost": 50000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "storage_4"
+      ],
+      "catalogId": "storage_1",
+      "toolId": "storage_1",
+      "referenceUrl": "https://robrungame.com/items/small-safe/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "storage_2",
+      "name": "Medium Safe",
+      "branch": "Furnishings",
+      "cost": 100000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "storage_1"
+      ],
+      "catalogId": "storage_2",
+      "toolId": "storage_2",
+      "referenceUrl": "https://robrungame.com/items/medium-safe/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "storage_3",
+      "name": "Large Safe",
+      "branch": "Furnishings",
+      "cost": 150000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "storage_2"
+      ],
+      "catalogId": "storage_3",
+      "toolId": "storage_3",
+      "referenceUrl": "https://robrungame.com/items/large-safe/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "storage_5",
+      "name": "Medium Nightstand",
+      "branch": "Furnishings",
+      "cost": 30000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "storage_4"
+      ],
+      "catalogId": "storage_5",
+      "toolId": "storage_5",
+      "referenceUrl": "https://robrungame.com/items/medium-nightstand/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "storage_6",
+      "name": "Large Nightstand",
+      "branch": "Furnishings",
+      "cost": 50000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "storage_5"
+      ],
+      "catalogId": "storage_6",
+      "toolId": "storage_6",
+      "referenceUrl": "https://robrungame.com/items/large-nightstand/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "shelving_1",
+      "name": "Small Rack",
+      "branch": "Furnishings",
+      "cost": 12000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "shelving_1",
+      "toolId": "shelving_1",
+      "referenceUrl": "https://robrungame.com/items/small-rack/",
+      "rarity": "Common"
+    },
+    {
+      "id": "shelving_2",
+      "name": "Medium Rack",
+      "branch": "Furnishings",
+      "cost": 25000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "shelving_1"
+      ],
+      "catalogId": "shelving_2",
+      "toolId": "shelving_2",
+      "referenceUrl": "https://robrungame.com/items/medium-rack/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "shelving_3",
+      "name": "Large Rack",
+      "branch": "Furnishings",
+      "cost": 45000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "shelving_2"
+      ],
+      "catalogId": "shelving_3",
+      "toolId": "shelving_3",
+      "referenceUrl": "https://robrungame.com/items/large-rack/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "shelving_4",
+      "name": "Small Security Cabinet",
+      "branch": "Furnishings",
+      "cost": 40000,
+      "tier": 1,
+      "years": 30,
+      "prerequisites": [
+        "shelving_1"
+      ],
+      "catalogId": "shelving_4",
+      "toolId": "shelving_4",
+      "referenceUrl": "https://robrungame.com/items/small-security-cabinet/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "shelving_5",
+      "name": "Medium Security Cabinet",
+      "branch": "Furnishings",
+      "cost": 90000,
+      "tier": 2,
+      "years": 140,
+      "prerequisites": [
+        "shelving_4"
+      ],
+      "catalogId": "shelving_5",
+      "toolId": "shelving_5",
+      "referenceUrl": "https://robrungame.com/items/medium-security-cabinet/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "shelving_6",
+      "name": "Large Security Cabinet",
+      "branch": "Furnishings",
+      "cost": 130000,
+      "tier": 3,
+      "years": 500,
+      "prerequisites": [
+        "shelving_5"
+      ],
+      "catalogId": "shelving_6",
+      "toolId": "shelving_6",
+      "referenceUrl": "https://robrungame.com/items/large-security-cabinet/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "car_lift_1",
+      "name": "Car Lift",
+      "branch": "Construction",
+      "cost": 5000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "watchtower_1",
+      "toolId": "watchtower_1",
+      "referenceUrl": "https://robrungame.com/items/car-lift/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "car_garage_1",
+      "name": "Car Garage",
+      "branch": "Construction",
+      "cost": 10000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "car_lift_1"
+      ],
+      "catalogId": "car_garage_1",
+      "toolId": "car_garage_1",
+      "referenceUrl": "https://robrungame.com/items/car-garage/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "car_garage_2",
+      "name": "Large Car Garage",
+      "branch": "Construction",
+      "cost": 40000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "car_garage_1"
+      ],
+      "catalogId": "car_garage_2",
+      "toolId": "car_garage_2",
+      "referenceUrl": "https://robrungame.com/items/large-car-garage/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "helicopter_garage_1",
+      "name": "Helipad",
+      "branch": "Construction",
+      "cost": 200000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "car_garage_2"
+      ],
+      "catalogId": "helicopter_garage_1",
+      "toolId": "helicopter_garage_1",
+      "referenceUrl": "https://robrungame.com/items/helipad/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "workshop_building_1",
+      "name": "Workshop",
+      "branch": "Construction",
+      "cost": 125000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "car_lift_1"
+      ],
+      "catalogId": "workshop_building_1",
+      "toolId": "workshop_building_1",
+      "referenceUrl": "https://robrungame.com/items/workshop/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "storage_building_1",
+      "name": "Warehouse",
+      "branch": "Construction",
+      "cost": 130000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "workshop_building_1"
+      ],
+      "catalogId": "storage_building_1",
+      "toolId": "storage_building_1",
+      "referenceUrl": "https://robrungame.com/items/warehouse-storage-building-1/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "cargo_manifest_2_cumulative",
+      "name": "Cargo Sheet",
+      "branch": "Gadgets",
+      "cost": 50000,
+      "tier": 2,
+      "years": 410,
+      "prerequisites": [
+        "action_camera_1_cumulative"
+      ],
+      "toolId": "cargo_manifest_2_cumulative",
+      "referenceUrl": "https://robrungame.com/items/cargo-sheet-cargo-manifest-2-cumulative/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "narco_farm_1",
+      "name": "Grow Room",
+      "branch": "Production",
+      "cost": 150000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "narco_farm_1",
+      "toolId": "narco_farm_1",
+      "referenceUrl": "https://robrungame.com/items/grow-room/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "cargo_charge_workbench_garden_bed",
+      "name": "Grow Table",
+      "branch": "Production",
+      "cost": 30000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "narco_farm_1"
+      ],
+      "catalogId": "cargo_charge_workbench_garden_bed",
+      "toolId": "cargo_charge_workbench_garden_bed",
+      "referenceUrl": "https://robrungame.com/items/grow-table/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "fan_1",
+      "name": "Fan",
+      "branch": "Production",
+      "cost": 100000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "cargo_charge_workbench_garden_bed"
+      ],
+      "catalogId": "fan_1",
+      "toolId": "fan_1",
+      "referenceUrl": "https://robrungame.com/items/fan/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "water_pump_2",
+      "name": "Water Pump",
+      "branch": "Production",
+      "cost": 200000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "fan_1"
+      ],
+      "catalogId": "water_pump_2",
+      "toolId": "water_pump_2",
+      "referenceUrl": "https://robrungame.com/items/water-pump/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "uv_lamp_3",
+      "name": "UV Lamp",
+      "branch": "Production",
+      "cost": 500000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "water_pump_2"
+      ],
+      "catalogId": "uv_lamp_3",
+      "toolId": "uv_lamp_3",
+      "referenceUrl": "https://robrungame.com/items/uv-lamp/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "meth_lab_1",
+      "name": "Chemical Laboratory",
+      "branch": "Production",
+      "cost": 160000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "meth_lab_1",
+      "toolId": "meth_lab_1",
+      "referenceUrl": "https://robrungame.com/items/chemical-laboratory/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "cargo_workbench_lab_table_1",
+      "name": "Lab Table",
+      "branch": "Production",
+      "cost": 10000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "meth_lab_1"
+      ],
+      "catalogId": "cargo_open_workbench_lab_table_1",
+      "toolId": "cargo_open_workbench_lab_table_1",
+      "referenceUrl": "https://robrungame.com/items/lab-table/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "cargo_open_workbench_upgrade_additional_slot_2",
+      "name": "Laboratory Scales",
+      "branch": "Production",
+      "cost": 15000,
+      "tier": 2,
+      "years": 335,
+      "prerequisites": [
+        "cargo_workbench_lab_table_1"
+      ],
+      "catalogId": "lab_slot_1",
+      "toolId": "lab_slot_1",
+      "referenceUrl": "https://robrungame.com/items/laboratory-scales/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "cargo_production_workbench_1",
+      "name": "Chemical Reactor",
+      "branch": "Production",
+      "cost": 20000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "meth_lab_1"
+      ],
+      "catalogId": "item_cargo_production_workbench_1",
+      "toolId": "cargo_production_workbench_1",
+      "referenceUrl": "https://robrungame.com/items/chemical-reactor-cargo-production-workbench-1/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "cargo_production_workbench_2",
+      "name": "Chemical Reactor",
+      "branch": "Production",
+      "cost": 150000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "cargo_production_workbench_1"
+      ],
+      "catalogId": "item_cargo_production_workbench_2",
+      "toolId": "cargo_production_workbench_2",
+      "referenceUrl": "https://robrungame.com/items/chemical-reactor-cargo-production-workbench-2/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "cargo_production_workbench_3",
+      "name": "Chemical Reactor",
+      "branch": "Production",
+      "cost": 350000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "cargo_production_workbench_2"
+      ],
+      "catalogId": "item_cargo_production_workbench_3",
+      "toolId": "cargo_production_workbench_3",
+      "referenceUrl": "https://robrungame.com/items/chemical-reactor-cargo-production-workbench-3/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "cargo_production_workbench_upgrade_engine_1",
+      "name": "Industrial Engine",
+      "branch": "Production",
+      "cost": 10000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "cargo_production_workbench_1"
+      ],
+      "catalogId": "item_cargo_production_workbench_upgrade_engine_1",
+      "toolId": "cargo_production_workbench_upgrade_engine_1",
+      "referenceUrl": "https://robrungame.com/items/industrial-engine/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "cargo_production_workbench_upgrade_thermometer_1",
+      "name": "Industrial Thermometer",
+      "branch": "Production",
+      "cost": 50000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "cargo_production_workbench_upgrade_engine_1"
+      ],
+      "catalogId": "item_cargo_production_workbench_upgrade_thermometer_1",
+      "toolId": "cargo_production_workbench_upgrade_thermometer_1",
+      "referenceUrl": "https://robrungame.com/items/industrial-thermometer/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "cargoproductionworkbenchupgradeconverter1",
+      "name": "Chemical Converter",
+      "branch": "Production",
+      "cost": 150000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "cargo_production_workbench_upgrade_thermometer_1"
+      ],
+      "catalogId": "item_cargo_production_workbench_upgrade_converter_1",
+      "toolId": "cargo_production_workbench_upgrade_converter_1",
+      "referenceUrl": "https://robrungame.com/items/chemical-converter/"
+    },
+    {
+      "id": "cargo_charge_workbench_lab_freezer_1",
+      "name": "Industrial Freezer",
+      "branch": "Production",
+      "cost": 15000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [
+        "cargo_production_workbench_1"
+      ],
+      "catalogId": "cargo_charge_workbench_lab_freezer_1",
+      "toolId": "cargo_charge_workbench_lab_freezer_1",
+      "referenceUrl": "https://robrungame.com/items/industrial-freezer-cargo-charge-workbench-lab-freezer-1/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "cargo_charge_workbench_lab_freezer_2",
+      "name": "Industrial Freezer",
+      "branch": "Production",
+      "cost": 30000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "cargo_charge_workbench_lab_freezer_1"
+      ],
+      "catalogId": "cargo_charge_workbench_lab_freezer_2",
+      "toolId": "cargo_charge_workbench_lab_freezer_2",
+      "referenceUrl": "https://robrungame.com/items/industrial-freezer-cargo-charge-workbench-lab-freezer-2/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "cargo_charge_workbench_lab_freezer_3",
+      "name": "Industrial Freezer",
+      "branch": "Production",
+      "cost": 100000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "cargo_charge_workbench_lab_freezer_2"
+      ],
+      "catalogId": "cargo_charge_workbench_lab_freezer_3",
+      "toolId": "cargo_charge_workbench_lab_freezer_3",
+      "referenceUrl": "https://robrungame.com/items/industrial-freezer-cargo-charge-workbench-lab-freezer-3/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "cargo_charge_workbench_upgrade_evaporator_1",
+      "name": "Improved Evaporator",
+      "branch": "Production",
+      "cost": 40000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "cargo_charge_workbench_lab_freezer_1"
+      ],
+      "catalogId": "lab_speed_1",
+      "toolId": "cargo_charge_workbench_upgrade_evaporator_1",
+      "referenceUrl": "https://robrungame.com/items/improved-evaporator/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "cargo_charge_workbench_upgrade_refrigerant_1",
+      "name": "Quality Refrigerant",
+      "branch": "Production",
+      "cost": 100000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "cargo_charge_workbench_upgrade_evaporator_1"
+      ],
+      "catalogId": "lab_speed_2",
+      "toolId": "lab_speed_2",
+      "referenceUrl": "https://robrungame.com/items/quality-refrigerant/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "action_camera_2_cumulative",
+      "name": "Action Camera",
+      "branch": "Gadgets",
+      "cost": 35000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "action_camera_1_cumulative"
+      ],
+      "toolId": "action_camera_2_cumulative",
+      "referenceUrl": "https://robrungame.com/items/action-camera-action-camera-2-cumulative/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "action_camera_3_cumulative",
+      "name": "Action Camera",
+      "branch": "Gadgets",
+      "cost": 80000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "action_camera_2_cumulative"
+      ],
+      "toolId": "action_camera_3_cumulative",
+      "referenceUrl": "https://robrungame.com/items/action-camera-action-camera-3-cumulative/",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "collection_table",
+      "name": "Collection Table",
+      "branch": "Furnishings",
+      "cost": 5000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [],
+      "catalogId": "collection_table",
+      "toolId": "collection_table",
+      "referenceUrl": "https://robrungame.com/items/collection-table/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "cb45_m1",
+      "name": "CB45 Mk1",
+      "branch": "Weapons",
+      "cost": 15000,
+      "tier": 1,
+      "years": 15,
+      "prerequisites": [
+        "mc10_m1"
+      ],
+      "catalogId": "cb45_m1",
+      "toolId": "cb45_m1",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "cb45_m2",
+      "name": "CB45 Mk2",
+      "branch": "Weapons",
+      "cost": 30000,
+      "tier": 1,
+      "years": 25,
+      "prerequisites": [
+        "cb45_m1"
+      ],
+      "catalogId": "cb45_m2",
+      "toolId": "cb45_m2",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "cb45_m3",
+      "name": "CB45 Mk3",
+      "branch": "Weapons",
+      "cost": 60000,
+      "tier": 2,
+      "years": 35,
+      "prerequisites": [
+        "cb45_m2"
+      ],
+      "catalogId": "cb45_m3",
+      "toolId": "cb45_m3",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "starh_m1",
+      "name": "STAR-H Mk1",
+      "branch": "Weapons",
+      "cost": 100000,
+      "tier": 2,
+      "years": 180,
+      "prerequisites": [
+        "kl545_m1"
+      ],
+      "catalogId": "starh_m1",
+      "toolId": "starh_m1",
+      "rarity": "Epic"
+    },
+    {
+      "id": "starh_m2",
+      "name": "STAR-H Mk2",
+      "branch": "Weapons",
+      "cost": 200000,
+      "tier": 2,
+      "years": 190,
+      "prerequisites": [
+        "starh_m1"
+      ],
+      "catalogId": "starh_m2",
+      "toolId": "starh_m2",
+      "rarity": "Epic"
+    },
+    {
+      "id": "starh_m3",
+      "name": "STAR-H Mk3",
+      "branch": "Weapons",
+      "cost": 400000,
+      "tier": 3,
+      "years": 200,
+      "prerequisites": [
+        "starh_m2"
+      ],
+      "catalogId": "starh_m3",
+      "toolId": "starh_m3",
+      "rarity": "Epic"
+    },
+    {
+      "id": "drm14_m1",
+      "name": "DRM-14 Mk1",
+      "branch": "Weapons",
+      "cost": 200000,
+      "tier": 3,
+      "years": 950,
+      "prerequisites": [
+        "rc556_m1"
+      ],
+      "catalogId": "drm14_m1",
+      "toolId": "drm14_m1",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "drm14_m2",
+      "name": "DRM-14 Mk2",
+      "branch": "Weapons",
+      "cost": 400000,
+      "tier": 3,
+      "years": 975,
+      "prerequisites": [
+        "drm14_m1"
+      ],
+      "catalogId": "weapon_drm14_mk2",
+      "toolId": "weapon_drm14_mk2",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "drm14_m3",
+      "name": "DRM-14 Mk3",
+      "branch": "Weapons",
+      "cost": 800000,
+      "tier": 3,
+      "years": 1000,
+      "prerequisites": [
+        "drm14_m2"
+      ],
+      "catalogId": "weapon_drm14_mk3",
+      "toolId": "weapon_drm14_mk3",
+      "rarity": "Legendary"
+    },
+    {
+      "id": "police_radio_1",
+      "name": "Police Radio",
+      "branch": "Gadgets",
+      "cost": 25000,
+      "tier": 2,
+      "years": 60,
+      "prerequisites": [],
+      "catalogId": "police_radio_1",
+      "toolId": "police_radio_1",
+      "referenceUrl": "https://robrungame.com/items/police-radio-police-radio-1/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "police_badge_1",
+      "name": "Sergeant's Badge",
+      "branch": "Documents",
+      "cost": 30000,
+      "tier": 1,
+      "years": 0,
+      "prerequisites": [],
+      "toolId": "police_badge_1",
+      "referenceUrl": "https://robrungame.com/items/sergeant-s-badge/",
+      "rarity": "Uncommon"
+    },
+    {
+      "id": "police_badge_2",
+      "name": "Lieutenant's Badge",
+      "branch": "Documents",
+      "cost": 200000,
+      "tier": 2,
+      "years": 0,
+      "prerequisites": [
+        "police_badge_1"
+      ],
+      "toolId": "police_badge_2",
+      "referenceUrl": "https://robrungame.com/items/lieutenant-s-badge/",
+      "rarity": "Epic"
+    },
+    {
+      "id": "police_badge_3",
+      "name": "Captain's Badge",
+      "branch": "Documents",
+      "cost": 500000,
+      "tier": 3,
+      "years": 0,
+      "prerequisites": [
+        "police_badge_2"
+      ],
+      "toolId": "police_badge_3",
+      "referenceUrl": "https://robrungame.com/items/captain-s-badge/",
+      "rarity": "Legendary"
+    }
+  ]
+}

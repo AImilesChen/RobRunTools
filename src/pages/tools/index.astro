@@ -51,6 +51,10 @@ const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemL
     <div class="tools-copy"><p class="tools-tag">{t.tag}</p><h3>{t.name}</h3><p class="tools-description">{t.text}</p><p class="tools-facts">{t.facts}</p><a class="btn" href={t.href}>{t.action} ↗</a></div>
    </article>)}</div>
    <p class="sr-only" role="status" aria-live="polite" data-filter-feedback></p>
+   <div class="tools-saved-banner tools-research-banner">
+    <img src="/tool-art/meth_lab_1.webp" width="144" height="112" alt="" loading="lazy" />
+    <div><h3>Plan your Shipment unlocks</h3><p>Find the prerequisites, check the remaining research cost and save your plan.</p><a href="/research/">Open the research tree →</a></div>
+   </div>
   </section>
   <section class="container tools-section tools-chooser" aria-labelledby="which-tool">
    <p class="eyebrow">// START WITH YOUR QUESTION</p><h2 id="which-tool">Which ROB RUN tool do I need?</h2><p class="section-intro">Use base loot value to price a haul. Use sale income to include your Notoriety. The weapon and inventory tools help you decide what to use and carry.</p>
@@ -150,6 +154,9 @@ const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemL
 .tools-saved-banner h2{font-size:30px;line-height:1.1;margin:0 0 10px}
 .tools-saved-banner p{font-size:16px;line-height:1.6;margin:0 0 5px;color:#D1D7DE}
 .tools-saved-banner .tools-storage-note{font-size:14px;color:#BAC4D0;margin:0}
+.tools-research-banner{margin-top:16px;border-left:3px solid var(--accent)}
+.tools-research-banner h3{margin:0 0 4px;font-size:25px}
+.tools-research-banner a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:700}
 .tools-saved-content{border:1px solid #56606C;border-top:0;padding:16px 24px 24px;background:var(--surface)}
 .tools-saved-content>p{font-size:14px;color:#BAC4D0;margin:0 0 12px}
 .tools-saved-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}

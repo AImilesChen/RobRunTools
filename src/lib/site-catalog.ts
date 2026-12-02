@@ -4,6 +4,7 @@ export const tools = [
   { href: '/tools/sale-calculator', name: 'Sale Calculator', text: 'Calculate reference income for goods and cargo at your Notoriety level.', keywords: 'sell selling price estimate' },
   { href: '/tools/weapon-compare', name: 'Weapon Comparison', text: 'Compare listed attributes for two to four weapons.', keywords: 'weapon equipment gear compare' },
   { href: '/tools/inventory/', name: 'Inventory & Trunk Planner', text: 'Check what fits in a bag or vehicle trunk.', keywords: 'bag backpack inventory packing planner', aliases: ['bag', 'backpack', 'inventory', 'pack your bag'] },
+  { href: '/research/', name: 'Shipments Research Tree', text: 'Find Shipment prerequisites, calculate research cash and save your unlock plan.', keywords: 'shipments research planner skill tree tech tree lenny larry unlock', aliases: ['shipment planner', 'research tree'] },
   { href: '/servers', name: 'Servers & Wipe Timer', text: 'Find your State ID, calculate its Federal Raid and save a local timer or calendar reminder.', keywords: 'server reset countdown lifetime region' },
 ];
 

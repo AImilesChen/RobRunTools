@@ -40,6 +40,6 @@ export default defineConfig({
   devToolbar: { enabled: false },
   vite: { plugins: [serverApiPlugin()] },
   integrations: [react(), searchFiles(), toolAssets, ...(homeGameplayEnabled ? [gameplayAssets] : [])],
-  redirects: { '/map/looty-bay': '/map/' },
+  redirects: { '/map/looty-bay': '/map/', '/tools/shipment-planner': '/research/' },
   site: siteUrl,
 });
