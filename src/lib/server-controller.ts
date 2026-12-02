@@ -17,6 +17,7 @@ const pageSize = 6;
 const listFreshnessMs = 15 * 60_000;
 let saved: any[] = [], originalInvalid = false, listBusy = false, searchSequence = 0;
 function cancelStateSearch() { searchSequence++; message('[data-search-feedback]'); }
+function clearTimerEdit() { editingId = null; el('[data-cancel-edit]').hidden = true; }
 try {
   const raw = workspaceStorage().getItem(SERVER_STORE);
   if (raw) { const parsed = JSON.parse(raw); if (!Array.isArray(parsed)) throw Error(); saved = cleanTimers(parsed); }
@@ -72,7 +73,7 @@ function renderDirectory() {
   const body = el('[data-state-rows]'); body.replaceChildren();
   for (const row of visible.slice(page * pageSize, (page + 1) * pageSize)) {
     const tr = document.createElement('tr'), th = document.createElement('th'), button = document.createElement('button');
-    th.scope = 'row'; button.type = 'button'; button.textContent = row.serverId!; button.setAttribute('aria-label', 'Select ' + row.serverId); button.addEventListener('click', () => { cancelStateSearch(); editingId = null; selectTimer(row, innerWidth < 801); });
+    th.scope = 'row'; button.type = 'button'; button.textContent = row.serverId!; button.setAttribute('aria-label', 'Select ' + row.serverId); button.addEventListener('click', () => { cancelStateSearch(); clearTimerEdit(); selectTimer(row, innerWidth < 801); });
     th.append(button); tr.append(th); tr.dataset.selected = String(row.serverId === selected?.serverId);
     const pop = document.createElement('td'); pop.dataset.label = 'Players'; pop.textContent = row.population == null ? 'Unknown' : row.population.toLocaleString('en-US');
     const age = document.createElement('td'); age.dataset.label = 'Lifetime'; age.dataset.rowStart = String(row.startAt);
@@ -98,14 +99,14 @@ function renderSaved() {
     const meta = document.createElement('p'); meta.className = 'server-note'; meta.textContent = `${row.serverId || 'Manual timer'} · ${sourceName(row)}`;
     const actions = document.createElement('div'); actions.className = 'saved-actions';
     const addAction = (name:string, fn:()=>void) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.setAttribute('aria-label',`${name} ${row.name}`); b.addEventListener('click',fn); actions.append(b); };
-    addAction('Open',()=>{cancelStateSearch();editingId=row.id;selectTimer(row,true);});
+    addAction('Open',()=>{cancelStateSearch();clearTimerEdit();editingId=row.id;selectTimer(row,true);});
     addAction('Edit',()=>{
       cancelStateSearch();editingId=row.id;selectTimer(row);changeMode('opening');
       input('zone').value='utc'; input('opened').value=new Date(row.startAt).toISOString().slice(0,16);
       message('[data-manual-feedback]', `Editing ${row.name}. Recalculation uses seven days; save above to replace this timer.`);
       el('[data-cancel-edit]').hidden=false;el('#manual-timer').scrollIntoView({block:'start'});input('opened').focus();
     });
-    addAction('Remove',()=>{if(commit(saved.filter(s=>s.id!==row.id))){if(editingId===row.id)editingId=null;message('[data-storage-feedback]',`${row.name} removed from this browser.`);}});
+    addAction('Remove',()=>{if(commit(saved.filter(s=>s.id!==row.id))){if(editingId===row.id)clearTimerEdit();message('[data-storage-feedback]',`${row.name} removed from this browser.`);}});
     article.append(title,count,meta,actions); grid.append(article);
   }
   tick();
@@ -144,7 +145,7 @@ el('[data-server-search]').addEventListener('submit',async e=>{
   region=id.startsWith('US')?'us':'eu';query=id;page=0;filter='all';renderDirectory();
   const activeRecord = () => rows.find(row => row.serverId === id && row.wipeAt > Date.now());
   const show = (row: Timer, feedback: string) => {
-    editingId = null;
+    clearTimerEdit();
     selectTimer(row, innerWidth < 801);
     message('[data-search-feedback]', feedback);
   };
@@ -182,14 +183,15 @@ el('[data-manual-form]').addEventListener('submit',e=>{
   e.preventDefault();try{let timer:Timer;
     if(mode==='lifetime')timer=timerFromLifetime(Number(input('days').value),Number(input('hours').value),Number(input('minutes').value),input('observed').value?parseDate(input('observed').value):Date.now());
     else timer=timerFromOpening(parseDate(input('opened').value,input('zone').value==='utc'),{source:'manual-opening',checkedAt:Date.now()});
-    const old=editingId?saved.find(s=>s.id===editingId):null;
+    const old=editingId&&!el('[data-cancel-edit]').hidden?saved.find(s=>s.id===editingId):null;
+    if (!old) clearTimerEdit();
     cancelStateSearch();
     selectTimer({...timer,name:old?.name||'My manual timer',region:old?.region||region,serverId:old?.serverId||null});
     message('[data-manual-feedback]','Estimate calculated. Name it and save above, or add it to your calendar.');
     if(innerWidth<801)el('#my-timer').scrollIntoView({block:'start'});
   }catch(error){message('[data-manual-feedback]',(error as Error).message,true);}
 });
-el('[data-cancel-edit]').addEventListener('click',()=>{editingId=null;el('[data-cancel-edit]').hidden=true;message('[data-manual-feedback]','Edit cancelled. Your saved timer was not changed.');});
+el('[data-cancel-edit]').addEventListener('click',()=>{const old=saved.find(s=>s.id===editingId);clearTimerEdit();if(old)selectTimer(old);message('[data-manual-feedback]','Edit cancelled. Your saved timer was not changed.');});
 el('[data-save-timer]').addEventListener('click',()=>{
   if(!selected)return;
   const name=el<HTMLInputElement>('[data-timer-name]').value.trim()||selected.serverId||'My manual timer';
@@ -197,7 +199,7 @@ el('[data-save-timer]').addEventListener('click',()=>{
   const row={...selected,version:2,id,name};
   if(saved.length>=60&&!saved.some(s=>s.id===id)){message('[data-timer-feedback]','You have 60 saved timers. Remove one before adding another.',true);return;}
   const next=saved.some(s=>s.id===id)?saved.map(s=>s.id===id?row:s):[...saved,row];
-  if(commit(next)){selected=row;editingId=id;message('[data-timer-feedback]','Saved in this browser.');try{workspaceStorage().setItem('rr_wipe_main',id);}catch{}}
+  if(commit(next)){selected=row;editingId=id;el('[data-cancel-edit]').hidden=true;message('[data-timer-feedback]','Saved in this browser.');try{workspaceStorage().setItem('rr_wipe_main',id);}catch{}}
 });
 el('[data-calendar]').addEventListener('click',()=>{
   if(!selected||selected.wipeAt<=Date.now())return;
