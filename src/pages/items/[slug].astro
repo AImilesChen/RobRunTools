@@ -39,9 +39,46 @@ const categoryUrl = '/items/category/' + item.category + '/';
 const imageReference = catalogItemArt(item)?.reference;
 const relatedItems = catalogItems.filter(candidate => candidate.category === item.category && candidate.name !== item.name).slice(0, 4);
 const relatedLocations = profilePlaces.filter(place => place.profile!.itemIds.includes(item.id));
+function titleDetail(candidate: Item) {
+  if (weaponByCatalogId.has(candidate.id)) return 'Weapon Stats, Buy & Sell Prices';
+  return candidate.priceMin !== null || candidate.priceMax !== null ? 'Listed Price & Details' : 'Item Details';
+}
+
+const detail = titleDetail(item);
+const sameName = catalogItems.filter(candidate => candidate.name === item.name && titleDetail(candidate) === detail);
+const sameCategoryAndRarity = sameName.filter(candidate => candidate.category === item.category && candidate.rarity === item.rarity);
+const sourceLabels: Record<string, string> = {
+  cargo_exchange_workbench_upgrade_additional: 'Exchange Workbench Upgrade',
+  cargo_open_workbench_upgrade_additional_slot_stat: 'Opening Workbench Slot',
+  collection_reward_cargo: 'Base Record',
+  cupboard: 'Cupboard',
+  cupboard_kitchen: 'Kitchen Cupboard',
+  tattoo_unlock: 'Unlock Record',
+  tattoo_unlock_point: 'Unlock Point',
+};
+const recordNumber = item.id.match(/_(\d+)$/)?.[1];
+const recordLabel = sourceLabels[item.id] ?? (recordNumber ? `Record ${recordNumber}` : item.id);
+const duplicatesRecordNumber = recordNumber && sameCategoryAndRarity.filter(candidate => candidate.id.endsWith(`_${recordNumber}`)).length > 1;
+const recordType = item.id.startsWith('table_') ? 'Workbench Table' : item.id.startsWith('item_') ? 'Workbench Item' : item.id;
+let qualifier: string | undefined;
+if (sameName.length > 1) {
+  const rarity = item.rarity ? itemRarities[item.rarity] : null;
+  const distinctRarity = rarity && sameName.every(candidate => candidate.rarity !== item.rarity || candidate.id === item.id);
+  qualifier = distinctRarity ? rarity : [item.categoryName, rarity].filter(Boolean).join(', ');
+  if (sameCategoryAndRarity.length > 1) {
+    qualifier = duplicatesRecordNumber ? `${recordType}, ${recordLabel}` : `${qualifier}, ${recordLabel}`;
+  }
+}
+const metadataName = qualifier ? `${item.name} (${qualifier})` : item.name;
+const pageTitle = `${metadataName} — ROB RUN ${detail}`;
+const pageDescription = weapon
+  ? `Check ${metadataName} damage, fire rate, range, magazine and handling in ROB RUN. Compare this weapon, check buy and sell references, or plan its inventory space.`
+  : qualifier
+    ? `Look up ${metadataName} in the ROB RUN item database. ${hasPrice ? 'See the listed in-game price and source.' : 'See its catalog category and source record.'}`
+    : `Look up ${item.name} in ROB RUN. Check its category, ${hasPrice ? 'listed prices' : 'available attributes'} and source.`;
 ---
 
-<BaseLayout title={`${item.name} — ROB RUN ${weapon ? 'Weapon Stats, Buy & Sell Prices' : hasPrice ? 'Listed Price & Details' : 'Item Details'}`} description={weapon ? `Check ${item.name} damage, fire rate, range, magazine and handling in ROB RUN. Compare this weapon, check buy and sell references, or plan its inventory space.` : `Look up ${item.name} in ROB RUN. Check its category, ${hasPrice ? 'listed prices' : 'available attributes'} and source.`}>
+<BaseLayout title={pageTitle} description={pageDescription}>
   <main data-recent-kind="item" data-recent-id={item.id}>
     <div class="container detail">
       <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -59,6 +96,7 @@ const relatedLocations = profilePlaces.filter(place => place.profile!.itemIds.in
             </span>
             <span class="tag">{item.categoryName}</span>
           </div>
+          {qualifier && <p class="price-note">Catalog entry · {qualifier}{sameCategoryAndRarity.length > 1 && <> · <code>{item.id}</code></>}</p>}
           <div class="price-box">
             <span class="price-label">{weapon ? 'Black Market buy reference' : referenceItem ? 'Fence base sale reference · Notoriety 1' : 'Listed price'}</span>
             <span class="price-value">{weapon ? (weapon.buyPrice===null?'Unknown':'$'+weapon.buyPrice.toLocaleString('en-US')) : priceRange(item.priceMin, item.priceMax)}</span>
