@@ -1,0 +1,39 @@
+# ROB RUN Companion
+
+> A free, independent English-language reference for the ROB RUN game by Kefir. Find item values, explore Looty Bay, compare weapons, plan inventory, and estimate your State's next Federal Raid.
+
+Item prices are in-game reference values. Loot totals use base values. Sale estimates apply the selected Notoriety and show income before costs. Use the item or tool page for the inputs and assumptions behind a result.
+
+Map pins come from recorded locations and data snapshots. The World map is a 2D district overview. Steam player counts cover the whole game on Steam. State raid times are estimates based on recorded opening times or a player's in-game Lifetime. Check current game information and official announcements for patch changes and maintenance.
+
+## Items and locations
+
+- [Item database with prices, categories, and item sizes](https://robrun.win/items/)
+- [Weapon database with damage, range, and other attributes](https://robrun.win/weapons/)
+- [Item rankings by base value and value per inventory cell](https://robrun.win/rankings/)
+- [Interactive Looty Bay map with searchable buildings and points](https://robrun.win/map/)
+- [Looty Bay in 3D](https://robrun.win/map/3d/)
+- [World map and district overview](https://robrun.win/map/world/)
+- [Location directory with districts, buildings, and recorded points](https://robrun.win/locations/)
+
+## Calculators and planners
+
+- [Tool directory](https://robrun.win/tools/)
+- [Loot Calculator for base values and quantities](https://robrun.win/tools/loot-calculator/)
+- [Sale Calculator for goods, cargo, and Notoriety](https://robrun.win/tools/sale-calculator/)
+- [Weapon Comparison for damage, range, and modeled knock-down times](https://robrun.win/tools/weapon-compare/)
+- [Inventory and Trunk Planner for item shapes and capacity](https://robrun.win/tools/inventory/)
+- [Server lookup and Federal Raid timer](https://robrun.win/servers/)
+
+## Guides and sources
+
+- [Beginner guide for your first run](https://robrun.win/guides/beginner-guide/)
+- [Guide directory](https://robrun.win/guides/)
+- [Frequently asked questions](https://robrun.win/faq/)
+- [Data sources, map references, and image credits](https://robrun.win/sources/)
+
+## Optional
+
+- [About this independent fan project](https://robrun.win/about/)
+- [Contact and corrections](https://robrun.win/contact/)
+- [Sitemap for the full indexable page list](https://robrun.win/sitemap.xml)
