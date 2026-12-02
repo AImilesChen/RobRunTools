@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { bingSiteVerification, canonicalUrl } from '../lib/site-release.mjs';
 import SiteMenu from '../components/SiteMenu.astro';
+import HeaderSearch from '../components/HeaderSearch.astro';
 import AnalyticsPreferences from '../components/AnalyticsPreferences.astro';
 import {menuSections} from '../lib/menu-sections.mjs';
 import { tools } from '../lib/site-catalog';
@@ -62,18 +63,12 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
           <img src="/brand/rr-emblem.webp" width="42" height="42" alt="" />
           <span>ROB RUN <span class="word-sub">COMPANION</span></span>
         </a>
-        <form class="header-search" action="/search/" method="get" role="search" aria-label="Header search">
-          <label class="sr-only" for="header-query">Search from the navigation</label>
-          <input id="header-query" type="search" name="q" placeholder="Search items and more…" required />
-          <button type="submit" aria-label="Submit header search">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" /><path d="m16 16 4 4" /></svg>
-          </button>
-        </form>
+        <HeaderSearch id="header-query" />
         <nav class="nav" aria-label="Primary">
           {links.map(({ href, label }) => <a href={href} aria-current={active(href) ? 'page' : undefined}>{label}</a>)}
         </nav>
         <div class="header-actions">
-          <a class="header-control header-search-link" href="/search/" aria-label="Search the site">
+          <a class="header-control header-search-link" href="/search/" aria-label="Search the site" data-open-navigation-search>
             <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" /><path d="m16 16 4 4" /></svg>
             <span class="search-label">Search</span>
           </a>
@@ -90,6 +85,15 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
       </slot>
     </header>
 
+    <dialog class="navigation-search" id="navigation-search" aria-labelledby="navigation-search-title">
+      <div class="navigation-search-inner">
+        <div class="navigation-search-heading">
+          <h2 id="navigation-search-title">Search ROB RUN</h2>
+          <button class="header-control" type="button" data-close-navigation-search>Close</button>
+        </div>
+        <HeaderSearch id="mobile-header-query" mobile />
+      </div>
+    </dialog>
     <SiteMenu />
 
     <div id="page-content" tabindex="-1"><slot /></div>
@@ -107,12 +111,12 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
               <p>Explore</p>
               <nav aria-label="Explore">
                 {links.filter(link => link.href !== '/tools').map(link => <a href={link.href}>{link.label}</a>)}
-                <a href="/weapons/">Weapons</a><a href="/faq/">FAQ</a>
+                <a href="/weapons/">Weapons</a><a href="/updates/">Updates</a><a href="/faq/">FAQ</a>
               </nav>
             </div>
             <div class="footer-link-group">
               <p>Tools</p>
-              <nav aria-label="Tools">{tools.map(tool => <a href={tool.href}>{tool.name}</a>)}{!isHome&&<a href="/tools/inventory/">Inventory & Trunk Planner</a>}</nav>
+              <nav aria-label="Tools">{tools.map(tool => <a href={tool.href}>{tool.name}</a>)}</nav>
             </div>
           </>
         )}
@@ -129,16 +133,7 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
     {!homeGameplayPreview && <AnalyticsPreferences indexable={!noindex} />}
 
     <script>
-      const dialog = document.querySelector<HTMLDialogElement>('#site-menu');
-      document.addEventListener('keydown', (event) => {
-        if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k' || dialog?.open) return;
-        event.preventDefault();
-        const search = document.querySelector<HTMLInputElement>('[data-primary-search]');
-        const headerSearch = document.querySelector<HTMLInputElement>('#header-query');
-        if (search) search.focus();
-        else if (headerSearch?.getClientRects().length) headerSearch.focus();
-        else location.assign('/search/');
-      });
+      import '../lib/header-search';
     </script>
 
     <style>
@@ -149,12 +144,11 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
       .logo { display: inline-flex; align-items: center; gap: 9px; margin-right: auto; flex-shrink: 0; font: italic 900 24px/.95 var(--font-display); }
       .logo img { object-fit: contain; }
       .word-sub { display: block; color: #d5fa46; font-size: .59em; letter-spacing: .105em; margin-top: 3px; }
-      .header-search { display: flex; min-width: 145px; max-width: 430px; flex: 1 1 320px; min-height: 44px; border: 1px solid #53616d; background: #11151b; }
-      .header-search:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
-      .header-search input { min-width: 0; flex: 1; padding: 0 11px; background: transparent; border: 0; color: var(--text); font: 14px var(--font-body); outline: none; }
-      .header-search input::placeholder { color: #b2beca; }
-      .header-search button { min-width: 42px; border: 0; background: #213c3d; color: var(--accent); display: grid; place-items: center; cursor: pointer; }
-      .header-search button:hover { background: var(--accent); color: #13201f; }
+      .navigation-search { width:min(96vw,490px); max-height:85vh; margin:12px auto auto; padding:0; border:1px solid var(--border); color:var(--text); background:var(--surface); }
+      .navigation-search::backdrop { background:#090e14b8; }
+      .navigation-search-inner { padding:14px; }
+      .navigation-search-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+      .navigation-search-heading h2 { margin:0; font-size:26px; }
       .nav, .header-actions { display: flex; align-items: center; gap: 7px; }
       .nav a {
         position: relative; isolation: isolate; min-height: 44px; display: grid; place-items: center; white-space: nowrap; padding: 0 clamp(9px, 1.2vw, 16px);
@@ -193,7 +187,6 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
         .footer-inner--home > div:first-child { grid-column: 1 / -1; }
       }
       @media (max-width: 960px) {
-        .header-search { display: none; }
         .header-search-link { display: inline-flex; }
       }
       @media (max-width: 850px) {

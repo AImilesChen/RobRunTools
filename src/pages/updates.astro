@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GameScene from '../components/GameScene.astro';
+import { gameUpdates, officialUpdateHref, steamNews, updateDate, updatesReviewedOn } from '../lib/game-updates';
+import { toolData } from '../lib/tool-data';
+---
+
+<BaseLayout title="ROB RUN Updates & Patch Notes | ROB RUN Companion" description="Read selected ROB RUN patch notes, server announcements and game updates with publication dates, Steam sources and links to related tools and guides.">
+  <main class="container updates">
+    <nav aria-label="Breadcrumb" class="update-crumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Updates</span></nav>
+    <header class="update-hero">
+      <div class="update-hero-art"><GameScene name="casino" imageOnly decorative eager sizes="(max-width: 700px) 100vw, 65vw"/></div>
+      <div class="update-intro">
+        <h1>ROB RUN <span>Updates</span></h1>
+        <p>Read the changes that affect your next run. Each summary links to Kefir’s original announcement on Steam.</p>
+        <a class="btn" href={steamNews}>Browse all Steam news ↗</a>
+      </div>
+    </header>
+    <div class="updates-layout">
+      <section aria-labelledby="recent-updates">
+        <h2 id="recent-updates">Recent announcements</h2>
+        <div class="update-list">
+          {gameUpdates.map(update => (
+            <article class="update-card" id={update.id}>
+              <div class="update-card-art"><GameScene name={update.scene} imageOnly sizes="(max-width: 600px) 100vw, 30vw"/></div>
+              <div class="update-copy">
+                <p class="update-meta"><time datetime={update.publishedAt}>{updateDate(update)} UTC</time><span>{update.topic}</span></p>
+                <h3>{update.title}</h3>
+                <p>{update.summary}</p>
+                <p class="build-note">{update.build ? `Game build ${update.build}` : 'Game build unspecified in the announcement'}</p>
+                <div class="update-actions"><a class="update-source" href={officialUpdateHref(update)}>Read the Steam original ↗</a>{update.related.map(link => <a href={link.href}>{link.label} →</a>)}</div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <aside class="update-reference" aria-labelledby="reference-title">
+        <h2 id="reference-title">Companion data</h2>
+        <strong>{toolData.gameVersion} · build {toolData.build}</strong>
+        <p>Reference version used by our item and tool data. Check each announcement for its own release details.</p>
+        <a href="/sources/">View data sources →</a>
+        <p class="build-note">Announcements reviewed <time datetime={updatesReviewedOn}>Dec 2, 2026</time>.</p>
+      </aside>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .updates { padding-block: 22px var(--section-space); }
+  .update-crumb { display:flex; gap:10px; margin-bottom:18px; color:var(--muted); font-size:14px; }
+  .update-crumb a,.update-source,.update-reference a { color:var(--accent); }
+  .update-hero { position:relative; isolation:isolate; display:grid; align-items:center; min-height:245px; border:1px solid var(--border); border-left:4px solid var(--accent); background:var(--surface); overflow:hidden; padding:clamp(24px, 4vw, 54px); }
+  .update-hero-art { position:absolute; inset:0 0 0 24%; z-index:-1; }
+  .update-hero-art::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,var(--surface),#12191c44),linear-gradient(0deg,#12191c65,transparent); }
+  .update-hero-art :global(picture), .update-card-art :global(picture) { display:block; width:100%; height:100%; }
+  .update-hero-art :global(img), .update-card-art :global(img) { width:100%; height:100%; object-fit:cover; }
+  .update-intro { max-width:510px; }
+  .update-intro h1 { font-size:clamp(44px,7vw,82px); line-height:.98; margin:0; }
+  .update-intro h1 span { color:var(--accent); }
+  .update-intro p { font-size:17px; margin:16px 0 20px; }
+  .updates-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(230px,290px); gap:clamp(18px,3vw,32px); margin-top:34px; align-items:start; }
+  .updates-layout h2 { margin:0 0 13px; }
+  .update-list { display:grid; gap:14px; }
+  .update-card { display:grid; grid-template-columns:minmax(150px,27%) minmax(0,1fr); background:var(--surface); border:1px solid var(--border); scroll-margin-top:115px; }
+  .update-card:target { border-color:var(--accent); }
+  .update-card-art { position:relative; min-height:165px; }
+  .update-card-art :global(img) { position:absolute; inset:0; }
+  .update-copy,.update-reference { padding:clamp(15px,2.25vw,24px); }
+  .update-copy h3 { margin:6px 0 8px; font-size:clamp(23px,3vw,32px); line-height:1.05; }
+  .update-copy p { margin:0 0 10px; }
+  .update-meta { display:flex; flex-wrap:wrap; gap:5px 12px; color:#ffcb70; font-size:14px; }
+  .build-note { color:var(--muted); font-size:14px; }
+  .update-actions { display:flex; flex-wrap:wrap; gap:3px 16px; }
+  .update-actions a,.update-reference a { min-height:44px; display:inline-flex; align-items:center; font-weight:700; }
+  .update-actions a:hover,.update-reference a:hover { text-decoration:underline; }
+  .update-reference { border:1px solid var(--border); border-top:3px solid #ffcb70; background:var(--surface); }
+  .update-reference strong { color:#ffcb70; font-size:21px; }
+  @media(max-width:890px) { .updates-layout { grid-template-columns:minmax(0,1fr); } }
+  @media(max-width:600px) { .update-card { grid-template-columns:1fr; } .update-card-art { min-height:0; aspect-ratio:2 / 1; } .update-hero-art { inset:0; opacity:.35; } .update-hero { min-height:220px; } }
+</style>

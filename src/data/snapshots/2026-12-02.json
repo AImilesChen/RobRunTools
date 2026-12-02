@@ -1,0 +1,38 @@
+{
+  "capturedOn": "2026-12-02",
+  "timezone": "America/Los_Angeles",
+  "releaseCommit": "1c0a784e93eb56b63568a72869ed804ba1d5ecd7",
+  "gameVersion": "0.7.0",
+  "gameBuild": 4055,
+  "dataReviewedOn": "2026-11-28",
+  "sourceDirectory": "https://robrun.win/sources/",
+  "datasets": [
+    {
+      "path": "src/data/items.json",
+      "count": 563,
+      "sources": [
+        "https://robrunwiki.com"
+      ],
+      "download": "https://github.com/AImilesChen/RobRunTools/blob/1c0a784e93eb56b63568a72869ed804ba1d5ecd7/src/data/items.json",
+      "sha256": "f1a03897dfd1a29ee9f603ec5463c14f3b3abe66204c6c6f64c67ea85ebedd08"
+    },
+    {
+      "path": "src/data/tool-game-data.json",
+      "count": 580,
+      "sources": [
+        "https://robrunwikijp.com/en/data/"
+      ],
+      "download": "https://github.com/AImilesChen/RobRunTools/blob/1c0a784e93eb56b63568a72869ed804ba1d5ecd7/src/data/tool-game-data.json",
+      "sha256": "96708c118d532a512f9b49dc57802bdcbd3a6e7927662d7c62eb862dc8ca10b9"
+    },
+    {
+      "path": "src/data/weapons.json",
+      "count": 46,
+      "sources": [
+        "https://robrun.win/sources/"
+      ],
+      "download": "https://github.com/AImilesChen/RobRunTools/blob/1c0a784e93eb56b63568a72869ed804ba1d5ecd7/src/data/weapons.json",
+      "sha256": "83bae2e84a7e2ef582f1189cb3d13c10661643c650f33a39baff18954d678783"
+    }
+  ]
+}

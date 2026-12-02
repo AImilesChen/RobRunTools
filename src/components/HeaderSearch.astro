@@ -1,0 +1,42 @@
+---
+interface Props { id: string; mobile?: boolean }
+const { id, mobile = false } = Astro.props;
+---
+
+<form class:list={['header-search', { 'header-search--mobile': mobile }]} action="/search/" method="get" role="search" aria-label="Header search" data-header-search>
+  <label class="sr-only" for={id}>Search items, locations, tools or guides</label>
+  <input id={id} type="search" name="q" placeholder="Search items and more…" required autocomplete="off" enterkeyhint="search" />
+  <button type="submit" aria-label="Search all results">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" /><path d="m16 16 4 4" /></svg>
+  </button>
+  <div class="search-popup" data-search-popup hidden>
+    <div id={id+'-suggestions'} class="search-options" role="listbox" aria-label="Search suggestions"></div>
+    <p class="search-feedback" data-suggestion-message></p>
+  </div>
+  <span class="sr-only" role="status" data-suggestion-status></span>
+</form>
+
+<style>
+  .header-search { position:relative; display:flex; min-width:145px; max-width:430px; flex:1 1 320px; min-height:44px; border:1px solid #53616d; background:#11151b; }
+  .header-search:focus-within { outline:2px solid var(--accent); outline-offset:2px; }
+  .header-search input { min-width:0; width:100%; flex:1; padding:0 11px; background:transparent; border:0; color:var(--text); font:14px var(--font-body); outline:none; }
+  .header-search input::placeholder { color:#b2beca; }
+  .header-search button { min-width:42px; border:0; background:#213c3d; color:var(--accent); display:grid; place-items:center; cursor:pointer; }
+  .header-search button:hover { background:var(--accent); color:#13201f; }
+  .search-popup { position:absolute; inset:calc(100% + 5px) -1px auto; z-index:2; background:var(--input); border:1px solid var(--border); box-shadow:0 16px 28px #0008; }
+  .search-popup[hidden],.search-feedback:empty { display:none; }
+  .search-options { max-height:min(54vh,390px); overflow:auto; overscroll-behavior:contain; }
+  .search-options :global(.search-group + .search-group) { border-top:1px solid var(--border); }
+  .search-options :global(.search-group-label) { margin:0; padding:9px 11px 3px; color:var(--accent); font-size:13px; font-weight:700; }
+  .search-options :global(.search-option) { display:grid; gap:2px; min-height:44px; padding:6px 11px; overflow-wrap:anywhere; }
+  .search-options :global(.search-option:hover),.search-options :global(.search-option[aria-selected="true"]) { background:#24363d; }
+  .search-options :global(.search-option small) { color:var(--muted); font-size:13px; }
+  .search-feedback { margin:0; padding:11px; color:var(--muted); font-size:13px; }
+  .header-search--mobile { flex:initial; max-width:none; }
+  .header-search--mobile input { font-size:16px; }
+  .header-search--mobile .search-popup { position:static; flex:0 0 100%; border-width:1px 0 0; box-shadow:none; }
+  @media(max-width:960px) {
+    .header-search:not(.header-search--mobile) { display:none; }
+    .header-search--mobile { flex-wrap:wrap; }
+  }
+</style>

@@ -1,0 +1,43 @@
+import baseItems from '../data/items.json';
+import { variantCatalogItems } from './ranking-variants';
+import { priceRange } from './item-value';
+import { locationRecords, locationRecordUrl } from './location-records';
+import { mapDefinitions, profilePlaces } from './map-data';
+import { tools, guides } from './site-catalog';
+import { faqSearchEntries } from './faq-content.mjs';
+import { prepareSearch } from './site-search.mjs';
+import { gameUpdates, updateHref } from './game-updates';
+
+const itemEntries = [...baseItems, ...variantCatalogItems].map(item => ({
+  name: item.name, href: '/items/' + encodeURIComponent(item.slug) + '/',
+  detail: item.categoryName, keywords: item.nameRu ?? '', value: priceRange(item.priceMin, item.priceMax),
+  vehicle: item.category === 'vehicles',
+}));
+
+export const searchGroups = prepareSearch([
+  { label: 'Maps & location guides', entries: [
+    ...mapDefinitions.map(map => ({ name: map.name + ' map', href: map.path, detail: map.description, keywords: 'map maps interactive districts ' + map.label })),
+    ...profilePlaces.map(place => ({ name: place.name, href: `/locations/${place.slug}/`, detail: place.summary, keywords: place.aliases.join(' ') })),
+  ] },
+  { label: 'Items', entries: itemEntries.filter(entry => !entry.vehicle) },
+  { label: 'Vehicles', entries: itemEntries.filter(entry => entry.vehicle) },
+  { label: 'Locations', entries: locationRecords.map(record => ({
+    name: record.name, href: locationRecordUrl(record.id),
+    detail: [record.district, record.building, record.id].filter(Boolean).join(' · '),
+    keywords: record.type,
+  })) },
+  { label: 'Tools', entries: [
+    ...tools.map(entry => ({ ...entry, detail: entry.text })),
+    {
+      name: 'Vehicle Trunk Planner', href: '/tools/inventory/?mode=trunk',
+      detail: 'Open the inventory tool in vehicle trunk mode.', keywords: 'vehicle car storage packing',
+      aliases: ['trunk', 'car trunk', 'vehicle trunk', 'trunk planner'],
+    },
+  ] },
+  { label: 'Guides', entries: guides.map(entry => ({ ...entry, detail: entry.text })) },
+  { label: 'FAQ answers', entries: faqSearchEntries },
+  { label: 'Updates', entries: gameUpdates.map(update => ({
+    name: update.title, href: updateHref(update),
+    detail: update.summary, keywords: 'patch notes updates ' + update.topic,
+  })) },
+]);

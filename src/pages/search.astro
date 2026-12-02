@@ -40,63 +40,26 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 </style>
 
 <script>
-  import baseItems from '../data/items.json';
-  import {variantCatalogItems} from '../lib/ranking-variants';
-  const items=[...baseItems,...variantCatalogItems];
-  import { priceRange } from '../lib/item-value';
-  import { locationRecords, locationRecordUrl } from '../lib/location-records';
-  import { tools, guides } from '../lib/site-catalog';
-  import { mapDefinitions, profilePlaces } from '../lib/map-data';
-  import { faqSearchEntries } from '../lib/faq-content.mjs';
+  import { searchGroups } from '../lib/site-search-data';
+  import { findSearchGroups } from '../lib/site-search.mjs';
 
   const form = document.querySelector<HTMLFormElement>('#site-search-form')!;
   const input = document.querySelector<HTMLInputElement>('#query')!;
   const status = document.querySelector('#search-status')!;
   const results = document.querySelector('#search-results')!;
-  const normalize = (value: string) => value.normalize('NFKC').toLowerCase().trim();
-  const itemEntries = items.map(item => ({
-    name: item.name, href: '/items/' + encodeURIComponent(item.slug) + '/',
-    detail: item.categoryName, keywords: item.nameRu ?? '', value: priceRange(item.priceMin, item.priceMax),
-    vehicle: item.category === 'vehicles',
-  }));
-  const groups = [
-    { label: 'Maps & location guides', entries: [
-      ...mapDefinitions.map(map => ({name:map.name+' map',href:map.path,detail:map.description,keywords:'map maps interactive districts '+map.label,value:''})),
-      ...profilePlaces.map(place => ({name:place.name,href:`/locations/${place.slug}/`,detail:place.summary,keywords:place.aliases.join(' '),value:''})),
-    ] },
-    { label: 'Items', entries: itemEntries.filter(entry => !entry.vehicle) },
-    { label: 'Vehicles', entries: itemEntries.filter(entry => entry.vehicle) },
-    { label: 'Locations', entries: locationRecords.map(record => ({
-      name: record.name, href: locationRecordUrl(record.id),
-      detail: [record.district, record.building, record.id].filter(Boolean).join(' · '),
-      keywords: record.type, value: '',
-    })) },
-    { label: 'Tools', entries: tools.map(entry => ({ ...entry, detail: entry.text, value: '' })) },
-    { label: 'Guides', entries: guides.map(entry => ({ ...entry, detail: entry.text, value: '' })) },
-    { label: 'FAQ answers', entries: faqSearchEntries },
-  ].map(group => ({
-    label: group.label,
-    entries: group.entries.map(entry => ({ ...entry, key: normalize(entry.name), terms: normalize(`${entry.name} ${entry.detail} ${entry.keywords}`) })),
-  }));
-
   function render() {
     const query = input.value.trim();
-    const key = normalize(query);
     results.replaceChildren();
 
-    if (!key) {
+    if (!query) {
       status.textContent = 'Enter a name or keyword to search.';
       return;
     }
 
-    const terms = key.split(/\s+/);
     let count = 0;
-    for (const group of groups) {
-      const matches = group.entries.filter(entry => terms.every(term => entry.terms.includes(term)))
-        .sort((a, b) => Number(b.key === key) - Number(a.key === key) ||
-          Number(b.key.startsWith(key)) - Number(a.key.startsWith(key)));
-      if (!matches.length) continue;
-      count += matches.length;
+    for (const group of findSearchGroups(searchGroups, query)) {
+      const matches = group.matches;
+      count += group.count;
       const section = document.createElement('section');
       const heading = document.createElement('h2');
       heading.textContent = `${group.label} (${matches.length})`;
