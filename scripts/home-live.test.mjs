@@ -122,8 +122,6 @@ test('homepage starts cached counts while fonts are loading, then polls and reco
   sourceCount = 321_011;
   card['home-player-retry'].dispatchEvent(new Event('click'));
   await flush();
-  assert.equal(frames.size, 1);
-  advanceFrame(700);
   assert.equal(card['home-players'].textContent, '321,011');
   assert.equal(frames.size, 0);
   assert.equal(ticker.root.dataset.phase, 'live');
@@ -134,6 +132,18 @@ test('homepage starts cached counts while fonts are loading, then polls and reco
   await flush();
   assert.equal(frames.size, 0);
   assert.equal(card['home-players'].textContent, '321,011');
+
+  now += 60_000;
+  sourceCount = 325_001;
+  poll();
+  await flush();
+  assert.equal(frames.size, 1);
+  advanceFrame(350);
+  assert.notEqual(card['home-players'].textContent, '325,001');
+  motion.matches = true;
+  motion.dispatchEvent(new Event('change'));
+  assert.equal(card['home-players'].textContent, '325,001');
+  assert.equal(frames.size, 0);
 
   now += 16 * 60_000;
   available = false;

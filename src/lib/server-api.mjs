@@ -5,15 +5,21 @@ const memory = new Map(), pending = new Map();
 const json = (data, status = 200, maxAge = 60) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': status === 200 ? `public, max-age=${maxAge}` : 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 const secondsUntil = until => Math.max(0, Math.floor((until - Date.now()) / 1000));
 export function normalizeList(data, fetchedAt = Date.now()) {
-  if (!data || !Number.isFinite(data.maintenant) || !data.regions || typeof data.regions !== 'object') throw Error('Invalid server list');
+  if (!data || !Number.isFinite(data.now ?? data.maintenant) || !data.regions || typeof data.regions !== 'object') throw Error('Invalid server list');
   const rows = [];
   for (const [key, region] of Object.entries(data.regions)) {
-    if (!['eu-0', 'us-0'].includes(key) || !Array.isArray(region.serveurs) || !Number.isFinite(region.vu)) continue;
-    const checkedAt = Math.round(region.vu * 1000);
+    if (!['eu-0', 'us-0'].includes(key) || !region) continue;
+    const records = region.servers ?? region.serveurs;
+    const updated = region.updated ?? region.vu;
+    if (!Array.isArray(records) || !Number.isFinite(updated)) continue;
+    const checkedAt = Math.round(updated * 1000);
     if (checkedAt > fetchedAt + 300000 || checkedAt < 1735689600000) continue;
-    for (const row of region.serveurs.slice(0, 2000)) {
-      if (!Number.isInteger(row.id) || row.id < 1 || row.id > 999999 || !Number.isFinite(row.cree) || row.cree * 1000 > fetchedAt + 300000 || row.cree * 1000 < 1735689600000) continue;
-      const startAt = Math.round(row.cree * 1000), regionId = key === 'eu-0' ? 'eu' : 'us';
+    const regionId = key === 'eu-0' ? 'eu' : 'us';
+    for (const row of records.slice(0, 2000)) {
+      const opened = row?.opened ?? row?.cree;
+      if (!row || !Number.isInteger(row.id) || row.id < 1 || row.id > 999999 || !Number.isFinite(opened)) continue;
+      const startAt = Math.round(opened * 1000);
+      if (startAt > fetchedAt + 300000 || startAt < 1735689600000) continue;
       rows.push({ serverId: stateId(row.id, regionId), region: regionId, population: Number.isInteger(row.pop) && row.pop >= 0 && row.pop < 10000000 ? row.pop : null, ...timerFromOpening(startAt), checkedAt, source: 'tracker' });
     }
   }

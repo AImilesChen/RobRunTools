@@ -30,6 +30,7 @@ export function mountHomeLive(fetchOverview: () => Promise<unknown>) {
   const tickerSummary = ticker.querySelector<HTMLElement>('[data-home-ticker-summary]')!;
   const tickerCounts = ticker.querySelectorAll<HTMLElement>('[data-home-ticker-count]');
   const pause = ticker.querySelector<HTMLButtonElement>('[data-home-ticker-toggle]')!;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let last: PlayerObservation | null = null;
   let refreshing = false;
   let lastAttempt = 0;
@@ -73,7 +74,7 @@ export function mountHomeLive(fetchOverview: () => Promise<unknown>) {
 
   function presentCount() {
     if (!last || !cardVisible || document.hidden) return;
-    if (last.players === 0) {
+    if (reducedMotion.matches || last.players === 0) {
       settleCount();
     } else if (displayedTarget !== last.players) {
       rollNumber(displayedTarget, last.players);
@@ -126,6 +127,7 @@ export function mountHomeLive(fetchOverview: () => Promise<unknown>) {
     const paused = ticker.toggleAttribute('data-paused');
     pause.setAttribute('aria-pressed', String(paused));
   });
+  reducedMotion.addEventListener('change', presentCount);
   ticker.setAttribute('data-ready', '');
   pause.hidden = false;
   const visibility = new IntersectionObserver(entries => {

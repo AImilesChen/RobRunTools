@@ -29,6 +29,26 @@ const feed={maintenant:anchor/1000,regions:{'eu-0':{vu:anchor/1000,ip:'not-forwa
 test('Full list normalizer validates records, keeps both regions and strips network addresses',()=>{
  const d=normalizeList(feed,anchor);assert.equal(d.rows.length,2);assert.equal(d.rows[1].serverId,'EU-0 6288');assert.equal(d.rows[1].wipeAt-d.rows[1].startAt,LIFETIME);assert.equal(JSON.stringify(d).includes('not-forwarded'),false);assert.throws(()=>normalizeList({regions:{}},anchor));
 });
+test('List endpoint accepts the current Tracker format and keeps region observation times', async () => {
+ const updated = Date.now() / 1000, opened = updated - 3600;
+ const currentFeed = {
+   now: updated,
+   regions: {
+     'eu-0': { updated, servers: [{ id: 6288, opened, pop: 0 }, null] },
+     'us-0': { updated: updated - 5, servers: [{ id: 6288, opened, pop: null }] },
+   },
+ };
+ const request = new Request('https://example.test/api/servers/list');
+ const response = await handleServerApi(request, { fetcher: async () => Response.json(currentFeed) });
+ assert.equal(response.status, 200);
+ const { rows, checkedAt } = await response.json();
+ assert.equal(rows.length, 2);
+ assert.equal(checkedAt, Math.round((updated - 5) * 1000));
+ assert.deepEqual(rows.map(row => [row.serverId, row.startAt, row.population]), [
+   ['EU-0 6288', Math.round(opened * 1000), 0],
+   ['US-0 6288', Math.round(opened * 1000), null],
+ ]);
+});
 test('API only permits allowlisted endpoints and validates IDs before fetch',async()=>{
  let calls=0;const fetcher=async()=>{calls++;throw Error('unused');};assert.equal((await handleServerApi(new Request('https://example.test/api/servers/list',{method:'POST'}),{fetcher})).status,405);assert.equal((await handleServerApi(new Request('https://example.test/api/servers/lookup?id=https://evil.test'),{fetcher})).status,400);assert.equal((await handleServerApi(new Request('https://example.test/api/servers/other'),{fetcher})).status,404);assert.equal(calls,0);
 });

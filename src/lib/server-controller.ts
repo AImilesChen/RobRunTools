@@ -14,7 +14,9 @@ let directory = JSON.parse(document.querySelector('#server-fallback')!.textConte
 let rows: Timer[] = directory.rows;
 let selected: Timer | null = null, region = 'eu', filter = 'all', page = 0, query = '', mode = 'lifetime', editingId: string | null = null;
 const pageSize = 6;
+const listFreshnessMs = 15 * 60_000;
 let saved: any[] = [], originalInvalid = false, listBusy = false, searchSequence = 0;
+function cancelStateSearch() { searchSequence++; message('[data-search-feedback]'); }
 try {
   const raw = workspaceStorage().getItem(SERVER_STORE);
   if (raw) { const parsed = JSON.parse(raw); if (!Array.isArray(parsed)) throw Error(); saved = cleanTimers(parsed); }
@@ -55,7 +57,7 @@ function tick() {
   }
   all('[data-saved-end]').forEach(e => { const ms = Number(e.dataset.savedEnd) - now; e.textContent = ms <= 0 ? 'Estimated time reached' : duration(ms); });
   updateDirectoryTimes();
-  const delayed = now - directory.checkedAt > 15 * 60000;
+  const delayed = now - directory.checkedAt > listFreshnessMs;
   text('[data-list-freshness]', `${delayed ? 'Data delayed · ' : ''}Observed source records · not a health check`);
 }
 function renderDirectory() {
@@ -70,7 +72,7 @@ function renderDirectory() {
   const body = el('[data-state-rows]'); body.replaceChildren();
   for (const row of visible.slice(page * pageSize, (page + 1) * pageSize)) {
     const tr = document.createElement('tr'), th = document.createElement('th'), button = document.createElement('button');
-    th.scope = 'row'; button.type = 'button'; button.textContent = row.serverId!; button.setAttribute('aria-label', 'Select ' + row.serverId); button.addEventListener('click', () => { editingId = null; selectTimer(row, innerWidth < 801); });
+    th.scope = 'row'; button.type = 'button'; button.textContent = row.serverId!; button.setAttribute('aria-label', 'Select ' + row.serverId); button.addEventListener('click', () => { cancelStateSearch(); editingId = null; selectTimer(row, innerWidth < 801); });
     th.append(button); tr.append(th); tr.dataset.selected = String(row.serverId === selected?.serverId);
     const pop = document.createElement('td'); pop.dataset.label = 'Players'; pop.textContent = row.population == null ? 'Unknown' : row.population.toLocaleString('en-US');
     const age = document.createElement('td'); age.dataset.label = 'Lifetime'; age.dataset.rowStart = String(row.startAt);
@@ -96,9 +98,9 @@ function renderSaved() {
     const meta = document.createElement('p'); meta.className = 'server-note'; meta.textContent = `${row.serverId || 'Manual timer'} · ${sourceName(row)}`;
     const actions = document.createElement('div'); actions.className = 'saved-actions';
     const addAction = (name:string, fn:()=>void) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.setAttribute('aria-label',`${name} ${row.name}`); b.addEventListener('click',fn); actions.append(b); };
-    addAction('Open',()=>{editingId=row.id;selectTimer(row,true);});
+    addAction('Open',()=>{cancelStateSearch();editingId=row.id;selectTimer(row,true);});
     addAction('Edit',()=>{
-      editingId=row.id;selectTimer(row);changeMode('opening');
+      cancelStateSearch();editingId=row.id;selectTimer(row);changeMode('opening');
       input('zone').value='utc'; input('opened').value=new Date(row.startAt).toISOString().slice(0,16);
       message('[data-manual-feedback]', `Editing ${row.name}. Recalculation uses seven days; save above to replace this timer.`);
       el('[data-cancel-edit]').hidden=false;el('#manual-timer').scrollIntoView({block:'start'});input('opened').focus();
@@ -114,34 +116,63 @@ async function api(path:string) {
   if (!response.ok) throw Error(value.error || 'Source unavailable.');
   return value;
 }
-async function refreshList() {
+async function refreshList(userRequested = false) {
   if (listBusy) return; listBusy=true; el<HTMLButtonElement>('[data-refresh-list]').disabled=true;
   try {
     const data=await api('list'); if(!Array.isArray(data.rows)||!Number.isFinite(data.checkedAt))throw Error();
     directory=data; rows=data.rows;
+    message('[data-list-feedback]', userRequested ? 'List checked. Last observed ' + fmt(data.checkedAt, true) + '.' : '');
     text('[data-list-time]',fmt(data.checkedAt,true));
     text('[data-source-times]','List observed '+fmt(data.checkedAt,true)+'. Served via this site with a five-minute source cache.');
     if(selected?.source==='tracker'){const row=rows.find(r=>r.serverId===selected!.serverId);if(row)selectTimer({...row,name:selected.name,id:selected.id});}
     renderDirectory();tick();
-  } catch { message('[data-search-feedback]','Could not refresh the public list. Showing the dated reference; use your in-game Lifetime to verify.',true); }
+  } catch { message('[data-list-feedback]','Could not refresh the public list. Showing the last observed records. Use your in-game Lifetime to verify.',true); }
   finally { listBusy=false;el<HTMLButtonElement>('[data-refresh-list]').disabled=false; }
 }
-all('[data-region]').forEach(b=>b.addEventListener('click',()=>{searchSequence++;region=b.dataset.region!;page=0;query='';el<HTMLInputElement>('#state-query').value='';message('[data-search-feedback]');renderDirectory();}));
+all('[data-region]').forEach(b=>b.addEventListener('click',()=>{cancelStateSearch();region=b.dataset.region!;page=0;query='';el<HTMLInputElement>('#state-query').value='';renderDirectory();}));
 all('[data-server-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.serverFilter!;page=0;renderDirectory();}));
 el('[data-server-sort]').addEventListener('change',()=>{page=0;renderDirectory();});
-el<HTMLInputElement>('#state-query').addEventListener('input',e=>{searchSequence++;query=(e.target as HTMLInputElement).value;page=0;renderDirectory();});
+el<HTMLInputElement>('#state-query').addEventListener('input',e=>{cancelStateSearch();query=(e.target as HTMLInputElement).value;page=0;renderDirectory();});
 el('[data-previous]').addEventListener('click',()=>{page--;renderDirectory();});
 el('[data-next]').addEventListener('click',()=>{page++;renderDirectory();});
-el('[data-refresh-list]').addEventListener('click',refreshList);
+el('[data-refresh-list]').addEventListener('click',()=>refreshList(true));
 el('[data-server-search]').addEventListener('submit',async e=>{
-  e.preventDefault();const id=stateId(el<HTMLInputElement>('#state-query').value,region);
+  e.preventDefault();
+  const seq = ++searchSequence;
+  const id = stateId(el<HTMLInputElement>('#state-query').value, region);
   if(!id){message('[data-search-feedback]','Enter a State ID, such as EU-0 6288 or 6288.',true);return;}
   region=id.startsWith('US')?'us':'eu';query=id;page=0;filter='all';renderDirectory();
-  const found=rows.find(r=>r.serverId===id);
-  if(found){editingId=null;selectTimer(found,innerWidth<801);message('[data-search-feedback]','Selected '+id+'. Check the source observation time.');return;}
-  const seq=++searchSequence;message('[data-search-feedback]','Checking another public reference…');
-  try{const data=await api('lookup?id='+encodeURIComponent(id));if(seq!==searchSequence)return;if(!data.known){message('[data-search-feedback]','No public record for this ID. Enter your in-game Lifetime below.',true);return;}editingId=null;selectTimer(data.row,innerWidth<801);message('[data-search-feedback]','Found in ROB RUN Status. Population is unavailable for this record.');}
-  catch{if(seq===searchSequence)message('[data-search-feedback]','Could not check this ID. Retry or use your in-game Lifetime below.',true);}
+  const activeRecord = () => rows.find(row => row.serverId === id && row.wipeAt > Date.now());
+  const show = (row: Timer, feedback: string) => {
+    editingId = null;
+    selectTimer(row, innerWidth < 801);
+    message('[data-search-feedback]', feedback);
+  };
+  const found = activeRecord();
+  if (found?.checkedAt && Date.now() - found.checkedAt <= listFreshnessMs) {
+    show(found, 'Selected ' + id + '. Check the source observation time.');
+    return;
+  }
+  message('[data-search-feedback]', 'Checking a public reference…');
+  let feedback = 'No public record for this ID. Enter your in-game Lifetime below.';
+  try {
+    const result = await api('lookup?id=' + encodeURIComponent(id));
+    if (seq !== searchSequence) return;
+    if (result.known) {
+      show(result.row, 'Found in ROB RUN Status. Population is unavailable for this record.');
+      return;
+    }
+  } catch {
+    feedback = 'Could not check this ID. Retry or use your in-game Lifetime below.';
+  }
+  if (seq !== searchSequence) return;
+  const fallback = activeRecord();
+  if (fallback) {
+    const recent = fallback.checkedAt && Date.now() - fallback.checkedAt <= listFreshnessMs;
+    show(fallback, recent ? 'Selected ' + id + ' from the refreshed list.' : 'Showing the last observed record. Verify the Lifetime in your game.');
+  } else {
+    message('[data-search-feedback]', feedback, true);
+  }
 });
 const input=(name:string)=>root.querySelector<HTMLInputElement|HTMLSelectElement>(`[name="${name}"]`)!;
 function changeMode(next:string){mode=next;all('[data-input-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.inputMode===mode)));el('[data-lifetime-fields]').hidden=mode!=='lifetime';el('[data-opening-fields]').hidden=mode!=='opening';['days','hours','minutes','observed'].forEach(n=>input(n).disabled=mode!=='lifetime');['opened','zone'].forEach(n=>input(n).disabled=mode!=='opening');(input('opened') as HTMLInputElement).required=mode==='opening';message('[data-manual-feedback]');text('[data-manual-help]',mode==='lifetime'?`Lifetime means time already elapsed, not time left. Blank “Read at” means now. Reading times use ${zone}.`:`Opening time uses the selected zone. Local means ${zone}. The rule is 168 elapsed hours, including across daylight-saving changes.`);}
@@ -152,6 +183,7 @@ el('[data-manual-form]').addEventListener('submit',e=>{
     if(mode==='lifetime')timer=timerFromLifetime(Number(input('days').value),Number(input('hours').value),Number(input('minutes').value),input('observed').value?parseDate(input('observed').value):Date.now());
     else timer=timerFromOpening(parseDate(input('opened').value,input('zone').value==='utc'),{source:'manual-opening',checkedAt:Date.now()});
     const old=editingId?saved.find(s=>s.id===editingId):null;
+    cancelStateSearch();
     selectTimer({...timer,name:old?.name||'My manual timer',region:old?.region||region,serverId:old?.serverId||null});
     message('[data-manual-feedback]','Estimate calculated. Name it and save above, or add it to your calendar.');
     if(innerWidth<801)el('#my-timer').scrollIntoView({block:'start'});
