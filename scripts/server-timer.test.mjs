@@ -45,6 +45,34 @@ test('Steam fallback preserves provider and observation time, rejecting old snap
  const value=await (await handleServerApi(new Request('https://example.test/api/servers/overview'),{fetcher})).json();assert.equal(value.source,'Steam via ROB RUN Status');assert.equal(value.checkedAt,Date.parse(ts));
  const old=async url=>url.includes('steampowered')?new Response('',{status:503}):Response.json({players:456,ts:'2026-01-01T00:00:00Z',stale:false});assert.equal((await handleServerApi(new Request('https://example.test/api/servers/overview'),{fetcher:old})).status,503);
 });
+test('Steam observations expire at one minute without resetting the edge cache lifetime', async t => {
+ let now = Date.now();
+ let calls = 0;
+ t.mock.method(Date, 'now', () => now);
+ t.mock.method(globalThis, 'fetch', async url => url.includes('steampowered')
+   ? Response.json({response:{result:1,player_count:++calls}})
+   : new Response('', {status:503}));
+ const request = () => new Request('https://example.test/api/servers/overview');
+ const [first, parallel] = await Promise.all([handleServerApi(request()), handleServerApi(request())]);
+ assert.equal((await first.json()).players, 1);
+ assert.equal((await parallel.json()).players, 1);
+ assert.match(first.headers.get('Cache-Control'), /max-age=60$/);
+ now += 42_000;
+ const cached = await handleServerApi(request());
+ assert.equal((await cached.json()).players, 1);
+ assert.match(cached.headers.get('Cache-Control'), /max-age=18$/);
+ now += 18_000;
+ assert.equal((await (await handleServerApi(request())).json()).players, 2);
+ assert.equal(calls, 2);
+});
+test('a stalled Steam request does not delay a valid status observation', async () => {
+ const fetcher = url => url.includes('steampowered')
+   ? new Promise(() => {})
+   : Promise.resolve(Response.json({players:456,ts:new Date().toISOString(),stale:false}));
+ const response = await handleServerApi(new Request('https://example.test/api/servers/overview'), {fetcher});
+ assert.equal(response.status, 200);
+ assert.equal((await response.json()).players, 456);
+});
 test('Long Unicode calendar labels fold without breaking UTF-8 or introducing properties',()=>{
  const c=calendar({...timerFromOpening(anchor),name:'我的服务器'.repeat(15)+'\rEND:VEVENT'},anchor);
  for(const line of c.split('\r\n'))assert.ok(Buffer.byteLength(line,'utf8')<=75);

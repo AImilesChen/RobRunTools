@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import GameScene from '../components/GameScene.astro';
 import HomeAtmosphere from '../components/HomeAtmosphere.astro';
 import HomeMotion from '../components/HomeMotion.astro';
+import HomeLiveTicker from '../components/HomeLiveTicker.astro';
 import cityMap from '../../assets/maps/looty-bay.webp';
 import worldMap from '../../assets/maps/world.webp';
 import hotel from '../../assets/locations/hotel.webp';
@@ -44,6 +45,7 @@ const announcements=[
 const payload={items:featured,weapons:previewWeapons,levels:toolData.levels,armor:toolData.armor.filter(a=>['none','vest3_m1'].includes(a.id)),containers:toolData.containers.filter(c=>['no-bag','backpack_2','backpack_3'].includes(c.id)),planContext:{items:toolItems.map(({id,available})=>({id,available})),weapons:toolWeapons.map(({id})=>({id})),containerIds:toolData.containers.map(c=>c.id),armorIds:toolData.armor.map(a=>a.id)}};
 ---
 <BaseLayout title="ROB RUN Item Prices, Maps & Free Planning Tools | ROB RUN Companion" description="Find ROB RUN item prices, explore Looty Bay maps, calculate sale income, compare weapons and pack your bag. Check Steam player counts and your state’s estimated Federal Raid.">
+ <HomeLiveTicker slot="reference-ribbon" itemCount={items.length} locationCount={locationRecords.length} />
  <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name:'ROB RUN Companion',url:siteUrl})}/>
  <main class="home-page" data-home>
   <HomeAtmosphere />
@@ -54,8 +56,16 @@ const payload={items:featured,weapons:previewWeapons,levels:toolData.levels,armo
     <form action="/search/" method="get" role="search" aria-label="Homepage search" class="home-search"><label class="sr-only" for="home-query">Search items, weapons and locations</label><input type="search" name="q" id="home-query" placeholder="Search items, weapons, locations…" required/><button class="btn" type="submit">Search</button></form>
     <p class="home-search-examples">Try <a href="/items/gold_bar_1/">Gold Bar</a><a href="/weapons/">Weapons</a><a href="/map/">Looty Bay map</a></p>
    </div><aside class="home-live-stack" aria-label="Player count and your state">
-    <div class="home-live-card"><p class="home-kicker">Playing now on Steam</p><strong class="home-player-count" data-home-players aria-live="polite">Checking…</strong><p class="home-meta" data-home-player-time>Worldwide concurrent players</p><a class="home-source" data-home-player-source href="https://store.steampowered.com/app/4262460/ROB_RUN/" target="_blank" rel="noopener noreferrer">Steam player data ↗</a><button class="home-inline-button" data-home-player-retry hidden type="button">Retry</button></div>
-    <div class="home-state-card"><form data-home-state-form action="/servers/" method="get"><label class="home-kicker" for="home-state">Your state</label><div class="home-state-fields"><input name="state" id="home-state" placeholder="EU-0 6288 or US-0 6288" maxlength="20" required/><button type="submit" class="btn">Find my server</button></div></form><p class="home-meta" data-home-state-message role="status">Use the State ID shown in your game.</p><a class="home-source" href="/servers/">Server list & manual timer ↗</a><div data-home-state-result hidden><strong data-home-state-name></strong><p class="home-meta" data-home-state-time></p><button type="button" class="home-inline-button" data-home-save-state>Save this state</button><a class="home-source" href="/servers/">Open full timer ↗</a></div></div>
+    <div class="home-live-card" data-home-live>
+      <p class="home-kicker home-player-label">Playing now on Steam</p>
+      <strong class="home-player-count">
+        <span class="sr-only" role="status" data-home-player-status>Checking Steam player count</span>
+        <span data-home-players aria-hidden="true">—</span>
+      </strong>
+      <p class="home-player-note" data-home-player-note>Checking Steam…</p>
+      <button class="home-inline-button" data-home-player-retry hidden type="button">Retry</button>
+    </div>
+    <div class="home-state-card"><form data-home-state-form action="/servers/" method="get"><label class="home-kicker" for="home-state">Your state</label><div class="home-state-fields"><input name="state" id="home-state" placeholder="EU-0 6288 or US-0 6288" maxlength="20" required/><button type="submit" class="btn">Find my server</button></div></form><p class="home-meta" data-home-state-message role="status">Use the State ID shown in your game.</p><div data-home-state-result hidden><strong data-home-state-name></strong><p class="home-meta" data-home-state-time></p><button type="button" class="home-inline-button" data-home-save-state>Save this state</button><a class="home-source" href="/servers/">Open full timer ↗</a></div></div>
    </aside></div>
    <nav class="home-quick-actions" aria-label="Start planning">{actions.map(a=><a href={a.href} class="home-quick" data-tone={a.tone}>{a.art?<img src={a.art} width="112" height="90" alt=""/>:<Image src={cityMap} width={112} height={90} fit="contain" alt=""/>}<span><strong>{a.title}</strong><small>{a.detail}</small></span><span aria-hidden="true">→</span></a>)}</nav>
    <div class="home-stats" aria-label="Reference coverage">{[{count:items.length,label:'Items',href:'/items/'},{count:weapons.length,label:'Weapons',href:'/weapons/'},{count:locationRecords.length,label:'Location records',href:'/locations/'},{count:4,label:'Tools',href:'/tools/'}].map(s=><a href={s.href}><strong>{s.count.toLocaleString('en-US')}</strong><span>{s.label}</span></a>)}</div></div>

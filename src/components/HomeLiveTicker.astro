@@ -1,0 +1,107 @@
+---
+import HomeIcon from './HomeIcon.astro';
+
+interface Props {
+  itemCount: number;
+  locationCount: number;
+}
+
+const { itemCount, locationCount } = Astro.props;
+const number = new Intl.NumberFormat('en-US');
+const items = `${number.format(itemCount)} items in the database`;
+const locations = `${number.format(locationCount)} location records`;
+---
+
+<section class="live-ticker" aria-label="ROB RUN updates" data-home-ticker data-phase="checking">
+  <div class="container live-ticker-inner">
+    <span class="sr-only" data-home-ticker-summary>Checking Steam player count.</span>
+    <div class="live-ticker-window" id="home-ticker-track" aria-hidden="true">
+      <div class="live-ticker-track">
+        {[0, 1].map(() => (
+          <div class="live-ticker-segment">
+            <span class="live-ticker-players">
+              <span class="live-ticker-dot"></span>
+              <strong data-home-ticker-count>Checking Steam players</strong>
+            </span>
+            <span class="live-ticker-divider">//</span>
+            <span>{items}</span>
+            <span class="live-ticker-divider">//</span>
+            <span>{locations}</span>
+            <span class="live-ticker-divider">//</span>
+          </div>
+        ))}
+      </div>
+    </div>
+    <a href="/sources/" class="live-ticker-sources">Sources <span aria-hidden="true">↗</span></a>
+    <button type="button" class="live-ticker-toggle" data-home-ticker-toggle aria-controls="home-ticker-track" aria-label="Pause ticker scrolling" aria-pressed="false" hidden>
+      <span class="live-ticker-pause"><HomeIcon name="pause" size={16} /></span>
+      <span class="live-ticker-play"><HomeIcon name="play" size={15} /></span>
+    </button>
+  </div>
+</section>
+
+<style>
+  .live-ticker {
+    --ticker-state: #b7c4cf;
+    background: #10171e;
+    color: #c8d3dc;
+    border-top: 1px solid var(--border);
+    line-height: 1.2;
+  }
+  .live-ticker[data-phase='live'] { --ticker-state: var(--accent); }
+  .live-ticker[data-phase='stale'], .live-ticker[data-phase='unavailable'] { --ticker-state: #ffcb71; }
+  .live-ticker-inner { display: flex; align-items: stretch; gap: 10px; }
+  .live-ticker-window {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  .live-ticker-track { display: flex; width: max-content; }
+  .live-ticker[data-ready] .live-ticker-track { animation: home-ticker-scroll 60s linear infinite; }
+  .live-ticker[data-paused] .live-ticker-track, .live-ticker-window:hover .live-ticker-track { animation-play-state: paused; }
+  .live-ticker-segment {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-around;
+    min-width: 100cqw;
+    min-height: 38px;
+    gap: clamp(12px, 2vw, 29px);
+    padding-inline-end: clamp(12px, 2vw, 29px);
+    white-space: nowrap;
+    font: 700 15px/1.15 var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .live-ticker-players { display: inline-flex; align-items: center; gap: 8px; color: var(--ticker-state); }
+  .live-ticker-dot { inline-size: 7px; block-size: 7px; border-radius: 50%; background: currentColor; }
+  .live-ticker-divider { color: #94a2ad; }
+  .live-ticker-sources, .live-ticker-toggle {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font: 500 12px/1.2 var(--font-body);
+  }
+  .live-ticker-sources:hover { color: var(--accent); }
+  .live-ticker-toggle {
+    justify-content: center;
+    width: 44px;
+    padding: 0 6px;
+    color: var(--text);
+    background: transparent;
+    border: 0;
+    border-inline-start: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .live-ticker-toggle:hover, .live-ticker-toggle[aria-pressed='true'] { color: var(--accent); }
+  .live-ticker-toggle span { display: inline-flex; }
+  .live-ticker-toggle .live-ticker-play, .live-ticker-toggle[aria-pressed='true'] .live-ticker-pause { display: none; }
+  .live-ticker-toggle[aria-pressed='true'] .live-ticker-play { display: inline-flex; }
+  @keyframes home-ticker-scroll { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .live-ticker[data-ready] .live-ticker-track { animation: none; }
+    .live-ticker-toggle { display: none; }
+  }
+</style>

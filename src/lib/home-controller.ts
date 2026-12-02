@@ -3,6 +3,7 @@ import {workspaceUrl} from './workspace-state.mjs';
 import {cleanPlanRows} from './dashboard-model.mjs';
 import {cleanTimers,SERVER_STORE,stateId,timerState,duration} from './server-timer.mjs';
 import {dailySummary,emptyDaily,utcDate} from './daily-model.mjs';
+import {mountHomeLive} from './home-live';
 
 const root=document.querySelector<HTMLElement>('[data-home]');
 if(root){
@@ -15,24 +16,7 @@ if(root){
  const stamp=(at:number)=>new Date(at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
  const read=(key:string,fallback:any)=>{const raw=localStorage.getItem(key);if(raw&&raw.length>250000)throw Error('Stored record is too large.');return raw===null?fallback:JSON.parse(raw);};
  const api=async(path:string)=>{const r=await fetch('/api/servers/'+path,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('The source could not be reached.');return r.json();};
- // Keep the number tied to a real observation, including when a refresh fails.
- let playerBusy=false,lastPlayers:any=null;
- const validPlayers=(p:any)=>p&&Number.isInteger(p.players)&&p.players>=0&&Number.isFinite(p.checkedAt)&&p.checkedAt<=Date.now()+60000&&p.checkedAt>Date.now()-15*60000&&['Steam Web API','Steam via ROB RUN Status'].includes(p.source);
- const drawPlayers=(stale=false)=>{
-  text('[data-home-players]',lastPlayers.players.toLocaleString('en-US'));
-  text('[data-home-player-time]',`${stale?'Last known · ':''}Checked ${stamp(lastPlayers.checkedAt)} · worldwide`);
-  const a=q<HTMLAnchorElement>('[data-home-player-source]');a.textContent=lastPlayers.source+' ↗';a.href=lastPlayers.source==='Steam Web API'?'https://store.steampowered.com/app/4262460/ROB_RUN/':'https://robrunstatus.com/data';
- };
- async function refreshPlayers(){
-  if(playerBusy)return;playerBusy=true;q<HTMLButtonElement>('[data-home-player-retry]').disabled=true;
-  try{const p=await api('overview');if(!validPlayers(p))throw Error('Player observation is unavailable.');lastPlayers=p;drawPlayers();q('[data-home-player-retry]').hidden=true;try{sessionStorage.setItem('rr_home_steam_v1',JSON.stringify(p));}catch{}}
-  catch{if(lastPlayers)drawPlayers(true);else{text('[data-home-players]','Unavailable');text('[data-home-player-time]','Steam could not be checked. Try again.');}q('[data-home-player-retry]').hidden=false;}
-  finally{playerBusy=false;q<HTMLButtonElement>('[data-home-player-retry]').disabled=false;}
- }
- try{const p=JSON.parse(sessionStorage.getItem('rr_home_steam_v1')||'null');if(validPlayers(p)){lastPlayers=p;drawPlayers();}}catch{}
- q('[data-home-player-retry]').addEventListener('click',()=>void refreshPlayers());void refreshPlayers();
- setInterval(()=>{if(!document.hidden)void refreshPlayers();},300000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!lastPlayers||Date.now()-lastPlayers.checkedAt>300000))void refreshPlayers();});
+ mountHomeLive(()=>api('overview'));
 
  let selectedState:any=null,lookupSequence=0;
  const stateResult=q('[data-home-state-result]'),stateMessage=q('[data-home-state-message]');

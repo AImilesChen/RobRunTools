@@ -38,6 +38,7 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
     {noindex || homeGameplayPreview ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     {isHome && !noindex && !homeGameplayPreview && <meta name="msvalidate.01" content={bingSiteVerification} />}
     <title>{title}</title>
+    {isHome && <link rel="preload" href="/api/servers/overview" as="fetch" crossorigin="anonymous" />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,900;1,700;1,900&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -82,9 +83,11 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
           </button>
         </div>
       </div>
-      <div class="reference-ribbon">
-        <div class="container"><span><span class="reference-marker" aria-hidden="true"></span>{isHome ? 'Community reference data' : items.length.toLocaleString('en-US') + ' items in the database'}</span><a href="/sources">Data sources <span aria-hidden="true">↗</span></a></div>
-      </div>
+      <slot name="reference-ribbon">
+        <div class="reference-ribbon">
+          <div class="container"><span><span class="reference-marker" aria-hidden="true"></span>{isHome ? 'Community reference data' : items.length.toLocaleString('en-US') + ' items in the database'}</span><a href="/sources">Data sources <span aria-hidden="true">↗</span></a></div>
+        </div>
+      </slot>
     </header>
 
     <SiteMenu />
