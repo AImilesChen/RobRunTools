@@ -1,4 +1,5 @@
 ---
+import {vehicleTrunks, families} from '../../lib/vehicle-budget.mjs';
 import { productionModeFor, recipes } from "../../lib/production";
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import items from '../../data/items.json';
@@ -113,6 +114,7 @@ const pageDescription = weapon
         </div>
       </div>
 
+      {(Object.hasOwn(vehicleTrunks,item.id)||families.some(f=>f.parts.includes(item.id))) && <section class="source-card"><h2 class="block-title">Plan a vehicle build</h2><a href={'/tools/vehicle-calculator/'+(Object.hasOwn(vehicleTrunks,item.id)?'?car='+item.id:'?part='+item.id)}>Open vehicle budget planner →</a></section>}
       {productionMode && <section class="source-card"><h2 class="block-title">Plan production</h2><a href={'/production/?mode='+productionMode+(recipes.some(r=>r.output===item.id)?'&recipe='+recipes.find(r=>r.output===item.id)!.id:'')}>Open production planner →</a></section>}
       {relatedLocations.length > 0 && <section class="source-card"><h2 class="block-title">Related location references</h2><p class="price-note">These building references mention this item or tool. They do not guarantee current loot or availability.</p><ul>{relatedLocations.map(place=><li><a href={`/locations/${place.slug}/`}>{place.name} · {place.district} →</a></li>)}</ul></section>}
       {weapon && <WeaponStats weapon={weapon}/>}

@@ -1,0 +1,21 @@
+---
+import {Image} from 'astro:assets';
+import garage from '../../../assets/game-scenes/garage.webp';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import VehiclePlanner from '../../components/VehiclePlanner';
+import {toolItems} from '../../lib/tool-data';
+import shipments from '../../data/shipments.json';
+import {vehicleTrunks, families} from '../../lib/vehicle-budget.mjs';
+import '../../styles/vehicle-budget.css';
+const ids=new Set([...Object.keys(vehicleTrunks),...families.flatMap(f=>f.parts)]);
+const items=toolItems.filter(item=>ids.has(item.id)).map(({id,name,buyPrice,art})=>({id,name,buyPrice,art}));
+const nodes=shipments.nodes.filter(n=>n.branch==='Vehicles');
+---
+<BaseLayout title="ROB RUN Vehicle Calculator – Car Prices, Upgrades & Trunk Space" description="Build a vehicle budget for seven ROB RUN cars. Compare purchase prices, fit upgrades, calculate research costs and open your configured trunk." fullFooter>
+<main class="vehicle-page">
+<header class="vb-hero"><Image src={garage} width={1500} alt="" fetchpriority="high"/><div class="container"><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / Vehicles</nav><h1>ROB RUN Vehicle<br/><span>Budget Planner</span></h1>
+  <p>Choose a car and fit upgrades to see what you still need to spend and how much trunk space you’ll gain. Mark the vehicle and parts you already own to update your shopping list.</p>
+  <a class="vb-compare-link" href="#compare-vehicles">Compare all seven vehicles ↓</a>
+</div></header>
+<VehiclePlanner client:load items={items} nodes={nodes}/>
+</main></BaseLayout>
