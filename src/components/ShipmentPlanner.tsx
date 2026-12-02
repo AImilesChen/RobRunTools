@@ -4,6 +4,7 @@ import {
   createShipmentModel, emptyShipmentSelection, graphNodeHeight, graphNodeWidth,
   layoutShipmentGraph, readShipmentPlan, shipmentClosure, shipmentPlan, shipmentStorageKey,
 } from '../lib/shipment-model.mjs';
+import { productionModeFor } from '../lib/production';
 import type { ShipmentNode } from '../lib/shipments';
 
 type Selection = { goals: string[]; unlocked: string[] };
@@ -308,6 +309,16 @@ export default function ShipmentPlanner({ nodes, branches }: { nodes: ShipmentNo
   }, [model]);
 
   useEffect(() => {
+    const requested = new URLSearchParams(location.search).get('unlock');
+    const target = requested && model.byId.get(requested);
+    if (target) {
+      setBranch(target.branch);
+      setSelected(target.id);
+      setOnlyPlan(false);
+    }
+  }, [model]);
+
+  useEffect(() => {
     const breakpoint = matchMedia('(max-width: 800px)');
     const apply = () => {
       setMobile(breakpoint.matches);
@@ -500,7 +511,7 @@ export default function ShipmentPlanner({ nodes, branches }: { nodes: ShipmentNo
             {selectedNode.tier > 0 && <div><dt>District tier</dt><dd>{selectedNode.tier}</dd></div>}
             {selectedNode.years > 0 && <div><dt>Jail years</dt><dd>{selectedNode.years.toLocaleString('en-US')}</dd></div>}
           </dl>
-          <div className="shipment-detail-actions">{itemActions}{selectedNode.href && <a href={selectedNode.href}><ResearchIcon name="external" /> View item reference</a>}</div>
+          <div className="shipment-detail-actions">{itemActions}{productionModeFor(selected) && <a href={'/production/?mode='+productionModeFor(selected)}>Plan production →</a>}{selectedNode.href && <a href={selectedNode.href}><ResearchIcon name="external" /> View item reference</a>}</div>
         </div>
       </div> : <p className="shipment-muted">Select an item in the tree or list to see what it needs, mark it unlocked, or add it to your plan.</p>}
     </section>

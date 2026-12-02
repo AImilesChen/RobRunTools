@@ -1,0 +1,64 @@
+export const modes = ['craft','farm','lab'] as const;
+export type Mode = typeof modes[number];
+export const labels = {craft:'Craft & resources', farm:'Grow room', lab:'Chemical lab'};
+export const bench = 'cargo_exchange_workbench_1';
+export const grow = 'cargo_charge_workbench_garden_bed';
+export const rawCargo = 'cargo_alcohol_grade_1';
+export const recipes = [
+  {id:'premium', name:'Premium Cargo', output:'cargo_alcohol_grade_2', region:'Standard site', station:bench, input:rawCargo, inputQty:1, yield:1, minutes:30},
+  {id:'rarity', name:'Rarity Cargo', output:'cargo_alcohol_grade_3', region:'District bonus site required', station:bench, input:rawCargo, inputQty:1, yield:1, minutes:30},
+] as const;
+export const reactorSeconds = [4*900,6*530,8*337];
+export const freezerSlots = [4,6,8];
+export const grades = ['Empty','Uncommon','Epic','Legendary'];
+export const modules = ['Fan','Pump','UV lamp'];
+export const bagPrice = [0,4000,6000,8000];
+export const storageKey = 'rr_production_v1';
+export type Table = {slots:number[]; upgrades:boolean[]; measured:number|null};
+export type Plan = {
+ version:1; mode:Mode; recipe:string; target:number; owned:number; price:number|null; lanes:number;
+ tables:Table[]; cadence:number; reactor:number; freezer:number; loads:number; yield:number|null; unitPrice:number|null;
+};
+export function newTable(occupied=false):Table {
+ return {slots:Array(6).fill(occupied?1:0),upgrades:[false,false,false],measured:null};
+}
+export function examplePlan():Plan {
+ return {version:1,mode:'craft',recipe:'premium',target:6,owned:2,price:10000,lanes:1,
+ tables:[newTable(true)],cadence:1,reactor:1,freezer:1,loads:1,yield:null,unitPrice:null};
+}
+export function craftTotals(p:Plan) {
+ const recipe=recipes.find(r=>r.id===p.recipe)!;
+ const batches=Math.ceil(p.target/recipe.yield), required=batches*recipe.inputQty;
+ const missing=Math.max(0,required-p.owned);
+ return {recipe,batches,required,missing,budget:missing===0?0:p.price===null?null:missing*p.price,
+ minutes:Math.ceil(batches/p.lanes)*recipe.minutes,output:batches*recipe.yield};
+}
+export function tableTotals(t:Table,cadence:number) {
+ const count=t.slots.filter(Boolean).length;
+ const base=t.slots.reduce((sum,id)=>sum+bagPrice[id],0);
+ const cycle=t.measured??(t.upgrades.some(Boolean)?null:60);
+ const interval=cycle===null?null:Math.ceil(cycle/cadence)*cadence;
+ return {count,low:count*2,high:count*4,lowValue:base*2,highValue:base*4,cycle,interval};
+}
+export function labTotals(p:Plan) {
+ const units=p.yield===null?null:p.yield*p.loads;
+ return {minutes:reactorSeconds[p.reactor-1]*p.loads/60, capacity:freezerSlots[p.freezer-1], units,
+ gross:units===0?0:units===null||p.unitPrice===null?null:units*p.unitPrice};
+}
+export function productionModeFor(id:string):Mode|undefined {
+ if ([bench,rawCargo,...recipes.map(r=>r.output)].includes(id)) return 'craft';
+ if (id===grow || id.startsWith('bush_') || /^(fan|water_pump|uv_lamp)_\d$/.test(id)) return 'farm';
+ if (/^(cargo_production_workbench_[123]|meth_lab_1|reagent_cargo|cargo_charge_workbench_lab_freezer_[123]|cargo_workbench_lab_table_1|cargo_open_workbench_lab_table_1|cargo_soft_crystal_[123])$/.test(id)) return 'lab';
+}
+export function readPlan(raw:string):Plan {
+ const p=JSON.parse(raw);
+ const integer=(x:unknown,min:number,max:number)=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=min&&x<=max;
+ const optional=(x:unknown,min:number,max:number)=>x===null||integer(x,min,max);
+ if(!p||p.version!==1||!modes.includes(p.mode)||!recipes.some(r=>r.id===p.recipe)
+ ||!integer(p.target,1,9999)||!integer(p.owned,0,9999)||!optional(p.price,0,1000000)||!integer(p.lanes,1,3)
+ ||!integer(p.cadence,1,1440)||!integer(p.reactor,1,3)||!integer(p.freezer,1,3)||!integer(p.loads,1,9999)
+ ||!optional(p.yield,0,9999)||!optional(p.unitPrice,0,1000000)
+ ||!Array.isArray(p.tables)||!integer(p.tables.length,1,6)||!p.tables.every((t:Table)=>t&&Array.isArray(t.slots)&&t.slots.length===6&&t.slots.every(g=>integer(g,0,3))
+ &&Array.isArray(t.upgrades)&&t.upgrades.length===3&&t.upgrades.every(v=>typeof v==='boolean')&&optional(t.measured,1,1440))) throw Error('Unreadable production plan');
+ return p;
+}

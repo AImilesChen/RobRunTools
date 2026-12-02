@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProductionPlanner from '../components/ProductionPlanner';
+import { Image } from 'astro:assets';
+import workshop from '../../assets/game-scenes/production-workshop.webp';
+import '../styles/production.css';
+---
+<BaseLayout title="ROB RUN Production Planner – Crafting, Grow Room & Chemical Lab" description="Plan batches, check missing materials, estimate grow room harvests and model lab cycles using ROB RUN production equipment." fullFooter>
+<main class="production-page">
+<header class="pr-hero"><Image src={workshop} width={1600} alt="" fetchpriority="high"/><div class="container">
+<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / Production</nav>
+<h1>Production<br/><span>Planner</span></h1><p>Plan a batch. Find what you still need.</p></div></header>
+<div class="container pr-body"><ProductionPlanner client:load/>
+<noscript>Enable JavaScript to edit your production plan. See the <a href="https://robrunwikijp.com/en/production/">production reference</a> for the underlying recipes.</noscript></div></main>
+</BaseLayout>

@@ -1,4 +1,5 @@
 ---
+import { productionModeFor, recipes } from "../../lib/production";
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import items from '../../data/items.json';
 import { priceRange } from '../../lib/item-value';
@@ -37,6 +38,7 @@ const hasPrice = item.priceMin !== null || item.priceMax !== null;
 const lootUrl = weapon || referenceItem ? `/tools/loot-calculator/?add=${encodeURIComponent(weapon?.id||referenceItem!.id)}&qty=1` : `/tools/loot-calculator/?item=${encodeURIComponent(item.id)}`;
 const categoryUrl = '/items/category/' + item.category + '/';
 const imageReference = catalogItemArt(item)?.reference;
+const productionMode = productionModeFor(item.id);
 const relatedItems = catalogItems.filter(candidate => candidate.category === item.category && candidate.name !== item.name).slice(0, 4);
 const relatedLocations = profilePlaces.filter(place => place.profile!.itemIds.includes(item.id));
 function titleDetail(candidate: Item) {
@@ -111,6 +113,7 @@ const pageDescription = weapon
         </div>
       </div>
 
+      {productionMode && <section class="source-card"><h2 class="block-title">Plan production</h2><a href={'/production/?mode='+productionMode+(recipes.some(r=>r.output===item.id)?'&recipe='+recipes.find(r=>r.output===item.id)!.id:'')}>Open production planner →</a></section>}
       {relatedLocations.length > 0 && <section class="source-card"><h2 class="block-title">Related location references</h2><p class="price-note">These building references mention this item or tool. They do not guarantee current loot or availability.</p><ul>{relatedLocations.map(place=><li><a href={`/locations/${place.slug}/`}>{place.name} · {place.district} →</a></li>)}</ul></section>}
       {weapon && <WeaponStats weapon={weapon}/>}
       {referenceItem && <section class="source-card"><h2 class="block-title">Plan this exact variant</h2><p>{referenceItem.width} × {referenceItem.height} cells · maximum stack {referenceItem.stack} · game 0.7.0, build 4055 · dataset reviewed 2026-11-28.</p><p>Purchase reference: {referenceItem.buyPrice===null?'Unknown':'$'+referenceItem.buyPrice.toLocaleString('en-US')}. Buying and selling use separate values.</p><div class="detail-actions"><a class="btn" href={`/tools/sale-calculator/?add=${referenceItem.id}&qty=1`}>Calculate sale</a><a class="btn btn-dark" href={`/tools/inventory/?add=${referenceItem.id}&qty=1`}>Pack in a bag</a><a href="/rankings/">Back to rankings</a></div></section>}
