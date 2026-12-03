@@ -1,4 +1,5 @@
 ---
+import {collections, collectionPath} from '../../lib/collections';
 import {vehicleTrunks, families} from '../../lib/vehicle-budget.mjs';
 import { productionModeFor, recipes } from "../../lib/production";
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -40,6 +41,8 @@ const lootUrl = weapon || referenceItem ? `/tools/loot-calculator/?add=${encodeU
 const categoryUrl = '/items/category/' + item.category + '/';
 const imageReference = catalogItemArt(item)?.reference;
 const productionMode = productionModeFor(item.id);
+const itemPath = '/items/'+item.slug+'/';
+const collectionSets = collections.filter(s => s.parts.some(p=>p.url===itemPath) || s.reward.url===itemPath);
 const relatedItems = catalogItems.filter(candidate => candidate.category === item.category && candidate.name !== item.name).slice(0, 4);
 const relatedLocations = profilePlaces.filter(place => place.profile!.itemIds.includes(item.id));
 function titleDetail(candidate: Item) {
@@ -115,6 +118,7 @@ const pageDescription = weapon
       </div>
 
       {(Object.hasOwn(vehicleTrunks,item.id)||families.some(f=>f.parts.includes(item.id))) && <section class="source-card"><h2 class="block-title">Plan a vehicle build</h2><a href={'/tools/vehicle-calculator/'+(Object.hasOwn(vehicleTrunks,item.id)?'?car='+item.id:'?part='+item.id)}>Open vehicle budget planner →</a></section>}
+      {collectionSets.length > 0 && <section class="source-card"><h2 class="block-title">Collection Table sets</h2><ul>{collectionSets.map(s=><li><a href={collectionPath+'?set='+s.id+'#collection-workbench'}>{s.tier} {s.code} · {s.name} checklist →</a></li>)}</ul></section>}
       {productionMode && <section class="source-card"><h2 class="block-title">Plan production</h2><a href={'/production/?mode='+productionMode+(recipes.some(r=>r.output===item.id)?'&recipe='+recipes.find(r=>r.output===item.id)!.id:'')}>Open production planner →</a></section>}
       {relatedLocations.length > 0 && <section class="source-card"><h2 class="block-title">Related location references</h2><p class="price-note">These building references mention this item or tool. They do not guarantee current loot or availability.</p><ul>{relatedLocations.map(place=><li><a href={`/locations/${place.slug}/`}>{place.name} · {place.district} →</a></li>)}</ul></section>}
       {weapon && <WeaponStats weapon={weapon}/>}

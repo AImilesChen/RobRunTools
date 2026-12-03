@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CollectionCalculator from '../../components/CollectionCalculator';
+import {collections, tiers} from '../../lib/collections';
+import {toolData} from '../../lib/tool-data';
+import scene from '../../../assets/game-scenes/collection-workbench.webp';
+import '../../styles/collections.css';
+const jewelry = collections.find(s => s.id === 'basic-05')!;
+---
+<BaseLayout title="ROB RUN Collection Calculator – Missing Items & Crate Values" description="Choose from 34 ROB RUN Collection Table sets, track the items you own, estimate your missing budget and compare the packed crate with selling the pieces loose.">
+  <Fragment slot="reference-ribbon"></Fragment>
+  <main class="collection-page">
+    <header class="hero" style={`--scene:url("${scene.src}")`}><div class="wrap hero-inner">
+      <div class="hero-copy"><nav aria-label="Breadcrumb"><a href="/">Home</a>　/　<a href="/tools/">Tools</a>　/　Collection Calculator</nav>
+        <h1>ROB RUN<br/><span>Collection Calculator</span></h1><p>Choose a set. Track what you own and see what it takes to finish the crate.</p></div>
+      <div class="display" aria-hidden="true"><img class="maincrate" src={jewelry.reward.art} alt=""/><img class="pouch" src={jewelry.parts[3].art} alt=""/><img class="watch" src={jewelry.parts[1].art} alt=""/></div>
+    </div></header>
+    <CollectionCalculator client:load sets={collections}/>
+    <div class="wrap">
+      <section class="about"><div><h2>Collection questions</h2><p>Plan one crate at a time using the set shown on your in-game Collection Table.</p></div>
+      <div class="faq"><div><b>How is the missing budget calculated?</b><p>Each missing unit uses its reference purchase price. Unpriced items stay on the checklist and are excluded from the known subtotal. <a href="?example=jewelry#collection-workbench">Try the jewelry example →</a></p></div>
+      <div><b>Does changing sets use up my items?</b><p>Each set keeps its own checklist on this device. Changing a quantity here only updates that set’s plan.</p></div>
+      <div><b>Where do the requirements come from?</b><p>Recipes follow community-reported combinations. Check your in-game table before packing. Prices use the build {toolData.build} item reference.</p></div></div></section>
+      <details class="reference"><summary>Collection Table reference · {collections.length} sets</summary>
+        {tiers.map(tier=><section><h3>{tier} sets</h3><ul>{collections.filter(s=>s.tier===tier).map(s=><li><a href={'?set='+s.id+'#collection-workbench'}>{s.code} · {s.name}</a> — {s.parts.map(p=>p.name+' × '+p.need).join(', ')}.</li>)}</ul></section>)}
+      </details>
+      <p class="sources">Game build {toolData.build}　 ·　 <a href="/items/">Item database →</a>　 ·　 <a href="/sources/">Data &amp; image credits →</a></p>
+    </div>
+  </main>
+</BaseLayout>
