@@ -16,6 +16,7 @@ import { toolData } from '../lib/tool-data';
         <a class="btn" href={steamNews}>Browse all Steam news ↗</a>
       </div>
     </header>
+    <nav class="update-actions update-sections" aria-label="Update center"><a href="/updates/" aria-current="page">Official updates</a><a href="/updates/changes/">Data changes &amp; item price history →</a></nav>
     <div class="updates-layout">
       <section aria-labelledby="recent-updates">
         <h2 id="recent-updates">Recent announcements</h2>
@@ -46,6 +47,8 @@ import { toolData } from '../lib/tool-data';
 </BaseLayout>
 
 <style>
+  .update-sections { border-bottom:1px solid var(--border); }
+  .update-sections [aria-current] { border-bottom:3px solid var(--accent); }
   .updates { padding-block: 22px var(--section-space); }
   .update-crumb { display:flex; gap:10px; margin-bottom:18px; color:var(--muted); font-size:14px; }
   .update-crumb a,.update-source,.update-reference a { color:var(--accent); }

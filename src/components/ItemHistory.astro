@@ -1,0 +1,27 @@
+---
+import {archive} from '../lib/verified-history';
+import {itemSeries,displayDate,money} from '../lib/item-history.mjs';
+import {catalogItemArt,type CatalogItem} from '../lib/catalog-items';
+import '../styles/item-history.css';
+interface Props {item:CatalogItem}
+const {item}=Astro.props;
+const series=itemSeries(archive,item.id);
+const priced=series.filter(point=>point.record?.priceMin!=null);
+const values=priced.map(point=>point.record!.priceMin!);
+const lo=Math.min(...values),hi=Math.max(...values);
+const start=Date.parse(series[0].date),end=Date.parse(series[series.length-1].date);
+const coords=series.map(point=>point.record?.priceMin==null?null:{
+ x:32+(Date.parse(point.date)-start)/Math.max(1,end-start)*536,
+ y:hi===lo?66:112-(point.record.priceMin-lo)/(hi-lo)*80,
+ value:point.record.priceMin,date:point.date});
+const path=coords.map((pt,i)=>pt?(i&&coords[i-1]?'L':'M')+pt.x+' '+pt.y:'').join(' ');
+const art=catalogItemArt(item,true)?.src;
+const baseline=series.find(p=>p.record);
+---
+<section id="price-history" class="history-item" aria-labelledby="history-title">
+<div class="history-band"><div><small class="history-kicker">Item database / Snapshot archive</small><h2 id="history-title">Price history</h2></div><div><strong>{item.name}</strong><div class="history-note">{item.categoryName} · {item.rarity??'Rarity unspecified'}</div></div><a href="/updates/changes/">View data changes →</a></div>
+<div class="history-grid"><div class="history-box"><h3>Listed minimum per item</h3>
+{priced.length>=2?<svg class="history-chart" role="img" aria-label={'Listed minimum by capture date for '+item.name+'. Exact values appear in the table.'} viewBox="0 0 600 150"><path d="M32 32H568 M32 112H568" stroke="#46545a" stroke-dasharray="4 5"/><path d={path} fill="none" stroke="#35e0c6" stroke-width="3"/>{coords.map(point=>point&&<circle cx={point.x} cy={point.y} r="4" fill="#d5f74b"><title>{displayDate(point.date)} · {money(point.value)}</title></circle>)}<text x="32" y="145">{displayDate(series[0].date)}</text><text x="568" text-anchor="end" y="145">{displayDate(series[series.length-1].date)}</text></svg>:<p>{priced.length?'One recorded minimum. A trend needs a second comparable observation.':baseline?'The archived record has no listed minimum yet.':'This variant has no archived catalog record yet.'}</p>}
+{baseline&&<><h3>Recorded values</h3><table><thead><tr><th>Snapshot</th><th>Listed min.</th><th>Listed max.</th><th>Record</th></tr></thead><tbody>{[...series].reverse().map(point=><tr><th><time datetime={point.date}>{displayDate(point.date)}</time><small>Build {point.build}</small></th><td>{point.record?money(point.record.priceMin):'—'}</td><td>{point.record?money(point.record.priceMax):'—'}</td><td>{point.record?'Recorded':'Absent'}</td></tr>)}</tbody></table></>}
+<p class="history-note">Prices are tracked per catalog variant. Missing prices and missing records are shown separately.</p></div>
+<aside class="history-box history-selected"><small class="history-kicker">Item record</small>{art&&<div class="history-art"><img src={art} alt="" loading="lazy"/></div>}<h3>{item.name}</h3>{baseline&&<div class="history-fact"><span>First recorded</span><strong>{displayDate(baseline.date)}</strong></div>}<a href="/sources/#game-data">View data sources →</a></aside></div></section>

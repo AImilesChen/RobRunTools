@@ -8,6 +8,7 @@ import { priceRange } from '../../lib/item-value';
 import {weaponCatalog, weaponByCatalogId} from '../../lib/weapon-catalog';
 import WeaponStats from '../../components/WeaponStats.astro';
 import ItemPicture from '../../components/ItemPicture.astro';
+import ItemHistory from '../../components/ItemHistory.astro';
 import CatalogItemCard from '../../components/CatalogItemCard.astro';
 import { catalogItemArt, catalogItems, itemRarities } from '../../lib/catalog-items';
 import '../../styles/catalog-items.css';
@@ -110,6 +111,7 @@ const pageDescription = weapon
           </div>
           {weapon && <p class="weapon-sale-base">Fence base · {weapon.sellBase===null?'Unknown':'$'+weapon.sellBase.toLocaleString('en-US')} before Notoriety. <a href={`/tools/sale-calculator/?add=${weapon.id}&qty=1`}>Estimate sale ↗</a></p>}
           <div class="detail-actions">
+            <a class="btn btn-dark" href="#price-history">Price history ↓</a>
             {(weapon || hasPrice) && <a class="btn" href={lootUrl}>Estimate loot value</a>}
             <button class="detail-fav" data-id={item.id} type="button" aria-pressed="false">☆ Favorite</button>
           </div>
@@ -121,6 +123,7 @@ const pageDescription = weapon
       {collectionSets.length > 0 && <section class="source-card"><h2 class="block-title">Collection Table sets</h2><ul>{collectionSets.map(s=><li><a href={collectionPath+'?set='+s.id+'#collection-workbench'}>{s.tier} {s.code} · {s.name} checklist →</a></li>)}</ul></section>}
       {productionMode && <section class="source-card"><h2 class="block-title">Plan production</h2><a href={'/production/?mode='+productionMode+(recipes.some(r=>r.output===item.id)?'&recipe='+recipes.find(r=>r.output===item.id)!.id:'')}>Open production planner →</a></section>}
       {relatedLocations.length > 0 && <section class="source-card"><h2 class="block-title">Related location references</h2><p class="price-note">These building references mention this item or tool. They do not guarantee current loot or availability.</p><ul>{relatedLocations.map(place=><li><a href={`/locations/${place.slug}/`}>{place.name} · {place.district} →</a></li>)}</ul></section>}
+      <ItemHistory item={item}/>
       {weapon && <WeaponStats weapon={weapon}/>}
       {referenceItem && <section class="source-card"><h2 class="block-title">Plan this exact variant</h2><p>{referenceItem.width} × {referenceItem.height} cells · maximum stack {referenceItem.stack} · game 0.7.0, build 4055 · dataset reviewed 2026-11-28.</p><p>Purchase reference: {referenceItem.buyPrice===null?'Unknown':'$'+referenceItem.buyPrice.toLocaleString('en-US')}. Buying and selling use separate values.</p><div class="detail-actions"><a class="btn" href={`/tools/sale-calculator/?add=${referenceItem.id}&qty=1`}>Calculate sale</a><a class="btn btn-dark" href={`/tools/inventory/?add=${referenceItem.id}&qty=1`}>Pack in a bag</a><a href="/rankings/">Back to rankings</a></div></section>}
 

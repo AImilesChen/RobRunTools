@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ChangeExplorer from '../../components/ChangeExplorer.jsx';
+import {archive} from '../../lib/verified-history';
+import {catalogItemArt,catalogItems} from '../../lib/catalog-items';
+import {changeEvidence} from '../../lib/change-evidence';
+import '../../styles/item-history.css';
+const art=Object.fromEntries([...new Set(archive.flatMap(s=>s.items.map(i=>i.id)))].map(id=>[id,catalogItemArt({id},true)?.src]).filter(([,url])=>url));
+const links=Object.fromEntries(catalogItems.map(i=>[i.id,'/items/'+i.slug+'/']));
+---
+<BaseLayout title="ROB RUN Item Price History & Data Changes | ROB RUN Companion" description="Compare verified ROB RUN item snapshots. Check changes to listed prices, rarity and categories, then open a specific item's recorded price history.">
+<main class="history-page"><nav aria-label="Breadcrumb" class="history-crumb"><a href="/">Home</a> / <a href="/updates/">Updates</a> / Data changes</nav>
+<header class="history-hero"><small class="history-kicker">Update center / Snapshot archive</small><h1>Data <em>changes</em></h1><p>See which item values changed, compare recorded versions and check the evidence behind each change.</p></header>
+<nav class="history-tabs" aria-label="Update center"><a href="/updates/">Official updates</a><a href="/updates/changes/" aria-current="page">Data changes</a></nav>
+<ChangeExplorer client:load archive={archive} links={links} art={art} evidence={changeEvidence}/>
+<h2 class="history-heading">Reading the records</h2>
+<section class="history-faq"><article><strong>Which price is compared?</strong><p>Compare the listed minimum and maximum per item. Select a record to see which end of the range changed.</p></article>
+<article><strong>Did the game change?</strong><p>A snapshot records the catalog on its capture date. Check the evidence on a change for a confirmed patch or a catalog correction.</p></article>
+<article><strong>Why can a value be missing?</strong><p>A missing record or price has no percentage change. Two comparable observations are needed to measure a difference.</p></article></section></main></BaseLayout>
