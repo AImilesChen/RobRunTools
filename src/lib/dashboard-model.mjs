@@ -7,8 +7,11 @@ import {cleanHistory,HISTORY_KEY,HISTORY_LIMIT} from './recent-history.mjs';
 import {cleanDailyRecord,mergeDailyRecords} from './daily-model.mjs';
 import {cleanLocationPreparations,LOCATION_PREPARATION_KEY} from './location-plan.mjs';
 
+import {CYCLE_KEY,validateCycles} from './cycle-planner.mjs';
+
 export const planKinds=Object.keys(workspacePaths);
 export const moduleInfo={
+  cycles:{key:CYCLE_KEY,label:'Seven-day cycle plans',empty:[]},
   favorites:{key:'rr_favorites',label:'Favorites',empty:[]},
   favoriteDates:{key:'rr_favorites_meta_v1',label:'Favorite save dates',empty:{}},
   loot:{key:'rr_tools_v2_loot',label:'Loot plans',empty:[]},
@@ -63,6 +66,7 @@ export function cleanModule(name,raw,ctx){
       if(!object(raw)||Object.keys(raw).length>2000||Object.entries(raw).some(([id,value])=>!id||id.length>160||typeof value!=='string'||!Number.isFinite(Date.parse(value))))throw Error('Favorite save dates could not be read.');
       return Object.fromEntries(Object.entries(raw));
     }
+    case 'cycles':return validateCycles(raw);
     case 'servers':{
       if(!Array.isArray(raw)||raw.length>60)throw Error('Choose up to 60 saved servers.');
       const result=cleanTimers(raw);
@@ -79,6 +83,9 @@ export function cleanModule(name,raw,ctx){
     default:throw Error('Unsupported backup section.');
   }
 }
+/** Each section is normalized by its own schema in cleanModule.
+ * @returns {{data: Record<string, any>, errors: Record<string, string>, present: string[]}}
+ */
 export function readDashboard(storage,ctx){
   const data={},errors={},present=[];
   for(const [name,info] of Object.entries(moduleInfo))try{
@@ -127,7 +134,7 @@ export function mergeDashboard(current,incoming,ctx){
       });
       result=[...existing,...additions];
     }else if(name==='notes')result=mapNotesExport(mergeMapNotes(existing.notes,value.notes));
-    else if(name==='preparations')result=[...existing,...value.filter(row=>!existing.some(r=>r.id===row.id))];
+    else if(name==='preparations'||name==='cycles')result=[...existing,...value.filter(row=>!existing.some(r=>r.id===row.id))];
     else if(name==='places')result=progressExport(mergeMapProgress(existing.entries,value.entries));
     else if(name==='history'){
       const records=[...existing,...value].sort((a,b)=>b.at-a.at),seen=new Set();

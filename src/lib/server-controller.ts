@@ -39,6 +39,7 @@ function selectTimer(timer: Timer, scroll = false) {
   text('[data-timer-note]', timer.periodDays !== 7 ? `Legacy ${timer.periodDays}-day custom schedule retained. Editing recalculates with the current seven-day ROB RUN rule.` : 'Calculated from the opening time. Check the Lifetime in your game if it differs.');
   el<HTMLButtonElement>('[data-save-timer]').disabled = originalInvalid;
   el<HTMLButtonElement>('[data-calendar]').disabled = timer.wipeAt <= Date.now();
+  const planLink=el<HTMLAnchorElement>('[data-cycle-link]');planLink.hidden=timer.periodDays!==7 || !timer.id;planLink.href='/tools/cycle-planner/?timer='+encodeURIComponent(timer.id||'');
   message('[data-timer-feedback]'); tick(); renderDirectory();
   if (scroll) el('#my-timer').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
@@ -100,6 +101,7 @@ function renderSaved() {
     const actions = document.createElement('div'); actions.className = 'saved-actions';
     const addAction = (name:string, fn:()=>void) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.setAttribute('aria-label',`${name} ${row.name}`); b.addEventListener('click',fn); actions.append(b); };
     addAction('Open',()=>{cancelStateSearch();clearTimerEdit();editingId=row.id;selectTimer(row,true);});
+    if(row.periodDays===7){const planLink=document.createElement('a');planLink.href='/tools/cycle-planner/?timer='+encodeURIComponent(row.id);planLink.textContent='Plan this cycle →';actions.append(planLink);}
     addAction('Edit',()=>{
       cancelStateSearch();editingId=row.id;selectTimer(row);changeMode('opening');
       input('zone').value='utc'; input('opened').value=new Date(row.startAt).toISOString().slice(0,16);
@@ -199,7 +201,7 @@ el('[data-save-timer]').addEventListener('click',()=>{
   const row={...selected,version:2,id,name};
   if(saved.length>=60&&!saved.some(s=>s.id===id)){message('[data-timer-feedback]','You have 60 saved timers. Remove one before adding another.',true);return;}
   const next=saved.some(s=>s.id===id)?saved.map(s=>s.id===id?row:s):[...saved,row];
-  if(commit(next)){selected=row;editingId=id;el('[data-cancel-edit]').hidden=true;message('[data-timer-feedback]','Saved in this browser.');try{workspaceStorage().setItem('rr_wipe_main',id);}catch{}}
+  if(commit(next)){selectTimer(row);editingId=id;el('[data-cancel-edit]').hidden=true;message('[data-timer-feedback]','Saved in this browser.');try{workspaceStorage().setItem('rr_wipe_main',id);}catch{}}
 });
 el('[data-calendar]').addEventListener('click',()=>{
   if(!selected||selected.wipeAt<=Date.now())return;

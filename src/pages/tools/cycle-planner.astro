@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CyclePlanner from '../../components/CyclePlanner.jsx';
+import '../../styles/cycle-planner.css';
+const questions = [
+  ['When does Day 1 start?', 'Day 1 starts when your state opens. Each day lasts 24 hours from that moment. The planner estimates the Federal Raid at the end of Day 7. Check the Lifetime in your game to verify your time.'],
+  ['Can I plan without a server?', 'Yes. Start a manual list and assign tasks to Day 1 through Day 7. Link a saved state or enter its Lifetime later to add dates and a countdown.'],
+  ['Where are my tasks saved?', 'In this browser on this device. No account required. To move your plans, export a backup from your Dashboard and import it on your other device.'],
+];
+---
+<BaseLayout title="ROB RUN 7-Day Cycle Planner | Tasks Before the Federal Raid" description="Plan seven days of ROB RUN tasks around your server’s estimated Federal Raid. Track goals, link tools and carry unfinished tasks into your next cycle." >
+<main class="cycle-page">
+<header class="cp-hero"><div class="cp-wrap">
+<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / 7-Day Cycle Planner</nav>
+<h1>7-Day Cycle<br/><em>Planner</em></h1>
+<p>Plan what to finish before your state’s Federal Raid.</p>
+</div></header>
+<div class="cp-wrap cp-content">
+<CyclePlanner client:load/>
+<noscript><p>Enable JavaScript to save and edit your checklist on this device.</p></noscript>
+<section class="cp-panel cp-how"><h2>How the cycle works</h2>{questions.map(([question,answer])=><details open><summary>{question}</summary><p>{answer}</p></details>)}
+<p class="cp-source"><a href="/servers/">Check your server Lifetime →</a> · <a href="/dashboard/">Open Dashboard →</a></p></section>
+</div></main>
+</BaseLayout>
+
+
+<script>
+ const compact = matchMedia("(max-width:760px)");
+ const layoutQuestions = () => document.querySelectorAll<HTMLDetailsElement>(".cp-how details").forEach(row => { row.open = !compact.matches; });
+ layoutQuestions();
+ compact.addEventListener("change", layoutQuestions);
+</script>
