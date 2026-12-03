@@ -1,0 +1,97 @@
+.vr-page {
+  --teal:#17e6dc; --line:#43535b; --muted:#bdc9d0; --panel:#172027;
+  background:#0e151b; color:#f5f7f8;
+}
+.vr-page * { box-sizing:border-box }
+.vr-page :is(h1,h2,h3,p,dl,dd) { margin:0 }
+.vr-page :is(h1,h2,h3) { line-height:1.05 }
+.vr-page a { color:var(--teal) }
+.vr-page .container { max-width:1440px; width:100%; padding-inline:clamp(14px,2.2vw,32px); margin:auto }
+.vr-page { background-image:linear-gradient(90deg,#0e151b calc(100% - 661px),transparent calc(100% - 445px)),url('/vehicle-illustrations/van-garage.webp');background-position:top right;background-size:100% 260px,auto 260px;background-repeat:no-repeat }
+.vr-hero .container {padding-block:16px 12px}
+.vr-hero nav {font-size:12px;color:var(--muted);margin-bottom:9px}
+.vr-hero h1 {font-size:clamp(36px,4.5vw,68px)}.vr-hero h1 em{font-style:inherit}
+.vr-hero p {margin-top:8px;font-size:18px}
+.vr-body {padding-bottom:28px}
+.vr-controls {scroll-margin-top:90px}
+.vr-controls button,.vr-board button {font:inherit;color:inherit;cursor:pointer}
+.vr-types,.vr-sorts {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.vr-types button,.vr-sorts button {border:1px solid #62727b;background:#10181ef2;padding:6px 14px;border-radius:2px}
+.vr-controls button[aria-pressed=true]{background:var(--teal);color:#081c1c;border-color:var(--teal);font-weight:700}
+.vr-sorts {margin:12px 0 16px;font-size:14px}.vr-sorts span{margin-right:5px}
+.vr-work {display:grid;grid-template-columns:minmax(0,1.95fr) minmax(300px,1fr);gap:16px;align-items:start}
+.vr-board,.vr-detail,.vr-guide article,.capRow {background:linear-gradient(115deg,#141d23,#1b2329 72%,#121a20);border:1px solid var(--line)}
+.vr-boardhead,.vr-page thead .vr-stat small {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.vr-board table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.vr-board :is(td,th){text-align:right;padding:4px 12px}
+.vr-board thead th {height:42px;color:#e0e6e8;font-size:14px;text-transform:uppercase}
+.vr-board th:nth-child(2),.vr-board tbody th{text-align:left}
+.vr-board tbody tr {border-top:1px solid var(--line)}
+.vr-board tbody tr.chosen {background:var(--teal);color:#062323}
+.vr-board tbody tr.chosen :is(.vr-stat,.vr-rank,small){color:#062323}
+.vr-board table button {display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;text-align:left;font-weight:700;padding:0;min-height:36px}
+.vr-board button img {width:76px;height:36px;object-fit:contain}
+.vr-board button small,.vr-stat small,.vr-inline {display:none}
+.vr-stat:last-child {color:#ffd074;font-weight:700}
+.vr-rank {color:var(--muted);font-weight:bold}
+.vr-side{position:sticky;top:78px}
+.vr-selected-title {display:flex;align-items:baseline;justify-content:space-between;padding:14px 17px 3px}
+.vr-selected-title h3,.vr-page h2 {font-size:clamp(28px,3vw,43px)}
+.vr-selected-title b {font-size:24px;color:#96a1a8}
+.vr-art {background:#1c2329;text-align:center}
+.vr-art img {display:block;width:100%;height:clamp(140px,15vw,215px);object-fit:contain}
+.vr-info {padding:0 12px 10px}
+.vr-info dl>div{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+.vr-info dt {font-size:14px}.vr-info dd{font-weight:700}.vr-info .sum{color:#ffd074}
+.vr-info .vr-action {display:block;margin-top:9px;padding:9px;text-align:center;background:var(--teal);color:#082021;font-weight:800;text-transform:uppercase}
+.vr-info details {font-size:14px;color:var(--muted);margin-top:6px}.vr-info summary{cursor:pointer}.vr-info details p{margin:6px 0}
+.vr-page :is(.choiceWrap,.capWrap,.vr-guide){margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+.vr-page :is(.editorHead,.vr-guide h2){margin-bottom:11px}
+.choices {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.vr-page .pick {display:grid;grid-template-columns:45% minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;gap:3px 10px;align-items:start;padding:13px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}
+.vr-page .pick.first {border:2px solid var(--teal);background:linear-gradient(125deg,#14262b,#103137)}
+.vr-page .pick>span {grid-column:1/-1;font:italic 800 clamp(21px,2vw,28px)/1.1 var(--font-display,sans-serif);text-transform:uppercase}
+.pick img {grid-area:3/1/6/2;width:100%;align-self:center;object-fit:contain}
+.pick h3 {grid-area:3/2;font-size:20px}.pick strong,.vr-cost-lines{grid-area:4/2;color:#f3d59d;font-size:16px}
+.pick p{grid-column:1/-1;grid-row:2;color:var(--muted);line-height:1.35;font-size:15px}
+.pick a{grid-area:5/2;font-size:14px}
+.capRow{display:grid;grid-template-columns:84px 165px minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 14px}
+.capRow+.capRow{border-top:0}.capRow img{width:78px;height:44px;object-fit:contain}
+.capRow h3 {font-size:22px}.capRow small{display:none}.capRow a{border-left:1px solid var(--line);padding-left:14px}
+.measure{display:flex;align-items:center;gap:14px}.measure b{font-size:14px}
+.meter{position:relative;flex:1;height:12px;background:#26353e;border-radius:3px;overflow:hidden}.meter :is(i,em){position:absolute;inset:0 auto 0 0}.meter i{background:#3b555e}.meter em{background:var(--teal)}
+.capBox>p,.vr-notes{margin-top:8px;font-size:14px;color:var(--muted)}
+.vr-guide article {display:grid;grid-template-columns:minmax(200px,0.72fr) 1.3fr;align-items:center;gap:5px 16px;padding:9px 16px}
+.vr-guide article+article{border-top:0}.vr-guide article h3{font-size:18px}.vr-guide article p,.vr-guide article a{font-size:14px;line-height:1.4}
+.vr-guide article a{grid-column:2}.vr-notes{display:flex;flex-wrap:wrap;gap:8px 14px}
+@media(max-width:900px){
+ .vr-work{display:block}.vr-side{display:none}.vr-inline{display:table-row}.vr-inline td{padding:6px;text-align:left}
+ .vr-page{background-size:100% 220px,auto 220px}.pick a{grid-column:1/-1;grid-row:6}
+}
+@media(max-width:620px){
+ .vr-page{background-size:100% 180px,auto 125px;background-image:linear-gradient(90deg,#0e151b 6%,#0e151bbd 40%,transparent),url('/vehicle-illustrations/van-garage.webp')}
+ .vr-hero h1{max-width:70%;font-size:34px}.vr-hero p{font-size:15px;max-width:80%}
+ .vr-controls button{padding:6px 8px;font-size:14px}.vr-types,.vr-sorts{gap:5px}
+ .vr-board table,.vr-board tbody{display:block}.vr-board thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+ .vr-board tbody tr{display:grid;grid-template-columns:1fr 1fr 1.3fr;padding:7px 10px;position:relative}
+ .vr-board tbody th{grid-column:1/-1;grid-row:1;padding:0 22px 2px 0}.vr-rank{position:absolute;right:8px;top:8px}
+ .vr-board button small,.vr-stat small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+ .vr-board tbody .vr-stat{text-align:left;padding:2px}.vr-board button img{width:65px;height:42px}
+ .vr-board tbody .vr-inline,.vr-inline td{display:block}.vr-selected-title h3{font-size:27px}
+ .vr-art img{height:150px}.vr-page .choices{grid-template-columns:1fr}
+ .pick a{grid-area:4/2}.capRow{grid-template-columns:54px minmax(0,1fr);gap:4px 8px;padding:8px}
+ .capRow img{width:52px}.measure,.capRow a{grid-column:2}.measure{display:block}.meter{margin-top:5px}
+ .capRow a{border:0;padding:0}.vr-guide article{display:block}.vr-guide article p{margin-top:4px}
+}
+
+.vr-faq-links{grid-column:2;display:flex;flex-wrap:wrap;gap:4px 14px}
+
+.vr-cost-lines{font-size:14px}
+.vr-cost-lines>div{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:0 5px}
+.vr-cost-lines dd{color:#ffd074;font-weight:700}
+.vr-cost-lines>div:last-child{border-top:1px solid var(--line);margin-top:3px;padding-top:3px}
+@media(min-width:901px){
+ .vr-page .pick>span{font-size:clamp(26px,2.5vw,36px)}
+ .vr-board table button{text-transform:uppercase}
+ .vr-page .pick p{margin-bottom:8px;max-width:36ch}
+}

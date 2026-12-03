@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import VehicleRankings from '../../components/VehicleRankings';
+import {vehicles, vehicleTypes} from '../../lib/vehicle-rankings';
+import {toolData} from '../../lib/tool-data';
+import '../../styles/vehicle-rankings.css';
+const title = 'ROB RUN Vehicle Rankings – Compare All 12 Vehicles';
+const description = 'Compare 12 ROB RUN vehicles by purchase price, stock trunk space and cargo capacity. Check rental, police and helicopter specs or budget upgrades for seven cars.';
+const capacityExamples = ['longhorn_van','royal_j'].map(id=>vehicles.find(v=>v.id===id)!);
+const chartMax = Math.max(...capacityExamples.map(v=>v.expandedCells!));
+---
+<BaseLayout {title} {description} fullFooter>
+  <Fragment slot="reference-ribbon"></Fragment>
+  <main class="vr-page">
+    <header class="vr-hero"><div class="container">
+      <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/rankings/">Rankings</a> / Vehicles</nav>
+      <h1>ROB RUN Vehicle <em>Rankings</em></h1>
+      <p>Compare 12 vehicles by price, trunk space and cargo capacity.</p>
+    </div></header>
+    <div class="container vr-body"><VehicleRankings client:load vehicles={vehicles} types={vehicleTypes}/>
+      <section class="capWrap"><h2 class="editorHead">Stock vs fully expanded</h2>
+        <div class="capBox">{capacityExamples.map(v=><div class="capRow">
+          <img src={v.art} alt=""/><h3>{v.name}</h3>
+          <div class="measure"><b>{v.cells} stock → {v.expandedCells} fully expanded</b><small>Item cells</small>
+            <div class="meter" aria-hidden="true"><i style={{width:(v.expandedCells!/chartMax*100)+'%'}}></i><em style={{width:(v.cells!/chartMax*100)+'%'}}></em></div>
+          </div><a href={v.fullBuildUrl} aria-label={'Plan the fully expanded '+v.name}>Plan this build →</a>
+        </div>)}<p>The Van starts 12 cells ahead. With the largest bags in every available bag slot, the Royal J finishes 6 cells ahead.</p></div>
+      </section>
+      <section class="vr-guide"><h2>Vehicle questions</h2>
+        <div><article><h3>Which vehicle carries the most ordinary loot?</h3>
+          <p>The Longhorn Van starts with 48 item cells. A basic trunk bag adds a six-cell row, giving it 54 cells while its six cargo slots stay the same.</p>
+          <a href="/tools/inventory/?mode=trunk">Try the trunk planner →</a></article>
+        <article><h3>Which vehicles have the most cargo slots?</h3>
+          <p>The three police models each have 12 stock cargo slots and a 42-cell item grid. Cargo slots hold separate cargo loads. Use the cargo ranking when planning a cargo run.</p></article>
+        <article><h3>How do I get the rental car?</h3>
+          <p>Use a parking terminal to request a Fukurou Spark when you have no active vehicle. It has 12 item cells and one cargo slot. The rental is listed separately from vehicles you can purchase.</p></article>
+        <article><h3>What does the purchase price cover?</h3>
+          <p>The price covers the base vehicle. The Longhorn Van costs $180,000 to purchase, plus $50,000 for its unlock from a fresh research tree. Parts are additional.</p>
+          <div class="vr-faq-links"><a href="/tools/vehicle-calculator/?car=longhorn_van">Budget a Longhorn Van →</a><a href="/research/">Check research costs →</a></div></article></div>
+      </section>
+      <footer class="vr-notes"><b>Build {toolData.build}</b><span>Vehicle illustrations are illustrative. One entry per model. Figures are stock specifications. Equal values share a rank. Unknown values and inapplicable prices remain unranked.</span><a href="/sources/">Data sources →</a></footer>
+    </div>
+  </main>
+</BaseLayout>

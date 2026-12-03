@@ -8,6 +8,7 @@ export const weaponRankings=weaponCatalog.map(w=>({...w,categoryLabel:w.classLab
 export const rankingBoards=[
  {id:'value',label:'Item value',href:rankingPaths.value,art:'/tool-art/gold_bar_1.webp',color:'#ffcb70'},
  {id:'space',label:'Value per slot',href:rankingPaths.space,art:'/tool-art/ring_7.webp',color:'#64d9f2'},
+ {id:'vehicles',label:'Vehicle rankings',href:'/rankings/vehicles/',art:'/tool-art/longhorn_van.webp',color:'#45e4c1'},
  {id:'collections',label:'Collection sets',href:'/rankings/collections/',art:'/tool-art/collection_reward_cargo_4.webp',color:'#45e4c1'},
  {id:'weapons',label:'Weapon stats',href:rankingPaths.weapons,art:'/tool-art/cb45_m1.webp',color:'#ff9c7d'},
 ];

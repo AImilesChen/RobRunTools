@@ -144,7 +144,7 @@ export default function VehiclePlanner({items,nodes}:{items:Item[];nodes:Unlock[
         <Row label="Separate research cost" value={cash(progress.knownCost)}/><a className="vb-text" href={unlockUrl(build.car)}>View in Shipment Research Tree →</a>
       </Panel></div>
     <section id="compare-vehicles" className="vb-panel vb-compare" aria-labelledby="vb-compare-title">
-      <h2 id="vb-compare-title">Compare all {allCars.length} vehicles</h2>
+      <h2 id="vb-compare-title">Compare the {allCars.length} cars you can budget</h2>
       <p>Compare purchase prices and trunk space before upgrades. Choose a vehicle to plan it with your compatible parts.</p>
       <table aria-labelledby="vb-compare-title"><thead><tr><th scope="col">Vehicle</th><th scope="col">Purchase price</th><th scope="col">Base item cells</th><th scope="col">Cargo slots</th><th scope="col">Planner</th></tr></thead>
         <tbody>{allCars.map(({car,trunk})=><tr key={car.id}>
@@ -162,7 +162,7 @@ export default function VehiclePlanner({items,nodes}:{items:Item[];nodes:Unlock[
     </section>
     <Panel title="Vehicle budget questions" cls="vb-faq">
       <dl>
-        <div><dt>Which ROB RUN vehicle has the most trunk space before upgrades?</dt><dd>Of the seven vehicles in the planner, the Longhorn Van has the largest stock item grid: 48 cells across eight rows. It also has six separate cargo slots. <a href="#compare-vehicles">Compare stock trunks and prices</a>.</dd></div>
+        <div><dt>Which of the seven supported cars has the largest stock trunk?</dt><dd>Of the seven vehicles in the planner, the Longhorn Van has the largest stock item grid: 48 cells across eight rows. It also has six separate cargo slots. <a href="#compare-vehicles">Compare stock trunks and prices</a>.</dd></div>
         <div><dt>Should I buy a trunk bag or a cargo rack?</dt><dd>Choose a trunk bag for ordinary items. The basic bag adds one row of six cells, taking the Longhorn Van from 48 to 54. Choose a cargo rack when you need extra cargo slots. The available rack slots depend on the vehicle.</dd></div>
         <div><dt>How much does it cost to upgrade a Longhorn Van I already own?</dt><dd>One basic Trunk Bags upgrade costs $1,200. Buying the $180,000 van as well brings the purchase total to $181,200. Tick “I already own the vehicle” to budget for parts alone, then mark any parts you have in the shopping list.</dd></div>
         <div><dt>How much research cash should I set aside?</dt><dd>On a fresh research tree, unlocking the Longhorn Van and the basic trunk bag costs $70,000 in addition to their purchase prices. Research &amp; unlocks counts shared prerequisites once and deducts unlocks marked in your <a href="/research/">Shipment Research Tree</a>.</dd></div>

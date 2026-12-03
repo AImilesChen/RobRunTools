@@ -20,7 +20,10 @@ export const searchGroups = prepareSearch([
     ...profilePlaces.map(place => ({ name: place.name, href: `/locations/${place.slug}/`, detail: place.summary, keywords: place.aliases.join(' ') })),
   ] },
   { label: 'Items', entries: itemEntries.filter(entry => !entry.vehicle) },
-  { label: 'Vehicles', entries: itemEntries.filter(entry => entry.vehicle) },
+  { label: 'Vehicles', entries: [
+    {name:'Vehicle Rankings', href:'/rankings/vehicles/', detail:'Compare 12 vehicles by stock capacity and purchase price.', keywords:'cars police helicopter trunk cargo cheapest'},
+    ...itemEntries.filter(entry => entry.vehicle),
+  ] },
   { label: 'Locations', entries: locationRecords.map(record => ({
     name: record.name, href: locationRecordUrl(record.id),
     detail: [record.district, record.building, record.id].filter(Boolean).join(' · '),

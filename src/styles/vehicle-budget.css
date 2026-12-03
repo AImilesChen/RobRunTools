@@ -1,4 +1,5 @@
 .vehicle-page{--panel:#192228;--alt:#202b31;--edge:#39484e;--mint:#32e3c1;--gold:#ffcc73;--muted:#b6c3c7;color:#f6f6ec;background:#10161b;font-size:16px}
+.vb-vehicle-links{display:flex;align-items:baseline;gap:8px 24px;flex-wrap:wrap}.vb-vehicle-links>a:last-child{color:var(--muted);text-decoration:underline}
 .vb-hero{position:relative;isolation:isolate;overflow:hidden}
 .vb-hero img,.vb-hero:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;object-position:center 54%}
 .vb-hero:after{content:'';z-index:-1;background:linear-gradient(90deg,#10161bf0,#10161b55)}
