@@ -1,5 +1,6 @@
 import guideCatalog from '../data/guide-catalog.json';
 export const tools = [
+  { href: '/tools/loadout/', name: 'Loadout Builder', text: 'Equip a kit, compare bag capacity and budget for missing gear.', keywords: 'gear kit equipment armor bag pouch shopping list loadout builder', aliases: ['gear budget','starter kit'] },
   { href: '/tools/loot-calculator', name: 'Loot Calculator', text: 'Add items and quantities to estimate their combined listed value.', keywords: 'loot value estimate price inventory' },
   { href: '/tools/sale-calculator', name: 'Sale Calculator', text: 'Calculate reference income for goods and cargo at your Notoriety level.', keywords: 'sell selling price estimate' },
   { href: '/tools/weapon-compare', name: 'Weapon Comparison', text: 'Compare listed attributes for two to four weapons.', keywords: 'weapon equipment gear compare' },

@@ -1,0 +1,33 @@
+---
+import {Image} from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LoadoutBuilder from '../../components/LoadoutBuilder';
+import garage from '../../../assets/game-scenes/garage.webp';
+import {toolItems, toolData} from '../../lib/tool-data';
+import {equipmentGroup} from '../../lib/loadout';
+import '../../styles/loadout.css';
+
+const containers = new Map(toolData.containers.filter(c => c.kind === 'bag').map(c => [c.id, c.width*c.height]));
+const gear = toolItems.flatMap(({id,name,category,buyPrice,rarity,art,available}) => {
+  const group = equipmentGroup(category);
+  return group && available ? [{id,name,group,buyPrice,rarity,art,cells:containers.get(id) || 0}] : [];
+});
+---
+<BaseLayout title="ROB RUN Loadout Builder – Gear Budget & Bag Space" description="Build your ROB RUN gear kit, compare Sports Bag capacities, add supplies and see what you still need to buy. Save a loadout or share your shopping list.">
+  <Fragment slot="reference-ribbon"></Fragment>
+  <main class="loadout-page">
+    <header class="lo-hero"><Image src={garage} width={1600} alt="" fetchpriority="high"/>
+      <div class="lo-wrap"><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / Loadout Builder</nav>
+        <h1>ROB RUN <span>Loadout Builder</span></h1>
+        <p>Choose your gear, mark what you already own, and see what you still need to buy for your next run.</p>
+      </div>
+    </header>
+    <LoadoutBuilder client:load gear={gear} baseCells={containers.get('no-bag')!}/>
+    <section class="lo-wrap lo-section lo-faq"><h2>Loadout questions</h2><div class="lo-three">
+      <article class="lo-panel"><strong>How does owned gear affect my budget?</strong><p>Owned gear keeps its reference value. Mark the $4,000 vest as owned and the starter kit has $5,300 left to buy.</p></article>
+      <article class="lo-panel"><strong>What if a price is unknown?</strong><p>The planner shows a known subtotal and flags each item with a missing price.</p></article>
+      <article class="lo-panel"><strong>How can I keep or share my kit?</strong><p>Save a named plan in this browser, or copy a link so someone else can open and save their own copy.</p></article>
+    </div></section>
+    <p class="lo-wrap lo-credits">Game data · Build {toolData.build}　 ·　 <a href="/sources/#game-data">Data &amp; image credits →</a></p>
+  </main>
+</BaseLayout>
