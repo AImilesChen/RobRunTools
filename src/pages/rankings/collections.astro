@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CollectionRankings from '../../components/CollectionRankings';
+import {collections, tiers, collectionPath} from '../../lib/collections';
+import {rankCollections, selectRankings, money, gainText} from '../../lib/collection-rankings';
+import {toolData} from '../../lib/tool-data';
+import scene from '../../../assets/game-scenes/collection-workbench.webp';
+import '../../styles/collection-rankings.css';
+
+const ranked = selectRankings(rankCollections(collections),false,'All tiers','','gain');
+const leaders = tiers.map(t => ranked.find(r => r.set.tier===t)!);
+const top = ranked[0];
+const jewelry = ranked.find(r => r.set.id==='basic-05')!;
+const medical = ranked.find(r => r.set.id==='basic-06')!;
+const exampleBudget = jewelry.set.parts.reduce((sum,p) => sum + (p.id==='necklace_5'?1:p.id==='jewelry_pouch_1'?4:0)*(p.buy??0),0);
+const colors=['#77dec3','#72bcdf','#bba0e6','#f2c277'];
+const pageTitle='ROB RUN Collection Rankings – Best Sets by Packing Gain';
+const description=`Compare all ${collections.length} ROB RUN Collection Table sets by crate value and packing gain. Find the best set in each tier, check ingredients and budget for missing pieces.`;
+---
+<BaseLayout title={pageTitle} description={description}>
+  <Fragment slot="reference-ribbon"></Fragment>
+  <main class="collection-ranks">
+    <header class="hero" style={`--scene:url("${scene.src}")`}><div class="wrap"><div class="lead">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a>　/　<a href="/rankings/">Rankings</a>　/　Collections</nav>
+      <h1>ROB RUN Collection<br/><span>Rankings</span></h1><p>Compare what each crate sells for with the value of its loose pieces.</p>
+      <div class="meta"><b>{collections.length} SETS</b> / {tiers.length} TIERS / BUILD {toolData.build}</div></div>
+      <div class="heroart" aria-hidden="true">{[top.set.reward,top.set.parts[0],top.set.parts.at(-1)!].map(p=><img src={p.art} alt=""/>)}</div>
+    </div></header>
+    <div class="wrap">
+      <div class="section-title"><h2>Compare collections</h2><small>In-game reference values</small></div>
+      <CollectionRankings client:load sets={collections}/>
+      <noscript><h2>All collection checklists</h2><ol>{ranked.map(r=><li><a href={collectionPath+'?set='+r.set.id}>{r.set.tier} {r.set.code} · {r.set.name}</a> · {gainText(r.gain)} packing gain</li>)}</ol></noscript>
+      <section class="tier-guide"><div class="section-title"><h2>Best collection set in each tier</h2><small>Base values · build {toolData.build}</small></div>
+        <p>{top.set.name} has the highest packing gain across all {collections.length} sets. If your Collection Table only offers Basic sets, {leaders[0].set.name} leads that tier. Open a checklist below to see the exact pieces you need.</p>
+        <div class="tier-grid">{leaders.map((r,i)=><a class="tier-card" style={`--tone:${colors[i]}`} href={collectionPath+'?set='+r.set.id}>
+          <img alt="" src={r.set.parts[0].art}/><span class="micro">{r.set.tier} {r.set.code}</span><h3>{r.set.name}</h3><strong>{gainText(r.gain)}</strong><small>Base packing gain</small><span class="go">Open checklist →</span></a>)}</div></section>
+      <div class="lower"><section class="ex"><h2>How packing gain works</h2><p>The gain is the crate’s base sale value minus the base sale value of all its loose pieces. Here’s Basic 05 · Jewelry.</p>
+        <div class="formula"><span><b>{money(jewelry.crate)}</b><small>Crate value</small></span><i>−</i><span><b>{money(jewelry.totals.loose)}</b><small>Loose value</small></span><i>=</i><span class="gold"><b>{money(jewelry.gain)}</b><small>Packing gain</small></span></div></section>
+        <section class="faq"><h2>Which set can I finish?</h2><p>My progress compares pieces marked in your collection checklists. Sort by fewest missing units or by the reference purchase cost of the remaining pieces. In the Jewelry example, one CHIPARDI Necklace and four Costume Jewelry still cost {money(exampleBudget)}.</p><a href={collectionPath+'?example=jewelry'}>Try the Jewelry example →</a></section></div>
+      <section class="rankfaq"><h2>Collection ranking questions</h2><div class="qa-list">
+        <article><h3>Why do two {money(jewelry.crate)} crates rank differently?</h3><p>Their ingredients have different sale values. Basic Medical supplies uses {money(medical.totals.loose)} in loose pieces. Basic Jewelry uses {money(jewelry.totals.loose)}. At the same crate price, Medical supplies adds {money(medical.gain!-jewelry.gain!)} more value when packed.</p></article>
+        <article><h3>Does packing gain include the cost of missing pieces?</h3><p>Packing gain compares two ways to sell a complete set. Your missing budget estimates the purchase cost of pieces you still need. Open the set checklist and enter what you own to see that amount.</p></article>
+        <article><h3>Which prices does this ranking use?</h3><p>Crates use the Smuggler’s base sale value. Loose pieces use the Fence’s base value, multiplied by the required quantity. The comparisons use build {toolData.build} values before Notoriety bonuses.</p><a href="/sources/">Game data and price sources →</a></article>
+      </div></section>
+    </div>
+  </main>
+</BaseLayout>

@@ -24,7 +24,7 @@ const jewelry = collections.find(s => s.id === 'basic-05')!;
       <details class="reference"><summary>Collection Table reference · {collections.length} sets</summary>
         {tiers.map(tier=><section><h3>{tier} sets</h3><ul>{collections.filter(s=>s.tier===tier).map(s=><li><a href={'?set='+s.id+'#collection-workbench'}>{s.code} · {s.name}</a> — {s.parts.map(p=>p.name+' × '+p.need).join(', ')}.</li>)}</ul></section>)}
       </details>
-      <p class="sources">Game build {toolData.build}　 ·　 <a href="/items/">Item database →</a>　 ·　 <a href="/sources/">Data &amp; image credits →</a></p>
+      <p class="sources">Game build {toolData.build}　 ·　 <a href="/rankings/collections/">Compare collection rankings →</a>　 ·　 <a href="/items/">Item database →</a>　 ·　 <a href="/sources/">Data &amp; image credits →</a></p>
     </div>
   </main>
 </BaseLayout>

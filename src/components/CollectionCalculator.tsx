@@ -2,8 +2,9 @@ import {useEffect, useRef, useState} from 'react';
 import type {Collection} from '../lib/collections';
 import {collectionTotals, type Counts} from '../lib/collection-totals';
 
+import {readCounts,progressPrefix as prefix} from '../lib/collection-progress';
+
 const money = (n: number | null) => n === null ? 'Unknown' : '$'+n.toLocaleString('en-US');
-const prefix = 'rr:collection:v1:';
 const example: Counts = {earrings_3:1, watch_1:1, jewelry_pouch_1:6};
 const initialSet = 'basic-05';
 const validCount = (value: number, max: number) => Math.max(0, Math.min(max, Math.trunc(value) || 0));
@@ -40,17 +41,8 @@ export default function CollectionCalculator({sets}: {sets:Collection[]}) {
     setDemo(isExample);
     if (isExample) { setSaved({[initialSet]:{...example}}); return; }
     function load() {
-      const stored:Record<string, Counts> = {};
       try {
-        for (const s of sets) {
-          const values:Counts = {};
-          for (const part of s.parts) {
-            const qty = validCount(Number(localStorage.getItem(prefix+s.id+':'+part.id)),part.need);
-            if (qty) values[part.id] = qty;
-          }
-          stored[s.id] = values;
-        }
-        setSaved(stored);
+        setSaved(readCounts(sets,localStorage));
       } catch { setAvailable(false); }
     }
     load();
