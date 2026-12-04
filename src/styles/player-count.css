@@ -1,3 +1,10 @@
+@media (min-width: 1440px) {
+  body:has(.player-page) {
+    --page-width: 100%;
+    --page-gutter: 3vw;
+  }
+}
+
 .player-page {
   --player-cyan: #2be2ca;
   --player-amber: #ffc471;
