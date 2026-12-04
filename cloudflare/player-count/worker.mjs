@@ -17,6 +17,7 @@ export default {
     const result = await handlePlayerHistory(key, env.PLAYER_HISTORY);
     const response = new Response(result.body, result);
     response.headers.set('X-Robots-Tag', 'noindex');
+    response.headers.set('Access-Control-Allow-Origin', 'https://robrun.win');
     if (response.ok) context.waitUntil(caches.default.put(key, response.clone()));
     return response;
   },
