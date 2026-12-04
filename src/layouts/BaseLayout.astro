@@ -26,7 +26,7 @@ const fullFooter = isHome || Astro.props.fullFooter;
 const canonical = canonicalUrl(Astro.url.pathname);
 const shareImage = new URL(pageShareImage || '/brand/robrun-social.jpg', canonical).href;
 const links = menuSections.slice(0,6);
-const active = (href: string) => path === href || path.startsWith(href + '/');
+const active = (href: string) => path === href || path.startsWith(href + '/') || (href === '/servers' && path === '/player-count');
 ---
 
 <!doctype html>

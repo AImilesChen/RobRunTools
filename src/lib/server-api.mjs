@@ -1,5 +1,5 @@
 import { stateId, timerFromOpening } from './server-timer.mjs';
-import { STEAM_PLAYER_MAX_AGE_MS, STEAM_PLAYER_REFRESH_MS } from './steam-player-observation.mjs';
+import { fetchSteamPlayerObservation, STEAM_PLAYER_MAX_AGE_MS, STEAM_PLAYER_REFRESH_MS } from './steam-player-observation.mjs';
 export const LIST_SOURCE = 'https://robruntracker.com/serveurs.json';
 const memory = new Map(), pending = new Map();
 const json = (data, status = 200, maxAge = 60) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': status === 200 ? `public, max-age=${maxAge}` : 'no-store', 'X-Content-Type-Options': 'nosniff' } });
@@ -48,11 +48,7 @@ export async function handleServerApi(request, options = {}) {
       if (action === 'list') data = normalizeList(await upstream(LIST_SOURCE, fetcher), now);
       else if (action === 'overview') {
         data = await Promise.any([
-          (async () => {
-            const value = await upstream('https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=4262460', fetcher, 4000), count = value?.response?.player_count;
-            if (value?.response?.result !== 1 || !Number.isInteger(count) || count < 0) throw Error('Invalid Steam response');
-            return { players: count, checkedAt: Date.now(), source: 'Steam Web API', sourceUrl: 'https://store.steampowered.com/app/4262460/ROB_RUN/' };
-          })(),
+          fetchSteamPlayerObservation(fetcher),
           (async () => {
             const value = await upstream('https://robrunstatus.com/api/status.json', fetcher, 8000), timestamp = Date.parse(value.ts);
             if (!Number.isInteger(value.players) || value.players < 0 || !Number.isFinite(timestamp) || timestamp > Date.now() + STEAM_PLAYER_REFRESH_MS || Date.now() - timestamp > STEAM_PLAYER_MAX_AGE_MS || value.stale === true) throw Error('Steam reference is unavailable or stale');

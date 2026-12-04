@@ -61,6 +61,7 @@ const payload={items:featured,weapons:previewWeapons,levels:toolData.levels,armo
         <span data-home-players aria-hidden="true">—</span>
       </strong>
       <p class="home-player-note" data-home-player-note>Checking Steam…</p>
+      <a class="home-source" href="/player-count/">View player history →</a>
       <button class="home-inline-button" data-home-player-retry hidden type="button">Retry</button>
     </div>
     <div class="home-state-card"><form data-home-state-form action="/servers/" method="get"><label class="home-kicker" for="home-state">Your state</label><div class="home-state-fields"><input name="state" id="home-state" placeholder="EU-0 6288 or US-0 6288" maxlength="20" required/><button type="submit" class="btn">Find my server</button></div></form><p class="home-meta" data-home-state-message role="status">Use the State ID shown in your game.</p><div data-home-state-result hidden><strong data-home-state-name></strong><p class="home-meta" data-home-state-time></p><button type="button" class="home-inline-button" data-home-save-state>Save this state</button><a class="home-source" href="/servers/">Open full timer ↗</a></div></div>

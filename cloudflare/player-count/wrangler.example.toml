@@ -1,0 +1,14 @@
+name = "robrun-player-count"
+main = "worker.mjs"
+compatibility_date = "2026-12-03"
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[[d1_databases]]
+binding = "PLAYER_HISTORY"
+database_name = "robrun-player-history"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"

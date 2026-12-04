@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeIcon from '../components/HomeIcon.astro';
+import PlayerActivity from '../components/PlayerActivity.jsx';
+import gameScene from '../../assets/home-gameplay/hero.webp';
+import '../styles/player-count.css';
+
+const links = [
+  { href: '/servers/#find-server', title: 'Find your server', icon: 'search' },
+  { href: '/servers/#manual-timer', title: 'Open wipe timer', icon: 'timer' },
+  { href: '/updates/', title: 'Read official updates', icon: 'document' },
+] as const;
+---
+<BaseLayout title="ROB RUN Player Count & Steam Charts | ROB RUN Companion" description="See how many players are on ROB RUN on Steam, compare 24-hour, 7-day and 30-day trends, and check recorded daily peaks, averages and sample coverage." noindex={process.env.ROBRUN_PLAYER_COUNT_PREVIEW === 'true'}>
+  <main class="player-page">
+    <header class="player-hero">
+      <Image src={gameScene} width={1100} alt="" loading="eager" class="player-hero-art" />
+      <div class="container player-hero-inner">
+        <nav aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/servers/">Servers</a><span aria-hidden="true">/</span><span aria-current="page">Player Count</span></nav>
+        <h1>ROB RUN <span>Player Count</span></h1>
+        <p>Steam concurrent players and recorded history.</p>
+      </div>
+    </header>
+    <div class="container player-content">
+      <PlayerActivity client:load />
+      <noscript><p class="player-panel player-noscript">Turn on JavaScript to load the current Steam reading and recorded history.</p></noscript>
+      <nav class="player-links" aria-label="Related server tools">
+        {links.map(link => <a href={link.href}><HomeIcon name={link.icon} size={27}/><span>{link.title} →</span></a>)}
+      </nav>
+      <section class="player-panel player-about" aria-labelledby="player-about-title">
+        <h2 id="player-about-title">About the numbers</h2>
+        <div>
+          <article><h3>What does this count measure?</h3><p>Steam counts players in ROB RUN at the same time across the whole game. The number cannot show how full a particular State is.</p></article>
+          <article><h3>Why are there gaps?</h3><p>We sample Steam every 10 minutes. A delayed or failed reading leaves a gap. Daily peaks and averages use the samples we actually recorded.</p></article>
+        </div>
+        <p>Source <a href="https://partner.steamgames.com/doc/webapi/ISteamUserStats#GetNumberOfCurrentPlayers">Steam Web API ↗</a> · <a href="/sources/#game-data">Data &amp; image sources →</a></p>
+      </section>
+    </div>
+  </main>
+</BaseLayout>
