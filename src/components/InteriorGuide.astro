@@ -1,0 +1,291 @@
+---
+import {Image} from 'astro:assets';
+import type {ImageMetadata} from 'astro';
+import {placeMapUrl, type MapPlace} from '../lib/map-data';
+import type {buildingInterior} from '../lib/building-interiors';
+import type {resolvedLocationProfile} from '../lib/location-profile-data';
+import city from '../../assets/maps/looty-bay.webp';
+
+interface Props {
+  place: MapPlace;
+  profile: ReturnType<typeof resolvedLocationProfile>;
+  interior: ReturnType<typeof buildingInterior>;
+  hero: {image: ImageMetadata; alt: string};
+  recordCount: number;
+}
+const {place,profile,interior,hero,recordCount}=Astro.props;
+const bank=place.slug==='looty-bay-bank';
+const kit=bank ? ['drill_1','vip_key_5','mini_drill_1','deposit_box_1_cumulative'].map(id=>profile.kit.find(tool=>tool.id===id)!) : profile.kit;
+const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+---
+<main class="interior-guide" data-location-profile data-recent-kind="location" data-recent-id={place.id}>
+<div class="shell">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/locations/">Locations</a><span>/</span>{place.name}</nav>
+  <section class="hero">
+    <div class="hero-copy"><div class="tag">Looty Bay　/　{place.district}</div>
+      <h1>{interior.firstLine}<br/> <span>{place.name.slice(interior.firstLine.length+1)}</span></h1><p>{interior.intro}</p>
+      <div class="hero-actions"><a class="cta" href="#floors">Explore floors ↓</a><a class="alt" href="#kit">Prepare your kit →</a></div>
+    </div>
+    <figure class="hero-photo">
+      <Image src={hero.image} widths={[560,900,1400]} sizes="(max-width:760px) 100vw, 740px" alt={hero.alt} loading="eager" fetchpriority="high"/>
+      {bank && <><i class="photo-key door" aria-hidden="true">1</i><i class="photo-key gate" aria-hidden="true">2</i></>}
+      <figcaption>{bank ? <><b>1</b>　Round vault door　　<b>2</b>　Inner grating<br/>ROB RUN gameplay / Gaz, Steam Community</> : 'Grand Hotel exterior · ROB RUN game artwork'}</figcaption>
+    </figure>
+  </section>
+  <nav class="localnav" aria-label="On this page">
+    <a href="#floors">Floors</a><a href="#kit">Keys &amp; tools</a><a href="#loot">Loot &amp; value</a><a href="#where">City location</a><a href="#records">Records</a><a href="#faq">Questions</a>
+  </nav>
+  <section class="block" id="floors" aria-labelledby="floor-heading">
+    <div class="heading"><h2 id="floor-heading">Inside the {interior.shortName}</h2><p><i class="dot"></i>Two scene levels</p></div>
+    <div class="floor-frame">
+    <nav class="tabs" aria-label="Scene level">{interior.floors.map(f=><a class="tab" href={'#floor-'+f.key}>{f.name}</a>)}</nav>
+    {interior.floors.map(f=><div class="floor" id={'floor-'+f.key} data-floor-panel>
+      <div class="drawing"><figure><img src={f.image.src} width={960} height={560} alt={f.name+' horizontal section of the '+place.name+' scene model'}/><span class="north">↑ N</span></figure><div class="caption">Horizontal section of game geometry. Outlines include nearby structures.</div></div>
+      <div class="floorinfo"><div class="tag">Scene reference</div><h3>{f.name}</h3><p>{f.description}</p>
+        {f.objects.map(([name,count])=><div class="listline"><span>{name}</span><b>{count}</b></div>)}
+        <a href={f.tool?'#kit-'+f.tool:'#loot'}>{f.action} ↓</a>
+      </div>
+    </div>)}
+    </div>
+  </section>
+  <section class="block" id="access"><div class="heading" id="kit"><h2>Build your {interior.shortName} kit</h2><p>Select the areas you plan to visit.</p></div>
+    <div class="kit" style={'--tools:'+kit.length}>{kit.map(({id,label,item,qty,zone})=><article class="tool" id={'kit-'+id}>
+      <figure>{item.art&&<img alt="" src={item.art} width="130" height="84" loading="lazy"/>}</figure>
+      <h3>{item.url?<a href={item.url}>{label}</a>:label}</h3><p>{zone} · ×{qty}</p><button type="button" data-kit-toggle={id} data-qty={qty} data-profile-js hidden aria-pressed="false">+ Add to kit</button>
+    </article>)}</div>
+    <div class="plan" data-profile-js hidden><b>Your kit</b><span data-kit-summary>Choose tools above.</span><button type="button" data-save-preparation disabled>Save kit</button></div>
+    <p class="kit-status" data-kit-notice role="status"></p>
+    <noscript>Enable JavaScript to select tools and save a kit on this device.</noscript>
+  </section>
+  <section class="block pair"><div class="card" id="loot"><h2>Loot &amp; value</h2><p class="description">Base value per unit, before Notoriety.</p>
+    {profile.loot.map(({item})=><div class="value-row">{item.art&&<img alt="" src={item.art} loading="lazy"/>}<span>{item.name}{item.channel==='cargo'?' · cargo':''}</span><b>{item.sellBase===null?'No price':money.format(item.sellBase)}</b></div>)}
+    <div class="valuetools"><a href="#related-items">Set loot quantities →</a><a href="/tools/sale-calculator/">Estimate a sale →</a></div>
+  </div><div class="card" id="where"><h2>Find it in {place.district}</h2><div class="city">
+    <a class="cityimg" href={placeMapUrl(place)} aria-label={'Locate '+place.name+' on the city map'}><Image src={city} width={560} alt="Looty Bay city map with the building area highlighted" loading="lazy"/><i class="pin" style={'left:'+place.u*100+'%;top:'+place.v*100+'%'}></i></a>
+    <div><p>{place.profile?.location}</p><a href={placeMapUrl(place)}>Open city map ↗</a><br/><a href={placeMapUrl(place)+'&view=3d'}>View in 3D ↗</a></div></div>
+  </div></section>
+  <section class="block" id="activity"><div class="heading"><h2>Plan the visit</h2></div><div class="steps">
+    {interior.steps.map(([label,title,body],i)=><article><span class="micro">0{i+1} / {label}</span><h3>{title}</h3><p>{body}</p>{i===2&&<a href="#plan">Open the full {interior.shortName} planner →</a>}</article>)}
+  </div></section>
+  <section class="block pair"><div class="card" id="records"><h2>Building records</h2>
+    <div class="data"><div><strong>{recordCount}</strong><span>Directory records</span></div><div><strong>{place.pointCount}</strong><span>City map points</span></div></div>
+    <p class="description">The directory lists objects associated with the {interior.shortName}. The city map locates this building using a separate coordinate snapshot.</p><a href="#object-records">Inspect object records →</a>
+  </div><div class="card faq" id="faq"><h2>Quick answers</h2>
+    {profile.faqs.map((f,i)=><details open={i===0}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    <details><summary>Where are the stairs and entrances?</summary><p>The level outlines come from the game model. The stairs and street entrance still need a continuous gameplay capture to establish their positions.</p></details>
+  </div></section>
+  <details class="advanced"><summary>Loot planner, object records &amp; saved preparation</summary><div class="location-profile"><div class="access-notes"><h3>Access tool notes</h3>{kit.map(({label,note})=><p><strong>{label}</strong> · {note}</p>)}</div><slot/></div></details>
+  <div class="sources">Game imagery © Kefir. {bank&&'Vault image credited to Gaz. '}Floor references use the Looty Bay collision model. <a href="/sources/#map-data">Map &amp; data notes →</a></div>
+</div>
+</main>
+<script>
+  const guide=document.querySelector<HTMLElement>('.interior-guide');
+  if(guide){
+    const tabs=Array.from(guide.querySelectorAll<HTMLAnchorElement>('.tab'));
+    const panels=Array.from(guide.querySelectorAll<HTMLElement>('[data-floor-panel]'));
+    const advanced=guide.querySelector<HTMLDetailsElement>('.advanced')!;
+    const sync=(scroll=false)=>{
+      const target=document.getElementById(location.hash.slice(1));
+      const selected=panels.find(p=>p===target);
+      if(selected)panels.forEach(panel=>panel.hidden=panel!==selected);
+      for(const tab of tabs){
+        const active=panels.some(p=>!p.hidden && '#'+p.id===tab.hash);
+        if(active)tab.setAttribute('aria-current','true');else tab.removeAttribute('aria-current');
+      }
+      if(target && advanced.contains(target)) advanced.open=true;
+      if(scroll && target)(selected?guide.querySelector('#floors'):target)?.scrollIntoView({block:'start'});
+    };
+    panels.forEach((p,i)=>p.hidden=i>0);
+    sync(Boolean(location.hash));
+    guide.addEventListener('click',e=>{
+      const a=(e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+      if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      const target=document.getElementById(a.hash.slice(1));
+      if(target&&advanced.contains(target))advanced.open=true;
+      if(a.classList.contains('tab')){
+        e.preventDefault();
+        if(location.hash!==a.hash)history.pushState(null,'',a.hash);
+        sync();
+      }
+    });
+    window.addEventListener('hashchange',()=>{
+      if(!location.hash || location.hash==='#floors')panels.forEach((p,i)=>p.hidden=i>0);
+      sync(true);
+    });
+  }
+</script>
+<style>
+.interior-guide{--ink:#0f171b;--panel:#172328;--line:#334349;--white:#f3f5ee;--muted:#afc0c0;--teal:#64dfcf;--lime:#d5f844;--gold:#ffce78}
+*{box-sizing:border-box}
+.interior-guide{margin:0;padding:0 0 30px;background:var(--ink);color:var(--white);font:16px/1.55 var(--font-body)}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+button{cursor:pointer;color:inherit;font:inherit}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.shell{width:min(1256px,calc(100% - 80px));margin:auto}
+.cta{display:inline-flex;justify-content:center;align-items:center;border:0;background:var(--lime);color:#152017;padding:11px 22px;font:19px var(--font-display);text-transform:uppercase;letter-spacing:.2px;min-height:44px}
+.muted,.crumb{color:var(--muted)}
+.crumb{font-size:13px;padding:20px 0}
+.crumb span{margin:0 7px;color:#647777}
+.hero{display:grid;grid-template-columns:41% 59%;border:1px solid var(--line);background:#19272a}
+.hero-copy{padding:36px min(3.4vw,48px);position:relative;background:linear-gradient(140deg,#243435,#142024 78%)}
+.tag,.cap,.micro{font:700 12px/1.4 var(--font-body);letter-spacing:1.55px;text-transform:uppercase}
+.tag{color:var(--teal);display:flex;align-items:center;gap:9px}
+.tag:before{content:'';width:24px;height:2px;background:var(--teal)}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font-family:var(--font-display);line-height:1;text-transform:uppercase;font-weight:900;font-style:italic}
+h1{margin:19px 0 12px;font-size:clamp(68px,6.7vw,100px);letter-spacing:-1.2px}
+h1 span{color:var(--lime)}
+.hero-copy p{max-width:34ch;color:#cad5d2}
+.hero-actions{display:flex;align-items:center;gap:18px;margin-top:23px}
+.alt{font-weight:650}
+.hero-photo{position:relative;min-height:305px;overflow:hidden}
+.hero-photo img{width:100%;height:100%;position:absolute;object-fit:cover;object-position:50% 51%}
+.hero-photo figcaption{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#091115d9);padding:35px 20px 12px;font-size:13px;color:#fff}
+.localnav{padding:12px 0;display:flex;gap:23px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.localnav a{font-size:14px;color:#c5cece;font-weight:600}
+.localnav a:first-child{color:var(--teal)}
+section.block{margin:42px 0}
+h2{font-size:clamp(32px,3vw,44px)}
+h3{font-size:25px}
+.heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:15px}
+.heading p,.description{color:var(--muted);font-size:15px}
+.dot{display:inline-block;width:8px;height:8px;background:var(--teal);margin-right:7px}
+.floor{display:grid;grid-template-columns:minmax(0,1.76fr) minmax(270px,1fr);background:var(--panel);border:1px solid var(--line)}
+.drawing{min-width:0}
+.tabs{display:flex;background:#172226;border-bottom:1px solid var(--line);padding:10px;gap:6px}
+.tab,.outline{padding:8px 16px;min-height:44px;border:1px solid #46565c;background:transparent;font-weight:650}
+.tab[aria-current=true]{background:var(--lime);color:#182418;border-color:var(--lime)}
+.drawing figure{position:relative;background:#122428}
+.drawing figure>img{width:100%;height:290px;object-fit:cover;display:block}
+.north{position:absolute;top:12px;right:15px;font:16px var(--font-display);color:#dbebe4;padding:5px 10px;background:#122428d9}
+.caption{font-size:13px;color:var(--muted);padding:10px 15px;background:#132026;border-top:1px solid var(--line)}
+.floorinfo{border-left:1px solid var(--line);padding:26px;display:flex;flex-direction:column;align-items:start}
+.floorinfo h3{font-size:38px;margin:8px 0}
+.floorinfo p{color:#c7d3d4;max-width:47ch}
+.listline{display:flex;justify-content:space-between;gap:10px;width:100%;border-top:1px solid var(--line);padding:11px 0}
+.listline b{color:var(--gold)}
+.floorinfo .listline:first-of-type{margin-top:18px}
+.floorinfo a{margin-top:12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);padding:22px}
+.kit{display:grid;grid-template-columns:repeat(var(--tools),1fr);gap:12px}
+.tool{background:linear-gradient(155deg,#253135,#192327);border:1px solid var(--line);padding:17px;display:flex;flex-direction:column;align-items:flex-start}
+.tool figure{width:100%;display:flex;justify-content:center;align-items:center;min-height:88px}
+.tool img{height:84px;max-width:100%;object-fit:contain}
+.tool p{color:var(--muted);font-size:14px;margin:5px 0 15px}
+.tool button{margin-top:auto;color:var(--teal);min-height:40px;padding:4px 0;background:none;border:0;font-weight:700}
+.tool button[aria-pressed=true]{color:var(--lime)}
+.plan{margin-top:12px;border-left:3px solid var(--teal);background:#203234;padding:14px 19px;display:flex;gap:20px;align-items:center}
+.plan button{margin-left:auto;background:transparent;border:1px solid #6c8c87;color:var(--white);padding:7px 14px;min-height:40px}
+.pair .card h2{font-size:32px;margin-bottom:12px}
+.value-row{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.value-row img{height:37px;width:48px;object-fit:contain}
+.value-row b{margin-left:auto;color:var(--gold)}
+.city{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+.cityimg{position:relative;background:#438e97}
+.cityimg img{width:100%;display:block}
+.pin{position:absolute;width:15px;height:15px;background:var(--lime);border:3px solid #132226;transform:translate(-50%,-50%) rotate(45deg)}
+.city p{color:var(--muted);margin-bottom:13px}
+.data{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.data strong{display:block;font:38px var(--font-display);color:var(--teal)}
+.data span{color:var(--muted);font-size:14px}
+.faq details{border-top:1px solid var(--line);padding:12px 0}
+.faq summary{cursor:pointer;font-weight:700}
+.faq p{padding-top:7px;color:#bfccce}
+.sources{padding-top:13px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+
+@media(max-width:760px){.shell{width:calc(100% - 32px)}
+.crumb{padding:14px 0}
+.hero,.floor,.pair{grid-template-columns:1fr}
+.hero-copy{padding:22px}
+.hero-photo{min-height:195px}
+.hero h1{font-size:62px;line-height:.95;margin:13px 0}
+.hero h1 br{display:none}
+.hero-actions{gap:12px;margin-top:16px}
+.cta{font-size:16px;padding:9px 12px}
+.alt{font-size:14px}
+.hero-photo figcaption{padding:21px 12px 8px}
+.localnav{gap:8px 15px}
+.heading{align-items:start;flex-direction:column;gap:5px}
+.heading p{font-size:14px}
+section.block{margin:28px 0}
+.floorinfo{border-left:0;border-top:1px solid var(--line);padding:18px}
+.drawing figure>img{height:auto;aspect-ratio:1.65}
+.tabs>.tab{flex:1;padding:7px}
+.floorinfo h3{font-size:30px}
+.kit{grid-template-columns:1fr 1fr;gap:8px}
+.tool{padding:12px}
+.tool h3{font-size:21px}
+.tool figure,.tool img{height:64px;min-height:0}
+.tool p{margin-bottom:6px}
+.plan{flex-wrap:wrap;gap:7px}
+.plan button{margin-left:0}
+.pair,.city{gap:12px}
+.city{grid-template-columns:1fr}
+.card{padding:17px}
+.hero-copy p{max-width:none}
+.tag,.cap,.micro{font-size:11px}
+}
+
+.photo-key{position:absolute;display:grid;place-items:center;width:29px;height:29px;border:2px solid #e6ff99;background:#12201ee8;color:#edffc3;border-radius:50%;font:17px var(--font-display);box-shadow:0 0 0 4px #13201b55}
+.photo-key.door{left:34%;top:30%}
+.photo-key.gate{left:77%;top:48%}
+.hero-photo figcaption b{color:#edffc3}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);background:var(--panel)}
+.steps article{padding:20px}
+.steps article+article{border-left:1px solid var(--line)}
+.steps h3{font-size:24px;margin:5px 0}
+.steps p{color:var(--muted);font-size:15px}
+.steps .micro{color:var(--teal)}
+.valuetools{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:12px}
+@media(max-width:760px){.steps{grid-template-columns:1fr}
+.steps article+article{border-left:0;border-top:1px solid var(--line)}
+}
+
+.interior-guide{min-width:0}
+
+[hidden]{display:none!important}
+
+:where([id]){scroll-margin-top:98px}
+
+.cta,.north,.photo-key,.data strong{font-style:italic;font-weight:900}
+
+.tab{display:inline-flex;justify-content:center;align-items:center;color:var(--white)}
+
+.tab:hover,.cta:hover{text-decoration:none;filter:brightness(1.1)}
+
+.tool h3 a{color:inherit}
+
+.kit-status{color:var(--teal);font-size:14px}
+
+.kit-status:not(:empty){margin:8px 0}
+
+.plan button:disabled{opacity:.55;cursor:default}
+
+.advanced{margin:0 0 20px;border:1px solid var(--line);background:var(--panel)}
+
+.advanced>summary{cursor:pointer;font-weight:700;padding:14px 18px;color:var(--teal)}
+
+.advanced :global(.profile-container){padding-inline:14px}
+.access-notes{margin:0 14px 20px;padding:20px;border:1px solid var(--line)}
+.access-notes p{margin:8px 0}
+
+.cityimg img{height:auto}
+
+@media(min-width:761px){
+  .floor-frame:has([hidden]) {
+    display:grid;
+    grid-template-columns:minmax(0,1.76fr) minmax(270px,1fr);
+    border:1px solid var(--line);
+    background:var(--panel);
+  }
+  .floor-frame:has([hidden]) .tabs{grid-column:1;grid-row:1}
+  .floor-frame:has([hidden]) .floor:not([hidden]){display:contents}
+  .floor-frame:has([hidden]) .drawing{grid-column:1;grid-row:2}
+  .floor-frame:has([hidden]) .floorinfo{grid-column:2;grid-row:1/3}
+}
+@media(max-width:420px){.kit .tool{min-width:0}
+.hero-actions{flex-wrap:wrap}
+}
+</style>

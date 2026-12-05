@@ -24,6 +24,18 @@ for(const [slug,profile] of Object.entries(locationProfiles)){
  for(const a of all(doc,n=>n.tagName==='a')){const href=attr(a,'href');if(!href)continue;if(href.startsWith('#'))assert.ok(ids.includes(decodeURIComponent(href.slice(1))),href);else if(href.startsWith('/')){const route=href.split(/[?#]/)[0];assert.ok(existsSync(new URL('dist'+route+(route.endsWith('/')?'index.html':'/index.html'),base)),href);}}
  assert.equal(all(doc,n=>attr(n,'data-loot-row')).length,profile.loot.length);
  assert.equal(all(doc,n=>attr(n,'data-kit-toggle')).length,profile.kit.length);
+ const levels = {
+  'looty-bay-bank': [['upper','Ground level'],['lower','Lower level']],
+  'grand-hotel': [['lower','Ground level'],['upper','Upper level']],
+ }[slug] || [];
+ const panels=all(doc,n=>attr(n,'data-floor-panel')!==undefined);
+ assert.deepEqual(panels.map(panel=>attr(panel,'id')),levels.map(([key])=>'floor-'+key));
+ for(const [i,[key,label]] of levels.entries()){
+  const tab=all(doc,n=>n.tagName==='a'&&attr(n,'href')==='#floor-'+key)[0];
+  assert.equal(text(tab),label);
+  assert.equal(text(all(panels[i],n=>n.tagName==='h3')[0]),label);
+  assert.ok(attr(all(panels[i],n=>n.tagName==='img')[0],'src').includes(slug+'-'+key));
+ }
  report.push({path,h1:text(h1[0]),rewardCount:profile.loot.length,toolCount:profile.kit.length,payloadBytes:Buffer.byteLength(JSON.stringify(data)),canonical:true,faqSchema:true,localLinks:true,localImages:true});
 }
 writeFileSync(new URL('docs/location-detail-implementation-2026-12-01/build-checks.json',base),JSON.stringify(report,null,2));

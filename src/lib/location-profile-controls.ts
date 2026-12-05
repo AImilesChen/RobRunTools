@@ -13,7 +13,9 @@ const money=(n:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency
 let state:any={id:payload.slug,entries:[],kit:[],updated:Date.now()};
 let savedState='';
 const signature=()=>JSON.stringify([state.entries,state.kit]);
-const tell=(text:string,error=false)=>{status.textContent=text;status.dataset.error=String(error);};
+const tell=(text:string,error=false)=>{status.textContent=text;status.dataset.error=String(error);
+ const notice=root.querySelector('[data-kit-notice]');
+ if(notice)notice.textContent=text;};
 const guard=(action:()=>void)=>{try{action();}catch(e){tell(e instanceof Error?e.message:'This action could not be completed.',true);}};
 const current=()=>cleanLocationPreparation({...state,updated:Date.now()},byId);
 const allSaved=()=>cleanLocationPreparations(JSON.parse(storage.getItem(LOCATION_PREPARATION_KEY)||'[]'),byId);
@@ -56,7 +58,9 @@ function render(){
   const kind=link.dataset.profileTool!;
   safeLink(link,kind==='kit'?'/tools/inventory/':kind==='inventory'?'/tools/inventory/':kind==='sale'?'/tools/sale-calculator/':'/tools/loot-calculator/',kind==='kit'?state.kit:state.entries);
  }
- q<HTMLButtonElement>('[data-save-preparation]').disabled=!state.entries.length&&!state.kit.length;
+ for(const save of root.querySelectorAll<HTMLButtonElement>('[data-save-preparation]'))save.disabled=!state.entries.length&&!state.kit.length;
+ const summary=root.querySelector('[data-kit-summary]');
+ if(summary)summary.textContent=state.kit.map((entry:any)=>payload.kit.find((tool:any)=>tool.id===entry.id).label+' ×'+entry.qty).join(' · ')||'Choose tools above.';
  q('[data-profile-dirty]').textContent=savedState&&signature()===savedState?'Saved on this device':state.entries.length||state.kit.length?'Unsaved changes':'No plan selected yet';
 }
 function renderReady(){q('[data-prepared-count]').textContent=`${state.kit.filter((r:any)=>r.ready).length} of ${state.kit.length} tools prepared`;}
@@ -79,7 +83,7 @@ for(const button of root.querySelectorAll<HTMLButtonElement>('[data-kit-toggle]'
 for(const link of root.querySelectorAll<HTMLAnchorElement>('[data-profile-tool]'))link.addEventListener('click',event=>{
  if(link.getAttribute('aria-disabled')==='true'){event.preventDefault();tell(link.dataset.profileTool==='kit'?'Add a tool to your kit first.':'Choose at least one loot quantity first.',true);status.focus();}
 });
-q('[data-save-preparation]').addEventListener('click',()=>guard(()=>{
+for(const save of root.querySelectorAll('[data-save-preparation]'))save.addEventListener('click',()=>guard(()=>{
  const preparation=current(),rows=allSaved();
  if(!preparation.entries.length&&!preparation.kit.length)throw Error('Choose loot or tools before saving.');
  const updates:Record<string,any>={[LOCATION_PREPARATION_KEY]:[...rows.filter((r:any)=>r.id!==payload.slug),preparation]};
@@ -122,6 +126,6 @@ try{const saved=allSaved().find((r:any)=>r.id===payload.slug);if(saved){state=sa
 render();renderProgress();
 // Keep the phone shortcut away from the very controls it is meant to reveal.
 const mobileShortcut=q<HTMLAnchorElement>('.profile-mobile-kit');
-new IntersectionObserver(entries=>{mobileShortcut.classList.toggle('is-at-kit',entries.some(e=>e.isIntersecting));},{threshold:0}).observe(q('.profile-plan-rail'));
+if(mobileShortcut)new IntersectionObserver(entries=>{mobileShortcut.classList.toggle('is-at-kit',entries.some(e=>e.isIntersecting));},{threshold:0}).observe(q('.profile-plan-rail'));
 window.addEventListener('storage',event=>{if(event.key===MAP_PROGRESS_KEY)renderProgress();});
 if(embeddedDashboard())(window as any).__rrDashboardUnsaved=()=>signature()!==savedState&&Boolean(state.entries.length||state.kit.length);
