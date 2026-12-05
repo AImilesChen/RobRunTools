@@ -1,3 +1,4 @@
+import sets from '../data/collection-sets.json' with {type:'json'};
 export const modes = ['craft','farm','lab'] as const;
 export type Mode = typeof modes[number];
 export const labels = {craft:'Craft & resources', farm:'Grow room', lab:'Chemical lab'};
@@ -14,18 +15,23 @@ export const grades = ['Empty','Uncommon','Epic','Legendary'];
 export const modules = ['Fan','Pump','UV lamp'];
 export const bagPrice = [0,4000,6000,8000];
 export const storageKey = 'rr_production_v1';
+export const packingTable='collection_table';
+export const packingRecipes=sets.map(s=>({id:s.reward,name:s.tier+' · '+s.name,parts:Object.entries(s.items) as [string,number][]}));
+export type Prices=Record<string,{name:string;buy:number|null}>;
 export const facilities = [
  {id:'workshop_building_1',name:'Workshop'},
  {id:'storage_building_1',name:'Warehouse'},
  {id:'car_garage_1',name:'Car Garage'},
  {id:bench,name:'Contraband Workbench'},
+ {id:packingTable,name:'Collection Table'},
 ] as const;
-export const targetIds = [...recipes.map(r=>r.id), ...facilities.map(f=>f.id)] as string[];
+export const targetIds = [...recipes.map(r=>r.id), ...facilities.map(f=>f.id),...packingRecipes.map(r=>r.id)] as string[];
 export type Target = {id:string; qty:number};
 export type Table = {slots:number[]; upgrades:boolean[]; measured:number|null};
 export type Plan = {
  version:2; mode:Mode; recipe:string; target:number; owned:number; price:number|null; lanes:number;
  selected:string; targets:Target[]; researched:string[]; ownedFacilities:string[];
+ inventory?:Record<string,number>;
  tables:Table[]; cadence:number; reactor:number; freezer:number; loads:number; yield:number|null; unitPrice:number|null;
 };
 export function newTable(occupied=false):Table {
@@ -56,6 +62,7 @@ export function labTotals(p:Plan) {
  gross:units===0?0:units===null||p.unitPrice===null?null:units*p.unitPrice};
 }
 export function productionModeFor(id:string):Mode|undefined {
+ if(packingRecipes.some(r=>r.id===id))return 'craft';
  if (facilities.some(f=>f.id===id) || [rawCargo,...recipes.map(r=>r.output)].includes(id)) return 'craft';
  if (id===grow || id==='narco_farm_1' || id.startsWith('bush_') || /^(fan|water_pump|uv_lamp)_\d$/.test(id)) return 'farm';
  if (/^(cargo_production_workbench_[123]|meth_lab_1|reagent_cargo|cargo_charge_workbench_lab_freezer_[123]|cargo_workbench_lab_table_1|cargo_open_workbench_lab_table_1|cargo_soft_crystal_[123])$/.test(id)) return 'lab';
@@ -79,6 +86,26 @@ export function materialTotals(p:Plan){
  const missing=Math.max(0,required-p.owned);
  return {lines,required,missing,budget:missing===0?0:p.price===null?null:missing*p.price};
 }
+export function shoppingList(p:Plan, prices:Prices){
+ const required=new Map<string,number>();
+ const stations=new Set<string>();
+ function add(id:string,qty:number){required.set(id,(required.get(id)??0)+qty)}
+ for(const target of p.targets){
+  const recipe=recipes.find(r=>r.id===target.id);
+  const pack=packingRecipes.find(r=>r.id===target.id);
+  if(recipe){add(recipe.input,Math.ceil(target.qty/recipe.yield)*recipe.inputQty);stations.add(recipe.station)}
+  else if(pack){for(const [id,qty] of pack.parts)add(id,qty*target.qty);stations.add(packingTable)}
+  else if(facilities.some(f=>f.id===target.id))stations.add(target.id);
+ }
+ for(const id of stations)add(id,1);
+ return [...required].map(([id,need])=>{
+  const facility=stations.has(id);
+  const have=facility?Number(p.ownedFacilities.includes(id)):id===rawCargo?p.owned:p.inventory?.[id]??0;
+  const missing=Math.max(0,need-have);
+  const price=id===rawCargo?p.price:prices[id]?.buy??null;
+  return {id,name:prices[id]?.name??id,facility,need,have,missing,price,cost:missing===0?0:price===null?null:missing*price};
+ });
+}
 export function readPlan(raw:string):Plan {
  const p=JSON.parse(raw);
  const integer=(x:unknown,min:number,max:number)=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=min&&x<=max;
@@ -93,5 +120,6 @@ export function readPlan(raw:string):Plan {
  const validFlags=(values:unknown)=>Array.isArray(values)&&values.every(id=>typeof id==='string')&&new Set(values).size===values.length;
  if(!targetIds.includes(p.selected)||!Array.isArray(p.targets)||!p.targets.every((t:Target)=>t&&targetIds.includes(t.id)&&integer(t.qty,1,9999)&&(!facilities.some(f=>f.id===t.id)||t.qty===1))
  ||new Set(p.targets.map((t:Target)=>t.id)).size!==p.targets.length||!validFlags(p.researched)||!validFlags(p.ownedFacilities))throw Error('Unreadable production targets');
+ if(p.inventory!==undefined&&(!p.inventory||typeof p.inventory!=='object'||Array.isArray(p.inventory)||!Object.values(p.inventory).every(v=>integer(v,0,9999999))))throw Error('Unreadable material inventory');
  return p;
 }

@@ -1,5 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import pricesSnapshot from '../src/data/tool-game-data.json' with {type:'json'};
+import {shoppingList,packingRecipes,packingTable} from '../src/lib/production.ts';
+const prices=Object.fromEntries(pricesSnapshot.items.map(i=>[i.id,{name:i.name,buy:i.buyPrice}]));
+test('each packing recipe expands every ingredient and adds one reusable table',()=>{
+  assert.equal(packingRecipes.length,34);
+  for(const recipe of packingRecipes){
+    const plan={...examplePlan(),selected:recipe.id,targets:[{id:recipe.id,qty:3}]};
+    const rows=shoppingList(readPlan(JSON.stringify(plan)),prices);
+    for(const [id,n] of recipe.parts)assert.equal(rows.find(row=>row.id===id).need,n*3);
+    assert.equal(rows.find(r=>r.id===packingTable).need,1);
+  }
+});
+test('shared packing materials use inventory once and facility goals use the building item price',()=>{
+  const targets=['collection_reward_cargo_0','collection_reward_cargo_7',packingTable,'workshop_building_1','storage_building_1','car_garage_1'].map(id=>({id,qty:1}));
+  const plan={...examplePlan(),targets,inventory:{alcohol_box_1:15},ownedFacilities:['storage_building_1']};
+  const rows=shoppingList(plan,prices);
+  assert.equal(rows.find(r=>r.id==='alcohol_box_1').missing,5);
+  assert.deepEqual(rows.filter(r=>r.facility).map(r=>[r.id,r.need,r.cost]).sort(),[[packingTable,1,15000],['workshop_building_1',1,75000],['storage_building_1',1,0],['car_garage_1',1,25000]].sort());
+});
 import { craftTotals, examplePlan, labTotals, materialTotals, newTable, productionLink, readPlan, setTarget, tableTotals } from '../src/lib/production.ts';
 
 test('shared stock applies once and updates replace an existing target', () => {
