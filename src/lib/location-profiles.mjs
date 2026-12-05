@@ -46,14 +46,19 @@ export const locationProfiles={
  },
  'police-station':{
   kicker:'PARKSIDE / POLICE & ARMORY',focus:'Find the station. Check your access.',
-  description:'Locate the Police Station in Parkside, distinguish its room keycard from the armory ID card, and review weapon and loot references before preparing a visit.',
+  description:'Compare the Police Station Keycard and Police Armory ID Card, find the station in Parkside, and estimate the value of loot you plan to carry.',
   summary:'Find the station, distinguish its two access cards and inspect the armory references before deciding what to carry.',
   source:wiki+'buildings/city_police_station/',checkedAt:'2026-12-01',
   loot:[{id:'rc556_m3',group:'building',note:'Weapon named by the building reference; rack contents vary.'},{id:'drugs_1',group:'building',note:'Powder reference.'},{id:'cash_1',group:'building',note:'Enter the amount of cash you plan to carry.'},{id:'weaponparts_box_1',group:'locked',note:'Armory reference.'},{id:'gas_grenade_1',group:'locked',note:'Armory grenade reference.'},{id:'frag_grenade_1',group:'locked',note:'Armory grenade reference.'}],
   kit:[tool('vip_key_4','Police Armory ID Card',1,'Armory','The ID card opens the armory. The public reference links it to evidence barter.'),tool('vip_key_2','Police Station Keycard',1,'Separate locked room','This room keycard and the armory ID card are different items.')],
   refills:[{id:'usb_1_cumulative',points:2},{id:'tablet_1_cumulative',points:3},{id:'action_camera_1_cumulative',points:16}],
   activity:{title:'The armory reference',label:'ARMORY ACCESS',source:wiki+'robberies/police-arsenal/',status:'Source-listed activity',target:'vip_key_4',warning:'The armory breach alerts the city. Exact weapon-rack contents are not published; player-only weapon reports are not listed here as guaranteed rewards.',steps:[{title:'Identify the card',text:'Prepare the Police Armory ID Card for the armory. The ordinary station keycard is for a different locked room.',item:'vip_key_4'},{title:'Locate the station',text:'Find the building in Parkside on the central island. Police duty follows the prompts in your game.',item:'vip_key_2'},{title:'Inspect the armory reference',text:'Expect a city alert when the armory is breached. The source describes racks and grenades without a fixed weapon loadout.',item:'gas_grenade_1'},{title:'Compare your equipment',text:'Use the weapon database for attributes, then plan space for the items you choose to take.',item:'rc556_m3'}]},
-  faqs:[{q:'Are the Police Station keycard and armory ID card the same?',a:'No. The published item descriptions assign the keycard to a locked room and the ID card to the armory.'},{q:'Is RC 5.56 Mk3 guaranteed in the armory?',a:'No. It is associated with the building reference, but the source does not specify a fixed inventory for the weapon racks.'},{q:'Can this page show current police positions?',a:'No. This is a building and equipment reference. Your saved checks describe your own preparation on this device.'}],
+  faqs:[
+   {q:'Which card opens the police armory?',a:'Use the Police Armory ID Card for the armory. If your item is the Police Station Keycard, it opens a separate room in the station.'},
+   {q:'Will I find an RC 5.56 Mk3 on every visit?',a:'The station record lists the RC 5.56 Mk3. Individual rack contents can vary, so add it to the estimate when you actually find one.'},
+   {q:'Where is the Police Station in Looty Bay?',a:'Find Parkside on the central island and look northwest of the southern bridge crossing. The map marker identifies the building area.'},
+   {q:'Which items gain progress at the station?',a:'The location reference lists +2 for the USB Hacking Tool, +3 for the Code Tablet and +16 for the Action Camera. Check your item’s current progress in game.'},
+  ],
   guides:['roles-and-controls','gear-and-bags','leave-looty-bay'],
  },
 };

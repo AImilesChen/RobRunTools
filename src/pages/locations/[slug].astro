@@ -1,5 +1,6 @@
 ---
 import GalleryGuide from '../../components/GalleryGuide.astro';
+import PoliceGuide from '../../components/PoliceGuide.astro';
 import InteriorGuide from '../../components/InteriorGuide.astro';
 import {buildingInterior} from '../../lib/building-interiors';
 import {Image,getImage} from 'astro:assets';
@@ -30,7 +31,7 @@ const objects=[...grouped].map(([name,rows])=>({name,count:rows.length,rows})).s
 const guides=profile.guides.map(slug=>guideCatalog.articles.find(a=>a.slug===slug)).filter(Boolean);
 const money=(n:number|null)=>n===null?'No price':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
 const canonical='https://robrun.win/locations/'+place.slug+'/';
-const title=`ROB RUN ${place.name}: Location, Keys & Loot Guide`;
+const title=place.slug==='police-station' ? 'ROB RUN Police Station Guide | Keycards, Armory & Map' : `ROB RUN ${place.name}: Location, Keys & Loot Guide`;
 const payload={slug:place.slug,name:place.name,placeId:place.id,mapId:place.mapId,mapVersion:map.version,
  levels:toolData.levels,kit:profile.kit.map(({id,label,qty})=>({id,label,qty})),
  items:[...new Set(Object.values(locationProfiles).flatMap(p=>[...p.loot.map(r=>r.id),...p.kit.map(r=>r.id)]))].map(id=>locationProfileItems.get(id)),
@@ -43,7 +44,7 @@ const interior=buildingInterior(place.slug);
 const Frame=interior ? InteriorGuide : "main";
 ---
 <BaseLayout title={title} description={profile.description} shareImage={hero.image.src} shareImageAlt={hero.alt} fullFooter>
- {place.slug==="art-gallery" ? <GalleryGuide {place} {profile} {guides} recordCount={records.length}/> : <Frame {...(interior ? {place,profile,interior,hero,recordCount:records.length} : {})} class="location-profile" data-location-profile data-recent-kind="location" data-recent-id={place.id}>
+ {place.slug==="art-gallery" ? <GalleryGuide {place} {profile} {guides} recordCount={records.length}/> : place.slug==="police-station" ? <PoliceGuide {place} {profile} recordCount={records.length}/> : <Frame {...(interior ? {place,profile,interior,hero,recordCount:records.length} : {})} class="location-profile" data-location-profile data-recent-kind="location" data-recent-id={place.id}>
   <div class="profile-container">
    {!interior && <>
    <nav class="profile-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/locations/">Locations</a><span>/</span><span aria-current="page">{place.name}</span></nav>

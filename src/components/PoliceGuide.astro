@@ -1,0 +1,675 @@
+---
+import {Image, getImage} from 'astro:assets';
+import policeScene from '../../assets/home-gameplay/crew.webp';
+import city from '../../assets/maps/looty-bay.webp';
+import {mapPoints, placeMapUrl, placeRecordUrl, profilePlaces, type MapPlace} from '../lib/map-data';
+import type {resolvedLocationProfile} from '../lib/location-profile-data';
+import {toolData} from '../lib/tool-data';
+
+interface Props {
+  place: MapPlace;
+  profile: ReturnType<typeof resolvedLocationProfile>;
+  recordCount: number;
+}
+const {place, profile, recordCount}=Astro.props;
+const cards=[
+  {id:'vip_key_2', area:'Locked room access', copy:'Carry this card to open the station’s separate locked room.'},
+  {id:'vip_key_4', area:'Armory access', copy:'Carry this card for the armory. Opening the armory triggers a city alert.'},
+].map(card=>({...card,tool:profile.kit.find(tool=>tool.id===card.id)!}));
+const areas=[{id:'',name:'All'},{id:'building',name:'Station'},{id:'locked',name:'Armory'}];
+const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const mapImage=await getImage({src:city,width:city.width,format:'webp'});
+const mapX=place.u*city.width, mapY=place.v*city.height;
+const parking=mapPoints.filter(p=>p.placeId===place.id&&p.mapId===place.mapId&&p.origin==='service-reference'&&p.type==='s-parking');
+const nextPlaces=['looty-bay-bank','grand-hotel','art-gallery'].map(slug=>profilePlaces.find(p=>p.slug===slug)!);
+---
+<main class="station" data-location-profile data-recent-kind="location" data-recent-id={place.id}>
+<div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a>　/　<a href="/locations/">Locations</a>　/　<span aria-current="page">{place.name}</span></nav>
+  <section class="hero" aria-labelledby="location-title">
+    <Image src={policeScene} alt="Police gameplay on a Looty Bay street" loading="eager" fetchpriority="high"/>
+    <div class="content"><div class="kicker">Looty Bay　/　{place.district}</div><h1 id="location-title">Police <em>Station</em></h1><p>Match the card in your inventory to the door it opens.</p></div>
+    <span class="photo-credit">Police gameplay · ROB RUN</span>
+  </section>
+  <nav class="subnav" aria-label="On this page"><a href="#cards">Access cards</a><a href="#loot">Loot planner</a><a href="#where">City location</a><a href="#faq">Quick answers</a></nav>
+  <section class="section" id="cards" aria-labelledby="access">
+    <h2 id="access">Which card do you have?</h2>
+    <p class="intro" id="activity">Compare the two cards and add the one you plan to carry.</p>
+    <div class="cardgrid">{cards.map(({id,area,copy,tool})=>
+      <article class:list={['card',{armory:id==='vip_key_4'}]}>
+        <figure class="token">{tool.item.art&&<img src={tool.item.art} alt={tool.label} width="110" height="110"/>}</figure>
+        <div><div class="mini">{area}</div><h3>{tool.item.url?<a href={tool.item.url}>{tool.label}</a>:tool.label}</h3><p>{copy}</p>
+          <button type="button" class="add" data-kit-toggle={id} data-qty={tool.qty} data-add-label="Add to kit ＋" data-added-label="✓ Added to kit" aria-pressed="false" data-profile-js hidden>Add to kit ＋</button>
+        </div>
+      </article>)}</div>
+    <div class="save" data-profile-js hidden><b id="kit-title">Your kit</b><span data-kit-summary data-empty-label="No cards selected">No cards selected</span><a href="/tools/inventory/" data-profile-tool="kit">Pack kit →</a><button class="btn" type="button" data-save-preparation disabled>Save kit</button></div>
+    <div class="kit-checks" data-kit-list></div><span data-prepared-count hidden></span>
+    <p class="fine" role="status" data-profile-status tabindex="-1"></p>
+    <p class="fine"><a href="/dashboard/">Saved plans in Dashboard →</a></p>
+    <noscript><p>Selecting quantities and saving plans requires JavaScript.</p></noscript>
+  </section>
+  <section class="section" id="loot" aria-labelledby="related-items">
+    <h2 id="related-items">Plan your station loot</h2>
+    <p class="intro">Enter what you expect to carry. The figures below are base sale values per item.</p>
+    <div class="filters" role="group" aria-label="Filter loot by area" data-profile-js hidden>{areas.map(a=><button type="button" data-filter-area={a.id} aria-pressed={String(!a.id)}>{a.name} · {profile.loot.filter(r=>!a.id||r.group===a.id).length}</button>)}</div>
+    <span class="sr" role="status" data-loot-count></span>
+    <div class="loot">
+      <div class="colheads"><span>Item / area</span><span>Base value</span><span data-profile-js hidden>Quantity</span></div>
+      {profile.loot.map(({id,item,group})=><div class="row" data-loot-row={id} data-group={group}>
+        <div class="toolrow">{item.art&&<img src={item.art} alt="" width="52" height="44" loading="lazy"/>}<div><strong>{item.url?<a href={item.url}>{item.name}</a>:item.name}</strong><small>{areas.find(a=>a.id===group)?.name} · {item.width} × {item.height} cells</small></div></div>
+        <b>{item.sellBase==null?'Unknown':money.format(item.sellBase)}</b>
+        <input aria-label={'Quantity for '+item.name} type="number" min="0" max="1000000" step="1" value="0" inputmode="numeric" data-profile-js hidden/>
+      </div>)}
+      <div class="line total" id="plan" data-profile-js hidden><b>Selected base value　<strong data-loot-total>$0</strong></b><a href="/tools/sale-calculator/" data-profile-tool="sale">Open sale calculator →</a></div>
+    </div>
+    <p class="fine">Rack contents vary between visits. Confirm what you found before estimating the sale.</p>
+    <div class="selection" data-selection-actions hidden>
+      <p><b data-selected-types>0</b> selected item types · <b data-loot-space>0</b> cells · <b data-loot-cargo>0</b> cargo units</p><p data-unknown-value hidden></p>
+      <div class="selection-actions"><a href="/tools/inventory/" data-profile-tool="inventory">Pack selected loot →</a><a href="/tools/loot-calculator/" data-profile-tool="loot">Check loot value →</a><button type="button" data-save-preparation>Save preparation</button><button type="button" data-restore-preparation>Restore saved</button><button type="button" data-copy-preparation>Copy</button><button type="button" data-clear-selection>Clear selection</button></div>
+      <p data-profile-dirty></p><textarea data-copy-fallback aria-label="Preparation text to copy" readonly hidden></textarea>
+    </div>
+  </section>
+  <section class="section" id="where" aria-labelledby="records"><h2 id="records">Find the police station</h2>
+    <div class="geo"><div class="geotext">
+      <div class="metric"><div><b class="num">{recordCount}</b><small>Directory records</small></div><div><b class="num">{place.pointCount}</b><small>Building map points</small></div></div>
+      <p>Look northwest of the southern bridge on the central island in Parkside. {parking.length>0&&<>{parking.length} nearby parking terminals are marked separately.</>}</p>
+      <a href={placeRecordUrl(place)}>Inspect object records →</a>
+      <div class="progress" data-profile-js hidden><label><input type="checkbox" data-place-favorite/> Save location</label><label><input type="checkbox" data-place-explored/> Mark as explored</label></div>
+    </div><a class="map" href={placeMapUrl(place)} aria-label="Open Police Station on the city map"><svg viewBox={`${mapX-285} ${mapY-150} 570 300`} preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href={mapImage.src} width={city.width} height={city.height}/></svg><i class="pin"></i><b>Police Station ↗</b></a></div>
+  </section>
+  <section class="section" id="faq"><h2>Quick answers</h2><div class="faqs">{profile.faqs.map(f=><article><h3>{f.q}</h3><p>{f.a}</p></article>)}</div></section>
+  <section class="section" id="continue"><h2>Explore other locations</h2><nav class="places" aria-label="Other locations">{nextPlaces.map(p=><a href={'/locations/'+p.slug+'/'}>{p.name}</a>)}</nav></section>
+  <p class="credits" id="profile-sources">Game artwork © Kefir · Item values from build {toolData.build}　<a href="/sources/">Data &amp; image credits</a></p>
+</div></main>
+
+<style>
+
+  * {
+    box-sizing: border-box;
+  }
+  .station {
+    margin: 0;
+    background: #10171b;
+    color: #f3f5ef;
+    font: 17px/1.5 var(--font-body);
+  }
+  a {
+    color: #4fe3cf;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  button,input {
+    font: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  a:focus-visible,button:focus-visible,input:focus-visible {
+    outline: 3px solid #ffc777;
+    outline-offset: 3px;
+  }
+  h1,h2,h3,p,figure,dl,dd {
+    margin: 0;
+  }
+  h1,h2,h3,.btn,.num {
+    font-family: var(--font-display);
+    font-weight: normal;
+    text-transform: uppercase;
+    line-height: 1.04;
+    font-weight: 900;
+    font-style: italic;
+  }
+  .wrap {
+    max-width: 1256px;
+    width: calc(100% - 80px);
+    margin: auto;
+  }
+  .toolrow,.line,.places,.save,.subnav,.metric {
+    display: flex;
+    align-items: center;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #d6f745;
+    color: #152017;
+    padding: 12px 20px;
+    border: 0;
+    font-size: 20px;
+    min-height: 44px;
+  }
+  .crumb {
+    color: #b6c4c9;
+    font-size: 14px;
+    margin: 18px 0;
+  }
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 265px;
+    display: flex;
+    align-items: center;
+    background: #152227;
+    border: 1px solid #39484d;
+  }
+  .hero>img {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 68%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+    z-index: -2;
+  }
+  .hero:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,#172327 8%,#172327 32%,#172327bd 47%,transparent 80%);
+    z-index: -1;
+  }
+  .hero .content {
+    padding: 34px 42px;
+    max-width: 600px;
+  }
+  .kicker,.colheads,.mini {
+    font: 700 12px/1.4 var(--font-body);
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: #5be8d2;
+  }
+  .hero h1 {
+    font-size: clamp(60px,6.8vw,96px);
+    margin: 7px 0 10px;
+  }
+  .hero h1 em {
+    color: #d6f745;
+    font-style: normal;
+  }
+  .hero p {
+    font-size: 20px;
+    max-width: 38ch;
+    color: #e5eae8;
+  }
+  .photo-credit {
+    position: absolute;
+    bottom: 8px;
+    right: 10px;
+    background: #10171bda;
+    padding: 3px 8px;
+    font-size: 12px;
+    color: #dde5e5;
+  }
+  .subnav {
+    gap: 24px;
+    flex-wrap: wrap;
+    padding: 12px 0;
+    border-bottom: 1px solid #35424a;
+    font-size: 15px;
+  }
+  .subnav a {
+    color: #cbd6d8;
+  }
+  .section {
+    margin-top: 37px;
+  }
+  .section h2 {
+    font-size: clamp(30px,3vw,41px);
+    border-left: 4px solid #d6f745;
+    padding-left: 13px;
+  }
+  .intro {
+    color: #c3cfd2;
+    margin: 8px 0 17px;
+  }
+  .cardgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .card {
+    display: grid;
+    grid-template-columns: 132px 1fr;
+    gap: 20px;
+    align-items: center;
+    background: #19262a;
+    border: 1px solid #38494c;
+    border-top: 3px solid var(--tone);
+    padding: 22px;
+  }
+  .card h3 {
+    font-size: 31px;
+    margin: 4px 0 5px;
+  }
+  .card .mini {
+    color: var(--tone);
+  }
+  .card p {
+    color: #cfdbdc;
+    max-width: 43ch;
+    font-size: 16px;
+  }
+  .token {
+    margin: 0;
+    display: grid;
+    place-items: center;
+    height: 150px;
+    position: relative;
+    border: 1px solid #37464b;
+    background: radial-gradient(ellipse at center,#3b4948,#232e33 64%,#182126);
+  }
+  .token img {
+    width: min(110px,100%);
+    height: 110px;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 7px #0009);
+  }
+  .add {
+    margin-top: 13px;
+    padding: 8px 15px;
+    border: 1px solid var(--tone);
+    color: var(--tone);
+    background: #101c20;
+    font: normal 20px var(--font-display);
+    min-height: 44px;
+    text-transform: uppercase;
+    font-weight: 900;
+    font-style: italic;
+  }
+  .add[aria-pressed=true] {
+    background: var(--tone);
+    color: #112020;
+  }
+  .save {
+    margin-top: 10px;
+    border-left: 3px solid #55e2ce;
+    background: #203034;
+    padding: 12px 18px;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .save b {
+    font-size: 18px;
+  }
+  .save span {
+    color: #cbd6d8;
+    flex: 1;
+  }
+  .save button {
+    background: #45dfc8;
+    color: #112021;
+  }
+  .save button:disabled {
+    background: #38484b;
+    color: #b9c5c7;
+    cursor: default;
+  }
+  .line {
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .loot {
+    background: #192328;
+    border: 1px solid #35454a;
+  }
+  .row,.colheads {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 128px 105px;
+    align-items: center;
+    gap: 24px;
+    padding: 8px 22px;
+  }
+  .row+.row {
+    border-top: 1px solid #344047;
+  }
+  .colheads {
+    color: #bdcacd;
+    background: #131d21;
+    font-size: 12px;
+  }
+  .row b {
+    color: #ffce81;
+    font-variant-numeric: tabular-nums;
+  }
+  .row input {
+    border: 1px solid #506067;
+    background: #10191d;
+    padding: 6px;
+    width: 58px;
+    color: #fff;
+    text-align: center;
+    min-height: 40px;
+  }
+  .toolrow {
+    gap: 17px;
+    min-height: 44px;
+  }
+  .toolrow img {
+    width: 52px;
+    height: 44px;
+    object-fit: contain;
+  }
+  .toolrow strong {
+    display: block;
+  }
+  .toolrow small {
+    display: block;
+    color: #bbc8cc;
+    font-size: 14px;
+  }
+  .total {
+    padding: 14px 20px;
+    background: #213236;
+  }
+  .total strong,.num {
+    color: #ffcc79;
+  }
+  .total a {
+    font-weight: 700;
+  }
+  .geo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid #34464b;
+    background: #19262a;
+    margin-top: 16px;
+  }
+  .geotext {
+    padding: 26px 30px;
+  }
+  .geotext p {
+    margin: 12px 0;
+    color: #cbd7da;
+  }
+  .metric {
+    gap: 24px;
+  }
+  .metric>div {
+    display: grid;
+  }
+  .num {
+    font-size: 44px;
+  }
+  .metric small {
+    color: #d1dbdc;
+  }
+  .map {
+    position: relative;
+    display: block;
+    min-height: 230px;
+    overflow: hidden;
+  }
+  .map svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pin {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 22px;
+    height: 22px;
+    background: #d6f745;
+    border: 5px solid #172622;
+    border-radius: 50%;
+    transform: translate(-50%,-50%);
+    box-shadow: 0 0 0 3px #d6f745;
+  }
+  .map b {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%,18px);
+    background: #142026;
+    color: white;
+    padding: 3px 10px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .faqs {
+    padding: 4px 26px;
+    background: #192328;
+    border: 1px solid #39484d;
+    margin-top: 16px;
+  }
+  .faqs article {
+    padding: 17px 0;
+  }
+  .faqs article+article {
+    border-top: 1px solid #39464d;
+  }
+  .faqs h3 {
+    font: 700 20px/1.4 var(--font-body);
+    text-transform: none;
+  }
+  .faqs p {
+    margin-top: 4px;
+    color: #cdd8db;
+    max-width: 76ch;
+  }
+  .places {
+    margin-top: 14px;
+    border: 1px solid #35464a;
+    background: #192328;
+  }
+  .places a {
+    color: #eff4f1;
+    font-weight: 700;
+    padding: 15px 19px;
+    flex: 1;
+  }
+  .places a+a {
+    border-left: 1px solid #34444a;
+  }
+  .places a:after {
+    content: '›';
+    float: right;
+    color: #50dfc9;
+  }
+  .credits {
+    font-size: 15px;
+    color: #b7c4c8;
+    margin: 17px 0 26px;
+  }
+  .credits a {
+    color: #bfcdce;
+    text-decoration: underline;
+  }
+  .fine {
+    font-size: 15px;
+    color: #b9c8cc;
+    margin-top: 8px;
+  }
+@media(max-width:950px){
+  .card {
+    grid-template-columns: 100px 1fr;
+    padding: 16px;
+    gap: 12px;
+  }
+  .card h3 {
+    font-size: 26px;
+  }}
+@media(max-width:700px){
+  .wrap {
+    width: calc(100% - 32px);
+  }
+  .crumb {
+    margin: 12px 0;
+  }
+  .hero {
+    min-height: 188px;
+  }
+  .hero .content {
+    padding: 20px 16px 33px;
+  }
+  .hero h1 {
+    font-size: 52px;
+  }
+  .hero p {
+    font-size: 16px;
+    max-width: 23ch;
+  }
+  .hero>img {
+    width: 100%;
+  }
+  .hero:before {
+    background: linear-gradient(90deg,#121e22f7,#172327d9 47%,#13202750);
+  }
+  .photo-credit {
+    font-size: 10px;
+  }
+  .subnav {
+    gap: 6px 16px;
+    font-size: 14px;
+  }
+  .section {
+    margin-top: 26px;
+  }
+  .section h2 {
+    font-size: 31px;
+  }
+  .intro {
+    font-size: 16px;
+    margin: 7px 0 13px;
+  }
+  .cardgrid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .card {
+    grid-template-columns: 80px 1fr;
+    gap: 12px;
+    padding: 13px;
+  }
+  .token {
+    height: 102px;
+  }
+  .token img {
+    width: 77px;
+    height: 80px;
+  }
+  .card h3 {
+    font-size: 25px;
+  }
+  .card p {
+    font-size: 15px;
+  }
+  .add {
+    margin-top: 8px;
+    font-size: 17px;
+  }
+  .save {
+    gap: 8px 14px;
+    padding: 12px;
+  }
+  .save span {
+    min-width: 64%;
+  }
+  .row,.colheads {
+    grid-template-columns: minmax(0,1fr) 62px 45px;
+    padding: 8px;
+    gap: 5px;
+  }
+  .toolrow {
+    gap: 6px;
+  }
+  .toolrow img {
+    width: 35px;
+    height: 36px;
+  }
+  .toolrow strong,.row b {
+    font-size: 15px;
+  }
+  .toolrow small {
+    font-size: 12px;
+  }
+  .row input {
+    width: 43px;
+  }
+  .colheads {
+    font-size: 10px;
+    letter-spacing: .03em;
+  }
+  .total {
+    padding: 12px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .geo {
+    grid-template-columns: 1fr;
+  }
+  .geotext {
+    padding: 17px;
+  }
+  .map {
+    min-height: 190px;
+  }
+  .faqs {
+    padding: 0 15px;
+  }
+  .faqs h3 {
+    font-size: 19px;
+  }
+  .faqs p {
+    font-size: 16px;
+  }
+  .places {
+    display: block;
+  }
+  .places a {
+    display: block;
+  }
+  .places a+a {
+    border-left: 0;
+    border-top: 1px solid #35464a;
+  }
+  .credits {
+    font-size: 14px;
+  }}
+  .filters {
+    display: flex;
+    gap: 6px;
+    margin: 0 0 10px;
+  }
+  .filters button {
+    font: 700 15px var(--font-body);
+    padding: 8px 14px;
+    border: 1px solid #43545b;
+    background: #192328;
+    color: #e0e9ea;
+    min-height: 44px;
+  }
+  .filters button[aria-pressed=true] {
+    border-color: #52dfc9;
+    background: #203a37;
+    color: #76edda;
+  }
+  .row[hidden] {
+    display: none;
+  }
+  .card { --tone: #56e5d0; }
+  .card.armory { --tone: #ffcc79; }
+  .hero h1 em { font-style: inherit; }
+  .card h3 a,.toolrow a,.crumb a { color: inherit; }
+  .station [hidden] { display: none !important; }
+  .station [id] { scroll-margin-top: 110px; }
+  .station a[aria-disabled=true] { opacity: .65; }
+  .map svg { inset: 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .progress,.selection-actions,.kit-checks { display: flex; gap: 8px 18px; flex-wrap: wrap; align-items: center; }
+  .progress,.selection { margin-top: 12px; font-size: 15px; color: #c0cdd0; }
+  .selection-actions { margin: 8px 0; }
+  .selection-actions button { color: inherit; background: #192328; border: 1px solid #526167; padding: 6px 12px; }
+  .kit-checks :global(.profile-muted) { display: none; }
+  .kit-checks :global(label) { display: inline-flex; gap: 7px; align-items: center; margin-top: 9px; }
+  .kit-checks :global(input),.progress input { accent-color: #52dfc9; }
+  .selection textarea { width: 100%; }
+  [aria-invalid=true] { outline: 2px solid #ffcc79; }
+</style>

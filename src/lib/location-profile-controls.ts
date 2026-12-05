@@ -42,7 +42,9 @@ function render(){
   const picked=state.kit.some((r:any)=>r.id===button.dataset.kitToggle);
   button.setAttribute('aria-pressed',String(picked));
   button.setAttribute('aria-label',`${picked?'Remove':'Add'} ${payload.kit.find((t:any)=>t.id===button.dataset.kitToggle).label} ${picked?'from':'to'} kit`);
-  if(button.hasAttribute('data-compact-toggle')){
+  if(button.dataset.addLabel && button.dataset.addedLabel){
+   button.textContent=picked?button.dataset.addedLabel:button.dataset.addLabel;
+  }else if(button.hasAttribute('data-compact-toggle')){
    button.textContent=picked?'✓ Added ×'+button.dataset.qty:'Add ×'+button.dataset.qty;
   }else{
    button.textContent=picked?'Remove from kit':`Add ×${button.dataset.qty} to kit`;
@@ -68,7 +70,9 @@ function render(){
  }
  for(const save of root.querySelectorAll<HTMLButtonElement>('[data-save-preparation]'))save.disabled=!state.entries.length&&!state.kit.length;
  const summary=root.querySelector('[data-kit-summary]');
- if(summary)summary.textContent=state.kit.map((entry:any)=>payload.kit.find((tool:any)=>tool.id===entry.id).label+' ×'+entry.qty).join(' · ')||'Choose tools above.';
+ if(summary)summary.textContent=state.kit.map((entry:any)=>payload.kit.find((tool:any)=>tool.id===entry.id).label+' ×'+entry.qty).join(' · ')||summary.getAttribute('data-empty-label')||'Choose tools above.';
+ const selectionActions=root.querySelector<HTMLElement>('[data-selection-actions]');
+ if(selectionActions)selectionActions.hidden=!state.entries.length&&!state.kit.length&&!savedState;
  q('[data-profile-dirty]').textContent=savedState&&signature()===savedState?'Saved on this device':state.entries.length||state.kit.length?'Unsaved changes':'No plan selected yet';
 }
 function renderReady(){q('[data-prepared-count]').textContent=`${state.kit.filter((r:any)=>r.ready).length} of ${state.kit.length} tools prepared`;}
@@ -116,11 +120,19 @@ q('[data-restore-preparation]').addEventListener('click',()=>guard(()=>{
  state=saved;savedState=signature();render();tell('Saved preparation restored.');
 }));
 q('[data-clear-selection]').addEventListener('click',()=>{state={id:payload.slug,entries:[],kit:[],updated:Date.now()};render();tell('Current selection cleared. Saved copies were kept.');});
-const filter=q<HTMLSelectElement>('[data-loot-filter]');
-filter.addEventListener('change',()=>{
- let count=0;for(const row of root.querySelectorAll<HTMLElement>('[data-loot-row]')){row.hidden=Boolean(filter.value&&row.dataset.group!==filter.value);if(!row.hidden)count++;}
+const filter=root.querySelector<HTMLSelectElement>('[data-loot-filter]');
+const areaButtons=root.querySelectorAll<HTMLButtonElement>('[data-filter-area]');
+function filterLoot(area:string){
+ let count=0;
+ for(const row of root.querySelectorAll<HTMLElement>('[data-loot-row]')){
+  row.hidden=Boolean(area&&row.dataset.group!==area);
+  if(!row.hidden)count++;
+ }
+ for(const button of areaButtons)button.setAttribute('aria-pressed',String(button.dataset.filterArea===area));
  q('[data-loot-count]').textContent=`${count} item references shown`;
-});
+}
+filter?.addEventListener('change',()=>filterLoot(filter.value));
+for(const button of areaButtons)button.addEventListener('click',()=>filterLoot(button.dataset.filterArea!));
 const copy=q('[data-copy-preparation]'),fallback=q<HTMLTextAreaElement>('[data-copy-fallback]');
 copy.addEventListener('click',()=>{const lines=[payload.name,'KIT',...state.kit.map((r:any)=>`${r.ready?'[x]':'[ ]'} ${r.qty} × ${payload.kit.find((k:any)=>k.id===r.id).label}`),'PLANNED LOOT',...state.entries.map((r:any)=>`${r.qty} × ${byId.get(r.id).name}`),'Base loot value: '+money(locationTotals(state,byId,payload.levels).base),location.origin+'/locations/'+payload.slug+'/'];const text=lines.join('\n');const showFallback=()=>{fallback.hidden=false;fallback.value=text;fallback.focus();fallback.select();tell('Copy the selected preparation text below.');};if(!navigator.clipboard){showFallback();return;}void navigator.clipboard.writeText(text).then(()=>tell('Preparation copied.')).catch(showFallback);});
 
