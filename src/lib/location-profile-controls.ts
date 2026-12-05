@@ -42,7 +42,15 @@ function render(){
   const picked=state.kit.some((r:any)=>r.id===button.dataset.kitToggle);
   button.setAttribute('aria-pressed',String(picked));
   button.setAttribute('aria-label',`${picked?'Remove':'Add'} ${payload.kit.find((t:any)=>t.id===button.dataset.kitToggle).label} ${picked?'from':'to'} kit`);
-  button.textContent=picked?'Remove from kit':`Add ×${button.dataset.qty} to kit`;
+  if(button.hasAttribute('data-compact-toggle')){
+   button.textContent=picked?'✓ Added ×'+button.dataset.qty:'Add ×'+button.dataset.qty;
+  }else{
+   button.textContent=picked?'Remove from kit':`Add ×${button.dataset.qty} to kit`;
+  }
+ }
+ for(const link of root.querySelectorAll<HTMLAnchorElement>('[data-pick-tool]')){
+  const picked=state.kit.some((r:any)=>r.id===link.dataset.pickTool);
+  link.textContent=picked?'View selected tool ↓':link.dataset.pickLabel!;
  }
  const kitList=q('[data-kit-list]');kitList.replaceChildren();
  if(!state.kit.length){const p=document.createElement('p');p.className='profile-muted';p.textContent='Choose the access tools for your visit below. Add only the areas you intend to open.';kitList.append(p);}
@@ -74,11 +82,17 @@ for(const row of root.querySelectorAll<HTMLElement>('[data-loot-row]')){
   input.removeAttribute('aria-invalid');state.entries=state.entries.filter((r:any)=>r.id!==id);if(n)state.entries.push({id,qty:n});tell('');render();
  });
  input.addEventListener('change',()=>{if(input.hasAttribute('aria-invalid')){input.value=String(state.entries.find((r:any)=>r.id===id)?.qty||0);input.removeAttribute('aria-invalid');}});
- row.querySelector('[data-add-loot]')!.addEventListener('click',()=>{input.value=String(Math.min(1000000,(state.entries.find((r:any)=>r.id===id)?.qty||0)+1));input.dispatchEvent(new Event('input'));});
+ row.querySelector('[data-add-loot]')?.addEventListener('click',()=>{input.value=String(Math.min(1000000,(state.entries.find((r:any)=>r.id===id)?.qty||0)+1));input.dispatchEvent(new Event('input'));});
 }
 for(const button of root.querySelectorAll<HTMLButtonElement>('[data-kit-toggle]'))button.addEventListener('click',()=>{
  const id=button.dataset.kitToggle!,entry=state.kit.find((r:any)=>r.id===id);
  state.kit=entry?state.kit.filter((r:any)=>r.id!==id):[...state.kit,{id,qty:Number(button.dataset.qty),ready:false}];tell('');render();
+});
+for(const link of root.querySelectorAll<HTMLAnchorElement>('[data-pick-tool]'))link.addEventListener('click',event=>{
+ if(event.ctrlKey||event.shiftKey||event.altKey||event.metaKey)return;
+ const button=q<HTMLButtonElement>(`[data-kit-toggle="${link.dataset.pickTool}"]`);
+ if(button.getAttribute('aria-pressed')!=='true')button.click();
+ button.focus({preventScroll:true});
 });
 for(const link of root.querySelectorAll<HTMLAnchorElement>('[data-profile-tool]'))link.addEventListener('click',event=>{
  if(link.getAttribute('aria-disabled')==='true'){event.preventDefault();tell(link.dataset.profileTool==='kit'?'Add a tool to your kit first.':'Choose at least one loot quantity first.',true);status.focus();}

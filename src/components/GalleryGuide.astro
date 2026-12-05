@@ -1,0 +1,767 @@
+---
+import {Image, getImage} from 'astro:assets';
+import facade from '../../assets/locations/gallery.webp';
+import city from '../../assets/maps/looty-bay.webp';
+import {placeMapUrl, placeRecordUrl, type MapPlace} from '../lib/map-data';
+import {type resolvedLocationProfile} from '../lib/location-profile-data';
+import {itemById,toolData} from '../lib/tool-data';
+
+interface Props {
+  place: MapPlace;
+  profile: ReturnType<typeof resolvedLocationProfile>;
+  guides: ({slug:string;href:string;title:string}|undefined)[];
+  recordCount: number;
+}
+const {place, profile, guides, recordCount}=Astro.props;
+const guideBySlug=new Map(guides.filter(g=>g!==undefined).map(g=>[g.slug,g]));
+const packingGuide=guideBySlug.get('gear-and-bags');
+const sellingGuide=guideBySlug.get('where-to-sell-loot');
+const exitGuide=guideBySlug.get('leave-looty-bay');
+const price=(v:number|null)=>v===null?'No price':v.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const egg=itemById.get(profile.activity.target)!;
+const cutter=profile.kit.find(t=>t.id==='glass_cutter_1')!;
+const keycard=profile.kit.find(t=>t.id==='vip_key_6')!;
+const drills=profile.kit.find(t=>t.id==='mini_drill_1')!;
+const usb=profile.kit.find(t=>t.id==='usb_1_cumulative')!;
+const statue=itemById.get('antique_4')!;
+const targets=[
+  {key:'special',label:'Special exhibit',title:egg.name,item:egg,tool:cutter,
+   copy:'The Glass Cutter opens the exhibit case. One cutter is consumed and the attempt triggers a city alert.',
+   stats:[['Base value',price(egg.sellBase)],['Bag space',egg.width+' × '+egg.height+' cells']]},
+  {key:'vault',label:'Locked vault',title:'The gallery vault',item:keycard.item,tool:keycard,
+   copy:'The Art Gallery Keycard opens the vault. Bring Mini Drills for the two large safes and a USB tool if you plan to use the computer.',
+   stats:[['Large safes',drills.qty],['Computer',usb.qty]]},
+  {key:'art',label:'Gallery art',title:'Gallery artwork',item:statue,
+   copy:'Compare the catalog entries for sculptures and paintings. Choose quantities for the pieces you intend to carry.',
+   stats:[['Art references',profile.loot.filter(r=>r.group==='building').length],['Stone Maiden',price(statue.sellBase)]]},
+];
+const notes:Record<string,string>={vip_key_6:'Opens the vault door.',mini_drill_1:'One per large safe.',usb_1_cumulative:'For the vault computer.',glass_cutter_1:'Consumed at the egg display.'};
+const loot=[...profile.loot.filter(r=>r.group==='special'),...profile.loot.filter(r=>r.group!=='special')];
+const groupName:Record<string,string>={special:'Special exhibit',building:'Gallery',locked:'Vault'};
+const mapImage=await getImage({src:city,width:1320,format:'webp'});
+const x=place.u*city.width,y=place.v*city.height;
+---
+<main class="gallery" data-gallery-guide data-location-profile data-recent-kind="location" data-recent-id={place.id}>
+<div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a>　/　<a href="/locations/">Locations</a>　/　<span aria-current="page">{place.name}</span></nav>
+  <section class="hero">
+    <div class="herotext"><div class="tag">Looty Bay　/　{place.district}</div><h1>Art <span>Gallery</span></h1><p>Choose your exhibit, prepare the right tools and price the art you bring back.</p>
+      <div class="heroactions"><a class="action" href="#targets">Choose a target ↓</a><a href="#where">Locate the gallery →</a></div>
+    </div>
+    <Image src={facade} alt="The arched entrance to the Art Gallery in Looty Bay" loading="eager" fetchpriority="high"/><small>Art Gallery exterior · game artwork</small>
+  </section>
+  <nav class="nav" aria-label="On this page"><a href="#targets">Targets</a><a href="#kit">Access tools</a><a href="#loot">Loot planner</a><a href="#where">City location</a><a href="#faq">Quick answers</a></nav>
+  <section id="targets" class="block" aria-labelledby="activity">
+    <div class="title"><h2 id="activity">Choose your target</h2></div>
+    <div class="tabs" role="group" aria-label="Gallery target" data-target-buttons hidden>
+      {targets.map(t=><button type="button" data-target={t.key} aria-pressed={String(t.key==='special')} aria-controls={'target-'+t.key}>{t.item.art&&<img src={t.item.art} width="51" height="45" alt=""/>}<span>{t.label}</span></button>)}
+    </div>
+    {targets.map(t=><article class="focus" id={'target-'+t.key} data-target-panel={t.key}>
+      <figure class:list={['display',t.key]}>{t.item.art&&<img src={t.item.art} alt={t.item.name} width="185" height="174"/>}</figure>
+      <div class="focuscopy"><h3>{t.title}</h3><p>{t.copy}</p><dl>{t.stats.map(([k,v])=><div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        {t.tool?<a class="action" href={'#tool-'+t.tool.id} data-pick-tool={t.tool.id} data-pick-label={'Add '+t.tool.label+' to kit ＋'}>See {t.tool.label} ↓</a>:<a class="action" href="#loot">Compare artwork values ↓</a>}
+      </div>
+    </article>)}
+  </section>
+  <section id="kit" class="block" aria-labelledby="access">
+    <div class="title"><h2 id="access">Build your gallery kit</h2>{packingGuide&&<a class="guide-link" href={packingGuide.href}>Gear &amp; packing guide</a>}</div>
+    <div class="toolgrid">{profile.kit.map(t=><article class="tool" id={'tool-'+t.id}>
+      {t.item.art&&<img src={t.item.art} alt="" width="120" height="88" loading="lazy"/>}
+      <div><h3>{t.item.url?<a href={t.item.url}>{t.label}</a>:t.label}</h3><p>{notes[t.id]}</p></div>
+      <button type="button" data-kit-toggle={t.id} data-qty={t.qty} data-compact-toggle data-profile-js hidden aria-pressed="false">Add ×{t.qty}</button>
+    </article>)}</div>
+    <div class="save" data-profile-js hidden><b id="kit-title">Your kit</b><span data-kit-summary>Choose tools above.</span>
+      <a data-profile-tool="kit" href="/tools/inventory/">Pack kit →</a><button class="action" type="button" data-save-preparation disabled>Save kit</button>
+    </div>
+    <div class="checks" data-kit-list></div><p class="note" data-prepared-count hidden></p>
+    <p class="note notice" data-profile-status role="status" tabindex="-1"></p>
+    <noscript>Enable JavaScript to select and save tools.</noscript>
+  </section>
+  <section class="block" id="loot" aria-labelledby="related-items">
+    <div class="title"><h2 id="related-items">Plan your loot</h2><p>Base value per item · enter your quantities</p></div>
+    <div class="filter" data-profile-js hidden><label>Show <select data-loot-filter><option value="">All areas</option>{Object.entries(groupName).map(([id,name])=><option value={id}>{name}</option>)}</select></label><span data-loot-count role="status">{loot.length} item references shown</span></div>
+    <div>{loot.map(({item,id,group})=><div class="row" data-loot-row={id} data-group={group}>
+      {item.art&&<img src={item.art} width="48" height="45" alt="" loading="lazy"/>}<div>{item.url?<a href={item.url}>{item.name}</a>:item.name}<small>{groupName[group]} · {item.width} × {item.height} cells</small></div>
+      <b>{price(item.sellBase)}</b><input data-profile-js hidden aria-label={'Planned quantity for '+item.name} type="number" min="0" max="1000000" step="1" value="0" inputmode="numeric"/>
+    </div>)}</div>
+    <div class="total" id="plan" data-profile-js hidden><span>Selected base value　<b data-loot-total>$0</b></span><a href="/tools/sale-calculator/" data-profile-tool="sale">Open sale calculator →</a></div>
+    <p class="note">Painting uses the catalog’s painting tube entry. The calculator uses the same item ID.</p>
+    <div class="plan-extras" data-profile-js hidden>
+      <p><b data-selected-types>0</b> item types · <b data-loot-space>0</b> cells · <b data-loot-cargo>0</b> cargo units</p>
+      <div class="plan-actions"><a href="/tools/inventory/" data-profile-tool="inventory">Pack selected loot →</a><a href="/tools/loot-calculator/" data-profile-tool="loot">Check base value →</a>
+        <button type="button" data-save-preparation disabled>Save preparation</button><button type="button" data-restore-preparation>Restore saved</button>
+        <button type="button" data-copy-preparation>Copy</button><button type="button" data-clear-selection>Clear selection</button></div>
+      <div class="saved-plan"><p data-profile-dirty></p><a href="/dashboard/">Saved plans in Dashboard</a></div><p class="note" data-unknown-value hidden></p><textarea data-copy-fallback aria-label="Preparation text to copy" readonly rows="5" hidden></textarea>
+    </div>
+    {sellingGuide&&<p class="guide-note"><a class="guide-link" href={sellingGuide.href}>{sellingGuide.title}</a></p>}
+  </section>
+  <section id="where" class="block geo" aria-labelledby="records">
+    <div class="geocopy"><div class="title"><h2 id="records">Building records</h2></div>
+      <div class="metric"><b>{recordCount}</b>Directory records</div><div class="metric"><b>{place.pointCount}</b>City map points</div>
+      <p>Look for the gallery on the southern side of the central island. The marker identifies the building area. Directory objects and city coordinates are counted separately.</p>
+      <div class="links"><a href={placeRecordUrl(place)}>Inspect object records →</a><a href={placeMapUrl(place)+'&view=3d'}>View city in 3D ↗</a></div>
+      <div class="progress" data-profile-js hidden><label><input type="checkbox" data-place-favorite/> Save location</label><label><input type="checkbox" data-place-explored/> Mark as explored</label></div>
+      {exitGuide&&<p class="guide-note"><a class="guide-link" href={exitGuide.href}>{exitGuide.title}</a></p>}
+    </div>
+    <a class="map" href={placeMapUrl(place)} aria-label="Open the Art Gallery on the city map"><svg viewBox={`${x-190} ${y-134} 380 268`} preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href={mapImage.src} width={city.width} height={city.height}/><circle cx={x} cy={y} r="15" fill="#192828" stroke="#d5f844" stroke-width="3"/><circle cx={x} cy={y} r="5" fill="#d5f844"/></svg><span>{place.district}　↗</span></a>
+  </section>
+  <section class="block" id="faq"><div class="title"><h2>Quick answers</h2></div><div class="faq">{profile.faqs.map(f=><article><h3>{f.q}</h3><p>{f.a}</p></article>)}</div></section>
+  <nav class="more-places" id="continue" aria-labelledby="more-places-heading">
+    <div class="title"><h2 id="more-places-heading">Explore other locations</h2></div>
+    <div class="place-links">
+      <a href="/locations/looty-bay-bank/">Looty Bay Bank</a>
+      <a href="/locations/grand-hotel/">Grand Hotel</a>
+      <a href="/locations/police-station/">Police Station</a>
+    </div>
+  </nav>
+  <div class="sources" id="profile-sources"><p>Game artwork © Kefir · Item values from build {toolData.build}</p><a href="/sources/">Data &amp; image credits</a></div>
+</div></main>
+<script>
+  const gallery=document.querySelector<HTMLElement>('[data-gallery-guide]');
+  if(gallery){
+    const buttons=gallery.querySelectorAll<HTMLButtonElement>('[data-target]');
+    const panels=gallery.querySelectorAll<HTMLElement>('[data-target-panel]');
+    function showTarget(key:string){
+      for(const panel of panels)panel.hidden=panel.dataset.targetPanel!==key;
+      for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.target===key));
+    }
+    function fromHash(){
+      const panel=Array.from(panels).find(p=>p.id===location.hash.slice(1));
+      if(panel){showTarget(panel.dataset.targetPanel!);panel.scrollIntoView({block:'start'});}
+    }
+    gallery.querySelector<HTMLElement>('[data-target-buttons]')!.hidden=false;
+    showTarget('special');
+    fromHash();
+    window.addEventListener('hashchange',fromHash);
+    for(const button of buttons)button.addEventListener('click',()=>{
+      showTarget(button.dataset.target!);
+      history.replaceState(null,'','#target-'+button.dataset.target);
+    });
+  }
+</script>
+
+<style>
+
+* {
+  box-sizing:border-box
+}
+.gallery {
+  --lime:#d5f844;
+  --aqua:#4ddfcf;
+  --gold:#ffcb73;
+  --line:#35434a;
+  --dim:#bdcacf;
+  margin:0;
+  background:#10171b;
+  color:#f3f4ee;
+  font:17px/1.55 var(--font-body)
+}
+h1,h2,h3,figure,dl,dd,p {
+  margin:0
+}
+h1,h2,h3,.action,.tabs button,.figtitle,.value,.metric b {
+  font-family:var(--font-display);
+  text-transform:uppercase;
+  font-style:italic;
+  font-weight:900
+}
+a {
+  color:var(--aqua);
+  text-decoration:none
+}
+a:hover {
+  text-decoration:underline
+}
+button,a {
+  touch-action:manipulation
+}
+button,input {
+  font:inherit
+}
+button {
+  cursor:pointer
+}
+button:focus-visible,a:focus-visible,input:focus-visible {
+  outline:3px solid var(--gold);
+  outline-offset:3px
+}
+[hidden] {
+  display:none!important
+}
+.wrap {
+  width:min(1256px,calc(100% - 72px));
+  margin:auto
+}
+.nav,.heroactions,.links {
+  display:flex;
+  align-items:center;
+  gap:24px
+}
+.crumb {
+  font-size:14px;
+  color:var(--dim);
+  padding:18px 0
+}
+.crumb a {
+  color:inherit
+}
+.hero {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  min-height:355px;
+  border:1px solid var(--line);
+  background:#192426
+}
+.hero>img {
+  position:absolute;
+  z-index:-2;
+  inset:0 0 0 auto;
+  width:70%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 56%;
+  filter:sepia(.2)
+}
+.hero:before {
+  content:'';
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  background:linear-gradient(90deg,#152024 8%,#152024fa 31%,#1520245c 58%,transparent 78%),linear-gradient(0deg,#08101595,transparent 32%)
+}
+.herotext {
+  padding:34px 4%;
+  width:55%
+}
+.tag {
+  color:var(--aqua);
+  font:700 13px/1.4 var(--font-body);
+  letter-spacing:1.5px;
+  text-transform:uppercase
+}
+.tag:before {
+  content:'';
+  display:inline-block;
+  vertical-align:middle;
+  width:24px;
+  height:2px;
+  margin-right:10px;
+  background:var(--aqua)
+}
+h1 {
+  font-size:clamp(80px,7.6vw,112px);
+  line-height:.97;
+  margin:16px 0
+}
+h1 span {
+  color:var(--lime)
+}
+.herotext p {
+  max-width:38ch;
+  font-size:19px;
+  color:#e0e6e3
+}
+.heroactions {
+  margin-top:22px
+}
+.action {
+  border:0;
+  background:var(--lime);
+  color:#18241d;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  padding:9px 18px;
+  font-size:20px;
+  line-height:1.2
+}
+.action:disabled {
+  opacity:.5;
+  cursor:default
+}
+.hero small {
+  position:absolute;
+  right:14px;
+  bottom:12px;
+  color:#e8eded;
+  background:#10181be6;
+  padding:3px 9px
+}
+.nav {
+  border-bottom:1px solid var(--line);
+  gap:24px;
+  flex-wrap:wrap;
+  padding:12px 0
+}
+.nav a {
+  font-size:15px;
+  color:#d7dfe1
+}
+.block {
+  margin:44px 0;
+  scroll-margin:16px
+}
+.title {
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:18px
+}
+.title h2 {
+  border-left:4px solid var(--lime);
+  padding-left:13px;
+  font-size:clamp(33px,3vw,44px);
+  line-height:1
+}
+.muted,.title p,small {
+  color:var(--dim)
+}
+.tabs {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-bottom:10px
+}
+.tabs button {
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:14px;
+  min-height:65px;
+  border:1px solid var(--line);
+  background:#1a252a;
+  color:#ecf0ed;
+  padding:5px 16px;
+  font-size:24px
+}
+.tabs img {
+  width:51px;
+  height:45px;
+  object-fit:contain
+}
+.tabs button[aria-pressed=true] {
+  border-color:var(--lime);
+  box-shadow:inset 0 -3px var(--lime);
+  background:#293326;
+  color:#ecff97
+}
+.focus {
+  display:grid;
+  grid-template-columns:42% 1fr;
+  border:1px solid var(--line);
+  background:#19252a
+}
+.display {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  place-items:center;
+  min-height:235px;
+  overflow:hidden;
+  background:radial-gradient(ellipse at 50% 57%,#585043 0,#302e2e 40%,#191f22 76%)
+}
+.display:before {
+  content:'';
+  position:absolute;
+  z-index:-1;
+  inset:9%;
+  border:1px solid #cdbd9447;
+  background:repeating-linear-gradient(0deg,transparent,transparent 29px,#dcc7ae08 30px),repeating-linear-gradient(90deg,transparent,transparent 29px,#dcc7ae08 30px)
+}
+.display img {
+  height:174px;
+  width:185px;
+  object-fit:contain;
+  filter:drop-shadow(0 15px 14px #0009)
+}
+.vault {
+  background:radial-gradient(ellipse,#385557,#19252a 75%)
+}
+.art {
+  background:radial-gradient(ellipse,#5a4339,#202427 75%)
+}
+.focuscopy {
+  padding:26px 32px
+}
+.focuscopy h3 {
+  font-size:40px;
+  line-height:1.1;
+  margin-bottom:8px
+}
+.focuscopy p {
+  max-width:55ch;
+  color:#d6dddf
+}
+dl {
+  display:flex;
+  gap:34px;
+  margin:16px 0
+}
+dt,small {
+  font-size:14px
+}
+dd {
+  font:italic 900 26px/1.2 var(--font-display);
+  color:var(--gold)
+}
+.toolgrid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px
+}
+.tool {
+  display:flex;
+  align-items:flex-start;
+  flex-direction:column;
+  background:linear-gradient(140deg,#242e34,#192126);
+  border:1px solid var(--line);
+  padding:16px 20px
+}
+.tool img {
+  align-self:center;
+  width:100%;
+  height:88px;
+  object-fit:contain
+}
+.tool h3 {
+  font-size:24px;
+  line-height:1.1;
+  margin:9px 0 5px
+}
+.tool p {
+  font-size:16px;
+  color:var(--dim);
+  margin-bottom:12px
+}
+.tool button {
+  margin-top:auto;
+  background:transparent;
+  border:1px solid #5f787a;
+  color:var(--aqua);
+  min-height:42px;
+  padding:4px 13px;
+  font-weight:700
+}
+.tool button[aria-pressed=true] {
+  background:#233c34;
+  color:var(--lime);
+  border-color:#8ca55b
+}
+.save,.total {
+  display:flex;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+  background:#203032;
+  border-left:3px solid var(--aqua);
+  padding:12px 18px;
+  margin-top:10px
+}
+.save span {
+  flex:1
+}
+.save button {
+  color:#112321;
+  background:var(--aqua)
+}
+.row {
+  display:grid;
+  grid-template-columns:48px minmax(0,1fr) auto 62px;
+  gap:18px;
+  align-items:center;
+  padding:10px 18px;
+  background:#192227;
+  border:1px solid var(--line);
+  border-bottom:0
+}
+.row:last-child {
+  border-bottom:1px solid var(--line)
+}
+.row img {
+  width:48px;
+  height:45px;
+  object-fit:contain
+}
+.row a {
+  color:#f2f4ef;
+  font-weight:700
+}
+.row small {
+  display:block
+}
+.row b,.total b {
+  color:var(--gold);
+  font-variant-numeric:tabular-nums
+}
+.row input {
+  width:100%;
+  padding:7px 3px;
+  background:#10191d;
+  border:1px solid #647277;
+  text-align:center
+}
+.total {
+  justify-content:space-between
+}
+.note {
+  font-size:15px;
+  color:var(--dim);
+  margin-top:8px
+}
+.geo {
+  display:grid;
+  grid-template-columns:1.1fr 1fr;
+  background:#1d252a;
+  border:1px solid var(--line)
+}
+.geocopy {
+  padding:28px
+}
+.metric {
+  display:flex;
+  align-items:baseline;
+  gap:16px;
+  margin:8px 0
+}
+.metric b {
+  font-size:43px;
+  color:var(--gold);
+  line-height:1.1;
+  min-width:2.9ch
+}
+.geocopy p {
+  margin:16px 0;
+  color:var(--dim);
+  max-width:49ch
+}
+.map {
+  position:relative;
+  min-height:220px;
+  display:flex;
+  overflow:hidden;
+  background:#223137
+}
+.map svg {
+  width:100%;
+  height:100%;
+  position:absolute
+}
+.map span {
+  position:absolute;
+  bottom:12px;
+  left:12px;
+  background:#142126;
+  color:#ecf6ec;
+  padding:6px 12px;
+  font-weight:700
+}
+.faq {
+  border:1px solid var(--line);
+  background:#192328;
+  padding:24px 30px
+}
+.faq article+article {
+  border-top:1px solid var(--line);
+  margin-top:18px;
+  padding-top:18px
+}
+.faq h3 {
+  font:700 22px/1.35 var(--font-body);
+  text-transform:none
+}
+.faq p {
+  color:#d0dcdf;
+  margin-top:6px;
+  max-width:72ch;
+  font-size:18px
+}
+.links {
+  margin-top:12px;
+  flex-wrap:wrap
+}
+.guide-link,.sources a,.saved-plan a {
+  color:var(--dim);
+  text-decoration:underline;
+  text-underline-offset:3px
+}
+.guide-link:hover,.sources a:hover,.saved-plan a:hover {color:var(--aqua)}
+.guide-link,.guide-note {font-size:16px}
+.guide-note {margin-top:14px}
+.saved-plan,.sources {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px}
+.place-links {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);background:#192328}
+.place-links a {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:62px;
+  padding:12px 22px;
+  color:#f2f4ef;
+  font-size:20px;
+  font-weight:700
+}
+.place-links a+a {border-left:1px solid var(--line)}
+.place-links a::after {content:'';width:8px;height:8px;border:solid var(--aqua);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.place-links a:hover,.place-links a:focus-visible {background:#223338;color:var(--aqua)}
+.sources {justify-content:space-between;padding:18px 0 24px;color:var(--dim);font-size:15px}
+@media(max-width:760px){
+.place-links {grid-template-columns:1fr}
+.place-links a {min-height:52px;padding:10px 16px;font-size:18px}
+.place-links a+a {border-left:0;border-top:1px solid var(--line)}
+.sources {flex-direction:column;align-items:flex-start}
+.wrap {
+  width:calc(100% - 32px)
+}
+.hero {
+  display:block;
+  min-height:0
+}
+.hero>img {
+  position:relative;
+  z-index:0;
+  width:100%;
+  height:166px;
+  display:block;
+  object-position:center
+}
+.hero:before {
+  display:none
+}
+.herotext {
+  width:100%;
+  padding:20px
+}
+.herotext p {
+  font-size:17px
+}
+.hero small {
+  font-size:11px;
+  bottom:7px;
+  right:8px
+}
+.heroactions {
+  gap:12px
+}
+.heroactions a {
+  font-size:16px
+}
+.nav {
+  gap:6px 16px
+}
+.block {
+  margin:32px 0
+}
+.title {
+  align-items:start;
+  flex-direction:column;
+  gap:6px
+}
+.title p {
+  font-size:15px
+}
+h1 {
+  font-size:62px
+}
+.tabs {
+  gap:4px
+}
+.tabs button {
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  padding:5px 2px;
+  font-size:16px
+}
+.tabs img {
+  height:35px;
+  width:41px
+}
+.focus,.geo {
+  grid-template-columns:1fr
+}
+.display {
+  min-height:154px
+}
+.display img {
+  height:122px
+}
+.focuscopy,.geocopy,.faq {
+  padding:18px
+}
+.focuscopy h3 {
+  font-size:32px
+}
+.toolgrid {
+  grid-template-columns:1fr 1fr;
+  gap:7px
+}
+.tool {
+  padding:11px
+}
+.tool img {
+  height:60px
+}
+.tool h3 {
+  font-size:21px
+}
+.tool p {
+  font-size:15px
+}
+.save,.total {
+  gap:8px 12px
+}
+.save span {
+  min-width:65%
+}
+.row {
+  grid-template-columns:34px minmax(0,1fr) auto 44px;
+  padding:9px 7px;
+  gap:7px
+}
+.row img {
+  width:34px
+}
+.row a,.row b {
+  font-size:15px
+}
+.row small {
+  font-size:12px
+}
+.map {
+  min-height:180px
+}
+.faq h3 {
+  font-size:20px
+}
+.faq p {
+  font-size:17px
+}
+.links {
+  gap:9px 15px
+}}
+
+.gallery [id]{scroll-margin-top:110px}
+.gallery [aria-disabled=true],.gallery :disabled{opacity:.55}
+.gallery .tool h3 a{color:inherit}
+.checks :global(.profile-kit-check){display:inline-flex;align-items:center;gap:6px;margin:8px 16px 0 0}
+.checks :global(.profile-kit-check small){color:var(--dim)}
+.checks :global(p:only-child){display:none}
+.filter,.progress,.plan-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}
+.filter{justify-content:space-between;margin:0 0 8px}
+.filter,.progress,.plan-extras{font-size:15px;color:var(--dim)}
+.filter select,.plan-actions button{font:inherit;color:inherit;background:#192328;border:1px solid #526167;padding:5px 9px}
+.progress,.plan-extras{margin-top:14px}
+.plan-actions{margin:6px 0}
+.plan-actions button{cursor:pointer}
+.progress input,.checks input{accent-color:var(--aqua)}
+.plan-extras textarea{width:100%}
+.row input[aria-invalid=true]{outline:2px solid var(--gold)}
+.focus + .focus{margin-top:8px}
+.focus[hidden] + .focus{margin-top:0}
+@media(max-width:760px){.gallery .display img{max-width:100%}.save button,.plan-actions button,.tool button{min-height:44px}}
+</style>
