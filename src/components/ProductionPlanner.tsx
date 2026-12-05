@@ -1,37 +1,17 @@
 import {useEffect,useRef,useState} from 'react';
-import type {ReactNode} from 'react';
-import {bench,grow,rawCargo,labels,modes,recipes,examplePlan,newTable,grades,modules,storageKey,readPlan,craftTotals,tableTotals,labTotals} from '../lib/production';
+import {Amount,Panel,Pic,Row,Tile,money,time,reactorArt,source} from './ProductionControls';
+import CraftWorkspace, {type ResearchRecord} from './CraftWorkspace';
+import {bench,grow,rawCargo,labels,modes,recipes,examplePlan,newTable,grades,modules,storageKey,readPlan,materialTotals,setTarget,facilities,productionModeFor,tableTotals,labTotals} from '../lib/production';
 import type {Plan,Mode,Table} from '../lib/production';
-import {listUrl} from '../lib/workspace-state.mjs';
+import {createShipmentModel,readShipmentPlan,shipmentStorageKey} from '../lib/shipment-model.mjs';
 
-const money=(value:number|null)=>value===null?'Unknown':'$'+Math.round(value).toLocaleString('en-US');
-const time=(minutes:number|null)=>minutes===null?'Enter observed cycle':minutes%60===0?minutes/60+' h':Number(minutes.toFixed(1))+' min';
-const art=(id:string)=>id.startsWith('/')?id:'/tool-art/'+id+'.webp';
-const reactorArt='/research-art/chemical-reactor.webp';
-const source='/sources/#game-data';
-function Pic({id}:{id:string}){return <img src={art(id)} width="128" height="96" alt="" decoding="async"/>}
-function Panel({title,cls='',children}:{title:string;cls?:string;children:ReactNode}){
- return <section className={'pr-panel '+cls}><h2>{title}</h2>{children}</section>;
-}
-function Tile({id,title}:{id:string;title:string}){return <figure><Pic id={id}/><figcaption>{title}</figcaption></figure>}
-function Row({name,children}:{name:string;children:ReactNode}){return <div className="pr-row"><span>{name}</span><strong>{children}</strong></div>}
-function Amount({name,value,onChange,min=0,max=9999,optional=false,stepper=false}:{name:string;value:number|null;onChange:(v:number|null)=>void;min?:number;max?:number;optional?:boolean;stepper?:boolean}){
- const [editing,setEditing]=useState<string|null>(null);
- const parse=(s:string)=>/^\d+$/.test(s)&&Number.isSafeInteger(Number(s))&&Number(s)>=min&&Number(s)<=max;
- return <span className={'pr-amount'+(stepper?' stepper':'')}>
- {stepper&&<button aria-label={'Decrease '+name} disabled={(value??min)<=min} onClick={()=>onChange(Math.max(min,(value??min)-1))}>−</button>}
- <input aria-label={name} type="number" aria-invalid={editing!==null && !(optional&&editing==='') && !parse(editing)} min={min} max={max} step="1" inputMode="numeric" placeholder="Unknown" value={editing??value??''}
- onChange={e=>{const s=e.target.value;setEditing(s);if(parse(s))onChange(Number(s));else if(!s&&optional)onChange(null)}}
- onBlur={()=>setEditing(null)} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}/>
- {stepper&&<button aria-label={'Increase '+name} disabled={(value??min)>=max} onClick={()=>onChange(Math.min(max,(value??min)+1))}>+</button>}
- {editing!==null && !(optional&&editing==='') && !parse(editing) && <small role="status" className="pr-error">Enter a whole number from {min} to {max}.</small>}</span>;
-}
+
 const research=(id:string)=>'/research/?unlock='+encodeURIComponent(id);
-export default function ProductionPlanner(){
+export default function ProductionPlanner({researchRecords}:{researchRecords:ResearchRecord[]}){
  const [p,setPlan]=useState<Plan>(examplePlan);
- const [table,setTable]=useState(0),[brush,setBrush]=useState(1),[search,setSearch]=useState('');
+ const [table,setTable]=useState(0),[brush,setBrush]=useState(1);
  const [message,setMessage]=useState(''),[copyText,setCopyText]=useState(''),[saved,setSaved]=useState(false),[dirty,setDirty]=useState(false);
- const [picker,setPicker]=useState(false);
+ const [imported,setImported]=useState('');
  const skipBackup=useRef(false), ready=useRef(false);
  const snapshot=useRef<Plan|null>(null);
  const yieldInput=useRef<HTMLDivElement>(null);
@@ -47,6 +27,34 @@ export default function ProductionPlanner(){
   const mode=url.get('mode') as Mode;
   if(modes.includes(mode))initial={...initial,mode};
   const r=recipes.find(x=>x.id===url.get('recipe'));if(r)initial={...initial,recipe:r.id,mode:'craft'};
+  const id=url.get('target')||'';
+  const destination=productionModeFor(id);
+  const direct=recipes.find(x=>x.id===url.get('recipe')||x.output===id);
+  if(destination||direct){
+   const selected=direct?.id??(facilities.some(f=>f.id===id)?id:'');
+   const personal=snapshot.current!==null;
+   if(!personal){initial={...initial,targets:[],researched:[],ownedFacilities:[],owned:0,price:null}}
+   if(selected){
+    const qty=initial.targets.find(t=>t.id===selected)?.qty??1;
+    initial={...initial,selected,target:qty,recipe:direct?.id??initial.recipe,targets:setTarget(initial.targets,selected,qty)};
+   }
+   if(destination==='lab'&&/_[123]$/.test(id)){
+    const tier=Number(id.slice(-1));
+    if(id.startsWith('cargo_production_workbench_'))initial={...initial,reactor:tier};
+    if(id.startsWith('cargo_charge_workbench_lab_freezer_'))initial={...initial,freezer:tier};
+   }
+   initial={...initial,mode:destination??'craft'};
+   if(url.get('from')==='research'&&destination){
+    setImported(id);
+    let flags=initial.researched.filter(value=>value!==id);
+    try{
+     const tree=readShipmentPlan(localStorage.getItem(shipmentStorageKey),createShipmentModel(researchRecords));
+     flags=[...new Set([...flags,...tree.draft.unlocked.filter(value=>value!==id)])];
+    }catch{ /* The imported target is usable without a saved research plan. */ }
+    initial={...initial,researched:url.get('unlocked')==='1'?[...flags,id]:flags};
+   }
+   setDirty(true);
+  }
   setPlan(initial);ready.current=true;
  },[]);
  useEffect(()=>{
@@ -60,9 +68,9 @@ export default function ProductionPlanner(){
   setPlan(snapshot.current);setTable(0);setDirty(false);setCopyText('');setMessage('Saved version restored.');
  }
  function patch(next:Partial<Plan>){setPlan(old=>({...old,...next}));setDirty(true);setMessage('');setCopyText('')}
- function switchMode(mode:Mode){patch({mode});setPicker(false)}
+ function switchMode(mode:Mode){patch({mode})}
  function clearInputs(){
-  if(p.mode==='craft') patch({target:1,owned:0,price:null,lanes:1});
+  if(p.mode==='craft') patch({targets:[],target:1,owned:0,price:null,lanes:1});
   if(p.mode==='farm'){setTable(0);patch({tables:[newTable()],cadence:1})}
   if(p.mode==='lab') patch({reactor:1,freezer:1,loads:1,yield:null,unitPrice:null});
  }
@@ -72,42 +80,30 @@ export default function ProductionPlanner(){
     skipBackup.current=false}
    localStorage.setItem(storageKey,JSON.stringify(p));localStorage.removeItem(storageKey+'_draft');snapshot.current=p;setSaved(true);setDirty(false);setMessage('Plan saved on this device.')}
   catch{setMessage('Storage unavailable. Copy your plan to keep it.')}
+  if(snapshot.current===p){
+   const url=new URL(location.href);
+   for(const key of ['mode','target','recipe','from','unlocked'])url.searchParams.delete(key);
+   if(url.href!==location.href)history.replaceState(history.state,'',url);
+  }
  }
- const craft=craftTotals(p), r=craft.recipe, lab=labTotals(p);
+ const craft=materialTotals(p), r=recipes.find(x=>x.id===p.recipe)!, lab=labTotals(p);
  const t=p.tables[table]??p.tables[0], stats=p.tables.map(x=>tableTotals(x,p.cadence)), current=stats[table]??stats[0];
  const total=(key:'count'|'low'|'high'|'lowValue'|'highValue')=>stats.reduce((sum,s)=>sum+s[key],0);
  const hourly=(key:'lowValue'|'highValue')=>stats.some(s=>s.count&&s.interval===null)?null:stats.reduce((sum,s)=>sum+(s.interval?s[key]*60/s.interval:0),0);
  const rateLow=hourly('lowValue'),rateHigh=hourly('highValue');
- const match=recipes.filter(x=>(x.name+' Contraband Workbench').toLowerCase().includes(search.trim().toLowerCase()));
  function setCurrent(next:Partial<Table>){patch({tables:p.tables.map((v,i)=>i===table?{...v,...next}:v)})}
- function pick(id:string){patch({recipe:id});setPicker(false);setSearch('')}
- const summary=p.mode==='craft'?`${r.name} × ${p.target}\nContraband Cargo: ${craft.required} required, ${p.owned} on hand, ${craft.missing} missing.\nAdditional budget: ${money(craft.budget)}. Station time: ${time(craft.minutes)}.`
- :p.mode==='farm'?`Grow Room · ${p.tables.length} tables\n${total('low')}–${total('high')} bags for one harvest on each table. Gross: ${money(total('lowValue'))}–${money(total('highValue'))}.`
+ const summary=p.mode==='craft'?[
+  ...p.targets.map(t=>(recipes.find(r=>r.id===t.id)?.name??facilities.find(f=>f.id===t.id)?.name)+' × '+t.qty),
+  ...(craft.lines.length?['Contraband Cargo: '+craft.required+' required, '+p.owned+' on hand, '+craft.missing+' missing.','Additional material budget: '+money(craft.budget)]:[]),
+  ...p.targets.filter(t=>facilities.some(f=>f.id===t.id)).map(t=>facilities.find(f=>f.id===t.id)!.name+': '+(p.ownedFacilities.includes(t.id)?'Owned':t.id===bench?'Purchase $20,000':'Requirements awaiting verification')),
+ ].join('\n') :p.mode==='farm'?`Grow Room · ${p.tables.length} tables\n${total('low')}–${total('high')} bags for one harvest on each table. Gross: ${money(total('lowValue'))}–${money(total('highValue'))}.`
  :`Chemical Lab · reactor tier ${p.reactor}\n${p.loads} canisters · reactor time ${time(lab.minutes)}. Observed units: ${lab.units??'Unknown'}. Gross: ${money(lab.gross)}.`;
  async function copy(){try{await navigator.clipboard.writeText(summary);setMessage('Copied to clipboard.')}catch{setCopyText(summary);setMessage('Select and copy the text below.')}}
  const actions=<div className="pr-actions"><button className="pr-primary" onClick={save}>Save plan</button><button className="pr-link" onClick={copy}>{p.mode==='craft'?'Copy materials list':'Copy summary'} ↗</button><button className="pr-link" onClick={clearInputs}>Clear inputs</button>{saved&&dirty&&<button className="pr-link" onClick={restore}>Restore saved version</button>}<small>Saved plans stay on this device.</small></div>;
  const status=saved?(dirty?'Unsaved changes':'Saved plan'):(dirty?'Current plan':'Example plan');
  return <div className={'pr-app pr-'+p.mode}>
- <div className="pr-toolbar"><div className="pr-modes" aria-label="Production modes" role="group">{modes.map(mode=><button key={mode} aria-pressed={mode===p.mode} onClick={()=>switchMode(mode)}>{labels[mode]}</button>)}</div><small>{status} / {p.mode==='craft'?'Contraband Workbench':labels[p.mode]}</small></div>
- {p.mode==='craft'&&<>
- <div className="pr-work">
- <Panel title="Find a recipe" cls={'pr-library'+(picker?' is-open':'')}>
- <button className="pr-mobile-picker" aria-expanded={picker} onClick={()=>setPicker(!picker)}>Recipe / {r.name} ▾</button>
- <div className="pr-catalog"><input type="search" aria-label="Find a recipe or station" value={search} placeholder="Search recipes or station…" onChange={e=>setSearch(e.target.value)}/>
- {match.map(x=><button key={x.id} aria-pressed={r.id===x.id} onClick={()=>pick(x.id)}><Pic id={x.output}/>{x.name}</button>)}{!match.length&&<p>No matching recipes.</p>}
- <p>Browse by station</p><button className="pr-station-filter" onClick={()=>setSearch('Contraband Workbench')}>Contraband Workbench</button></div></Panel>
- <Panel title={r.name} cls="pr-recipe"><p>Recipe / Contraband Workbench · {r.region}</p>
- <div className="pr-flow"><Tile id={r.input} title="Contraband Cargo"/><i>›</i><Tile id={bench} title="Workbench"/><i>›</i><Tile id={r.output} title={r.name}/></div>
- <div className="pr-cycle"><Row name="Output per batch">1 crate</Row><Row name={'Cycle · '+p.lanes+' active '+(p.lanes===1?'slot':'slots')}>30 min</Row></div>
- <Row name="Target output"><Amount name="Target output" value={p.target} min={1} stepper onChange={v=>patch({target:v!})}/></Row></Panel>
- <Panel title="Batch summary" cls="pr-summary"><strong className="pr-big">{craft.missing} {craft.missing===1?'crate':'crates'}</strong><b>still needed</b>
- <Row name="Planned batches">{craft.batches}</Row><Row name="Station time">{time(craft.minutes)}</Row><Row name="Additional material budget">{money(craft.budget)}</Row>{actions}</Panel>
- <Panel title="Materials checklist" cls="pr-materials"><div className="pr-material-row pr-th"><span>Material</span><span>Required</span><span>On hand</span><span>Missing</span></div>
- <div className="pr-material-row"><a href={'/items/'+rawCargo+'/'}><Pic id={rawCargo}/>Contraband Cargo</a><span><em>Required </em>{craft.required}</span><label><em>On hand </em><Amount name="Materials on hand" stepper value={p.owned} onChange={v=>patch({owned:v!})}/></label><strong><em>Missing </em>{craft.missing} crates</strong></div></Panel>
- </div><div className="pr-pair">
- <Panel title="Station & unlock"><div className="pr-station"><Pic id={bench}/><div><a href={'/items/'+bench+'/'}>Contraband Workbench</a><label>Active slots <select value={p.lanes} onChange={e=>patch({lanes:+e.target.value})}>{[1,2,3].map(n=><option key={n}>{n}</option>)}</select></label><small>Extra slots require bench upgrades.</small><a href={research(bench)}>View research path →</a></div></div></Panel>
- <Panel title="Cost breakdown"><Row name={'Additional inputs · '+craft.missing+(p.price===null?' crates':' × '+money(p.price))}>{money(craft.budget)}</Row><Row name={'Owned inputs · '+Math.min(craft.required,p.owned)+' crates'}>Already on hand</Row><Row name="Input price per crate"><Amount name="Purchase price per crate" value={p.price} optional max={1000000} onChange={price=>patch({price})}/></Row><Row name="Workbench purchase · separate">$20,000</Row><a className="pr-inline" href={listUrl('/tools/sale-calculator/',[{id:r.output,qty:craft.output}])}>Estimate sale of {craft.output} crates →</a></Panel>
- </div></>}
+ <div className="pr-toolbar"><div className="pr-modes" aria-label="Production modes" role="group">{modes.map(mode=><button key={mode} aria-pressed={mode===p.mode} onClick={()=>switchMode(mode)}>{labels[mode]}</button>)}</div><small>{status} / {labels[p.mode]}</small></div>
+ {p.mode==='craft'&&<CraftWorkspace p={p} patch={patch} records={researchRecords} imported={imported} onSave={save} onCopy={copy} onClear={clearInputs} onRestore={saved&&dirty?restore:undefined}/>}
  {p.mode==='farm'&&<div className="pr-special"><Panel title="Grow room"><div className="pr-fields"><label>Table <select value={table} onChange={e=>setTable(+e.target.value)}>{p.tables.map((_,i)=><option key={i} value={i}>Table {i+1}</option>)}</select></label>
  <button disabled={p.tables.length>=6} onClick={()=>{setTable(p.tables.length);patch({tables:[...p.tables,newTable()]})}}>Add table</button>
  <button disabled={p.tables.length===1} onClick={()=>{patch({tables:p.tables.filter((_,i)=>i!==table)});setTable(0)}}>Remove table</button></div>
@@ -123,8 +119,8 @@ export default function ProductionPlanner(){
  <Row name="Reagent canisters"><Amount name="Canisters" value={p.loads} min={1} stepper onChange={v=>patch({loads:v!})}/></Row><div ref={yieldInput}><Row name="Observed sale units per canister"><Amount name="Observed output" optional value={p.yield} onChange={v=>patch({yield:v})}/></Row></div><Row name="Sale price per unit"><Amount name="Observed unit price" optional max={1000000} value={p.unitPrice} onChange={unitPrice=>patch({unitPrice})}/></Row><a className="pr-inline" href={research('cargo_production_workbench_'+p.reactor)}>Reactor research →</a></Panel>
  <Panel title="Lab estimate" cls="pr-summary"><strong className="pr-big">{lab.units===null?'Yield needed':lab.units+' units'}</strong><b>{lab.units===null?'Enter your observed output.':'Estimated output'}</b><Row name="Reactor time">{time(lab.minutes)}</Row><Row name="Freezer capacity">{lab.capacity} slots</Row><Row name="Gross sale value">{money(lab.gross)}</Row><p>Reactor time covers this stage only. Gross sales use your observed yield and unit price.</p>{lab.units===null&&<button className="pr-primary pr-observed" onClick={()=>yieldInput.current?.querySelector('input')?.focus()}>Enter observed yield</button>}{actions}</Panel></div>}
  <div role="status" className="pr-feedback">{message}</div>{copyText&&<textarea readOnly value={copyText} aria-label="Copy plan summary" onFocus={e=>e.target.select()}/>}
- <section className="pr-explore"><h2>Explore production</h2><div>{modes.filter(m=>m!==p.mode).map(m=><button key={m} data-mode={m} onClick={()=>{switchMode(m);document.querySelector('.pr-toolbar')?.scrollIntoView({block:'start'})}}><Pic id={m==='farm'?grow:m==='lab'?reactorArt:r.output}/><span><strong>{labels[m]}</strong><small>{m==='farm'?'Configure tables and forecast harvests.':m==='lab'?'Compare stages and cycle times.':'Plan batches and check your materials.'}</small></span></button>)}</div></section>
- <Panel title="How this is calculated"><p>{p.mode==='craft'?`${craft.batches} batches over ${p.lanes} active slot(s), 30 minutes per wave. Input prices can be edited for your buying location. Research and facility costs are separate.`:p.mode==='farm'?'Each occupied slot produces 2–4 bags per harvest. Base values per bag are $4,000, $6,000 and $8,000 by rarity. Harvest checks round each table cycle up to the next check.':'Standard reactor tiers process one canister in 4 × 900, 6 × 530 or 8 × 337 seconds. Output grade probabilities and downstream scheduling are excluded.'}</p><a href={source}>Production data · build 4055 ↗</a></Panel>
- <aside className="pr-mobile-bar"><strong>{p.mode==='craft'?craft.missing+' crates missing':p.mode==='farm'?total('low')+'–'+total('high')+' bags':lab.units===null?'Yield needed':lab.units+' units'}</strong><button className="pr-primary" onClick={save}>Save plan</button></aside>
+ {p.mode!=='craft'&&<><section className="pr-explore"><h2>Explore production</h2><div>{modes.filter(m=>m!==p.mode).map(m=><button key={m} data-mode={m} onClick={()=>{switchMode(m);document.querySelector('.pr-toolbar')?.scrollIntoView({block:'start'})}}><Pic id={m==='farm'?grow:m==='lab'?reactorArt:r.output}/><span><strong>{labels[m]}</strong><small>{m==='farm'?'Configure tables and forecast harvests.':m==='lab'?'Compare stages and cycle times.':'Plan batches and check your materials.'}</small></span></button>)}</div></section>
+ <Panel title="How this is calculated"><p>{p.mode==='farm'?'Each occupied slot produces 2–4 bags per harvest. Base values per bag are $4,000, $6,000 and $8,000 by rarity. Harvest checks round each table cycle up to the next check.':'Standard reactor tiers process one canister in 4 × 900, 6 × 530 or 8 × 337 seconds. Output grade probabilities and downstream scheduling are excluded.'}</p><a href={source}>Production data · build 4055 ↗</a></Panel></>}
+ <aside className="pr-mobile-bar"><strong>{p.mode==='craft'?(craft.lines.length?craft.missing+' crates missing':p.targets.length+' facility goals'):p.mode==='farm'?total('low')+'–'+total('high')+' bags':lab.units===null?'Yield needed':lab.units+' units'}</strong><button className="pr-primary" onClick={save}>Save plan</button></aside>
  </div>;
 }

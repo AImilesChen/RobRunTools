@@ -4,12 +4,17 @@ import ProductionPlanner from '../components/ProductionPlanner';
 import { Image } from 'astro:assets';
 import workshop from '../../assets/game-scenes/production-workshop.webp';
 import '../styles/production.css';
+import {shipmentTree} from '../lib/shipments';
+import {facilities} from '../lib/production';
+import {shipmentClosure} from '../lib/shipment-model.mjs';
+const relevant = shipmentClosure(facilities.map(f => f.id), shipmentTree);
+const researchRecords = shipmentTree.ordered.filter(n => relevant.has(n.id)).map(({id,name,cost,prerequisites}) => ({id,name,cost,prerequisites}));
 ---
 <BaseLayout title="ROB RUN Production Planner – Crafting, Grow Room & Chemical Lab" description="Plan batches, check missing materials, estimate grow room harvests and model lab cycles using ROB RUN production equipment." fullFooter>
 <main class="production-page">
 <header class="pr-hero"><Image src={workshop} width={1600} alt="" fetchpriority="high"/><div class="container">
 <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / Production</nav>
-<h1>Production<br/><span>Planner</span></h1><p>Plan a batch. Find what you still need.</p></div></header>
-<div class="container pr-body"><ProductionPlanner client:load/>
+<h1>Production <span>Planner</span></h1><p>Plan materials, stations and costs for your next batch.</p></div></header>
+<div class="container pr-body"><ProductionPlanner client:load researchRecords={researchRecords}/>
 <noscript>Enable JavaScript to edit your production plan. See the <a href="/sources/#game-data">version and data notes</a>.</noscript></div></main>
 </BaseLayout>

@@ -14,16 +14,26 @@ export const grades = ['Empty','Uncommon','Epic','Legendary'];
 export const modules = ['Fan','Pump','UV lamp'];
 export const bagPrice = [0,4000,6000,8000];
 export const storageKey = 'rr_production_v1';
+export const facilities = [
+ {id:'workshop_building_1',name:'Workshop'},
+ {id:'storage_building_1',name:'Warehouse'},
+ {id:'car_garage_1',name:'Car Garage'},
+ {id:bench,name:'Contraband Workbench'},
+] as const;
+export const targetIds = [...recipes.map(r=>r.id), ...facilities.map(f=>f.id)] as string[];
+export type Target = {id:string; qty:number};
 export type Table = {slots:number[]; upgrades:boolean[]; measured:number|null};
 export type Plan = {
- version:1; mode:Mode; recipe:string; target:number; owned:number; price:number|null; lanes:number;
+ version:2; mode:Mode; recipe:string; target:number; owned:number; price:number|null; lanes:number;
+ selected:string; targets:Target[]; researched:string[]; ownedFacilities:string[];
  tables:Table[]; cadence:number; reactor:number; freezer:number; loads:number; yield:number|null; unitPrice:number|null;
 };
 export function newTable(occupied=false):Table {
  return {slots:Array(6).fill(occupied?1:0),upgrades:[false,false,false],measured:null};
 }
 export function examplePlan():Plan {
- return {version:1,mode:'craft',recipe:'premium',target:6,owned:2,price:10000,lanes:1,
+ return {version:2,mode:'craft',recipe:'premium',target:6,owned:2,price:10000,lanes:1,
+ selected:'premium',targets:[{id:'premium',qty:6},{id:'rarity',qty:2}],researched:[bench],ownedFacilities:[bench],
  tables:[newTable(true)],cadence:1,reactor:1,freezer:1,loads:1,yield:null,unitPrice:null};
 }
 export function craftTotals(p:Plan) {
@@ -46,19 +56,42 @@ export function labTotals(p:Plan) {
  gross:units===0?0:units===null||p.unitPrice===null?null:units*p.unitPrice};
 }
 export function productionModeFor(id:string):Mode|undefined {
- if ([bench,rawCargo,...recipes.map(r=>r.output)].includes(id)) return 'craft';
- if (id===grow || id.startsWith('bush_') || /^(fan|water_pump|uv_lamp)_\d$/.test(id)) return 'farm';
+ if (facilities.some(f=>f.id===id) || [rawCargo,...recipes.map(r=>r.output)].includes(id)) return 'craft';
+ if (id===grow || id==='narco_farm_1' || id.startsWith('bush_') || /^(fan|water_pump|uv_lamp)_\d$/.test(id)) return 'farm';
  if (/^(cargo_production_workbench_[123]|meth_lab_1|reagent_cargo|cargo_charge_workbench_lab_freezer_[123]|cargo_workbench_lab_table_1|cargo_open_workbench_lab_table_1|cargo_soft_crystal_[123])$/.test(id)) return 'lab';
+}
+export function productionLink(id:string, fromResearch=false, unlocked=false) {
+ const mode=productionModeFor(id);
+ if(!mode)return undefined;
+ const query=new URLSearchParams({mode,target:id});
+ if(fromResearch){query.set('from','research');query.set('unlocked',unlocked?'1':'0')}
+ return '/production/?'+query;
+}
+export function setTarget(targets:Target[],id:string,qty:number) {
+ return targets.some(t=>t.id===id)?targets.map(t=>t.id===id?{id,qty}:t):[...targets,{id,qty}];
+}
+export function materialTotals(p:Plan){
+ const lines=p.targets.flatMap(t=>{
+  const recipe=recipes.find(r=>r.id===t.id);
+  return recipe?[{recipe,qty:t.qty,batches:Math.ceil(t.qty/recipe.yield)}]:[];
+ });
+ const required=lines.reduce((n,l)=>n+l.batches*l.recipe.inputQty,0);
+ const missing=Math.max(0,required-p.owned);
+ return {lines,required,missing,budget:missing===0?0:p.price===null?null:missing*p.price};
 }
 export function readPlan(raw:string):Plan {
  const p=JSON.parse(raw);
  const integer=(x:unknown,min:number,max:number)=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=min&&x<=max;
  const optional=(x:unknown,min:number,max:number)=>x===null||integer(x,min,max);
- if(!p||p.version!==1||!modes.includes(p.mode)||!recipes.some(r=>r.id===p.recipe)
- ||!integer(p.target,1,9999)||!integer(p.owned,0,9999)||!optional(p.price,0,1000000)||!integer(p.lanes,1,3)
+ if(!p||![1,2].includes(p.version)||!modes.includes(p.mode)||!recipes.some(r=>r.id===p.recipe)
+ ||!integer(p.target,1,9999)||!integer(p.owned,0,19998)||!optional(p.price,0,1000000)||!integer(p.lanes,1,3)
  ||!integer(p.cadence,1,1440)||!integer(p.reactor,1,3)||!integer(p.freezer,1,3)||!integer(p.loads,1,9999)
  ||!optional(p.yield,0,9999)||!optional(p.unitPrice,0,1000000)
  ||!Array.isArray(p.tables)||!integer(p.tables.length,1,6)||!p.tables.every((t:Table)=>t&&Array.isArray(t.slots)&&t.slots.length===6&&t.slots.every(g=>integer(g,0,3))
  &&Array.isArray(t.upgrades)&&t.upgrades.length===3&&t.upgrades.every(v=>typeof v==='boolean')&&optional(t.measured,1,1440))) throw Error('Unreadable production plan');
+ if(p.version===1)return {...p,version:2,selected:p.recipe,targets:[{id:p.recipe,qty:p.target}],researched:[],ownedFacilities:[]};
+ const validFlags=(values:unknown)=>Array.isArray(values)&&values.every(id=>typeof id==='string')&&new Set(values).size===values.length;
+ if(!targetIds.includes(p.selected)||!Array.isArray(p.targets)||!p.targets.every((t:Target)=>t&&targetIds.includes(t.id)&&integer(t.qty,1,9999)&&(!facilities.some(f=>f.id===t.id)||t.qty===1))
+ ||new Set(p.targets.map((t:Target)=>t.id)).size!==p.targets.length||!validFlags(p.researched)||!validFlags(p.ownedFacilities))throw Error('Unreadable production targets');
  return p;
 }

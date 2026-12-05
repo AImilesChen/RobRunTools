@@ -1,6 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { craftTotals, examplePlan, labTotals, newTable, readPlan, tableTotals } from '../src/lib/production.ts';
+import { craftTotals, examplePlan, labTotals, materialTotals, newTable, productionLink, readPlan, setTarget, tableTotals } from '../src/lib/production.ts';
+
+test('shared stock applies once and updates replace an existing target', () => {
+  const p = examplePlan();
+  const result = materialTotals(p);
+  assert.deepEqual([result.required, result.missing, result.budget], [8, 6, 60000]);
+  const targets = setTarget(p.targets, 'premium', 7);
+  assert.equal(targets.length, 2);
+  assert.equal(materialTotals({...p, targets, price:null}).budget, null);
+  assert.equal(materialTotals({...p, targets, owned:9, price:null}).budget, 0);
+});
+
+test('old single-recipe saves preserve their target, inventory and farm configuration', () => {
+  const p = {...examplePlan(), version:1, recipe:'rarity',target:4,owned:3};
+  for(const key of ['targets','selected','researched','ownedFacilities']) delete p[key];
+  const migrated = readPlan(JSON.stringify(p));
+  assert.deepEqual(migrated.targets,[{id:'rarity',qty:4}]);
+  assert.equal(materialTotals(migrated).missing,1);
+  assert.deepEqual(migrated.tables,p.tables);
+  assert.deepEqual(readPlan(JSON.stringify(migrated)), migrated);
+});
+
+test('facility handoff carries the stable node ID and distinct research state', () => {
+  const url = new URL(productionLink('workshop_building_1',true,true),'https://robrun.win');
+  assert.equal(url.searchParams.get('target'),'workshop_building_1');
+  assert.equal(url.searchParams.get('unlocked'),'1');
+  assert.equal(productionLink('unmapped-target'),undefined);
+  assert.throws(()=>readPlan(JSON.stringify({...examplePlan(),targets:[{id:'workshop_building_1',qty:2}]})));
+});
 
 test('six crates require four purchases, six batches and three station hours', () => {
   const { missing, budget, batches, minutes } = craftTotals(examplePlan());
