@@ -1,28 +1,53 @@
 ---
-import {archive} from '../lib/verified-history';
-import {itemSeries,displayDate,money} from '../lib/item-history.mjs';
-import {catalogItemArt,type CatalogItem} from '../lib/catalog-items';
+import {archive, historiesBySlug, type HistoryItem} from '../lib/verified-history';
+import {displayDate,fields,hasQuote,historyAnchor,itemSeries,money} from '../lib/item-history.mjs';
+import {changeEvidence} from '../lib/change-evidence';
+import type {CatalogItem} from '../lib/catalog-items';
 import '../styles/item-history.css';
-interface Props {item:CatalogItem; hideUnpriced?:boolean}
-const {item,hideUnpriced=false}=Astro.props;
-const series=itemSeries(archive,item.id);
-const priced=series.filter(point=>point.record?.priceMin!=null);
-const values=priced.map(point=>point.record!.priceMin!);
-const lo=Math.min(...values),hi=Math.max(...values);
-const start=Date.parse(series[0].date),end=Date.parse(series[series.length-1].date);
-const coords=series.map(point=>point.record?.priceMin==null?null:{
- x:32+(Date.parse(point.date)-start)/Math.max(1,end-start)*536,
- y:hi===lo?66:112-(point.record.priceMin-lo)/(hi-lo)*80,
- value:point.record.priceMin,date:point.date});
-const path=coords.map((pt,i)=>pt?(i&&coords[i-1]?'L':'M')+pt.x+' '+pt.y:'').join(' ');
-const art=catalogItemArt(item,true)?.src;
-const hidden=hideUnpriced && !series.some(p=>p.record?.priceMin!=null || p.record?.priceMax!=null);
-const baseline=series.find(p=>p.record);
+
+interface Props {item:CatalogItem}
+const {item}=Astro.props;
+type PriceKey = 'priceMin'|'priceMax'|'baseSale'|'faceValue';
+const keys:PriceKey[]=['priceMin','priceMax','baseSale','faceValue'];
+const colors=['#35e0c6','#ffc378','#b9b2ee','#d5f74b'];
+const records=[...(historiesBySlug.get(item.slug)?.values() ?? [])];
+const panels=records.map(record=>{
+  const series=itemSeries(archive,record.id) as {date:string;build:number;record?:HistoryItem}[];
+  const observations=series.filter(point=>hasQuote(point.record));
+  const columns=keys.filter(key=>observations.some(p=>p.record?.[key]!=null));
+  const latest=series.at(-1)!;
+  const previous=series.at(-2);
+  const changed=previous && latest.record && previous.record && columns.some(k=>latest.record![k]!==previous.record![k]);
+  const lastChange=series.findLastIndex((p,i)=>i>0 && p.record && series[i-1].record && columns.some(k=>p.record![k]!==series[i-1].record![k]));
+  const unitValues=observations.flatMap(p=>columns.map(k=>p.record![k]).filter((v):v is number=>v!=null));
+  const low=Math.min(...unitValues), high=Math.max(...unitValues);
+  const time=(date:string)=>date.includes('~')?Number(date.split('~')[1]):Date.parse(date.slice(0,10)+'T00:00:00Z');
+  const firstTime=time(series[0].date), lastTime=time(latest.date);
+  const lines=columns.map(key=>{
+    const points=series.map(p=>{const amount=p.record?.[key]; return amount==null?null:{
+      x:24+552*(time(p.date)-firstTime)/Math.max(1,lastTime-firstTime),y:high===low?49:84-70*(amount-low)/(high-low),amount,date:p.date
+    }});
+    const path=points.map((pt,i)=>pt?(i && points[i-1]?'L':'M')+pt.x+' '+pt.y:'').join(' ');
+    return {key,path,points,color:colors[keys.indexOf(key)]};
+  }).filter(line=>line.points.filter(Boolean).length>1);
+  const url=lastChange>0?'/updates/changes/?'+new URLSearchParams({from:series[lastChange-1].date,to:series[lastChange].date,item:record.id}):null;
+  const evidence=lastChange>0?changeEvidence[[series[lastChange-1].date,series[lastChange].date,record.id].join('/')]:null;
+  return {record,series,observations,columns,latest,previous,changed,lastChange,lines,url,evidence};
+}).filter(panel=>panel.observations.length);
 ---
-{!hidden && <section id="price-history" class="history-item" aria-labelledby="history-title">
-<div class="history-band"><div><small class="history-kicker">Item database / Snapshot archive</small><h2 id="history-title">Price history</h2></div><div><strong>{item.name}</strong><div class="history-note">{item.categoryName} · {item.rarity??'Rarity unspecified'}</div></div><a href="/updates/changes/">View data changes →</a></div>
-<div class="history-grid"><div class="history-box"><h3>Listed minimum per item</h3>
-{priced.length>=2?<svg class="history-chart" role="img" aria-label={'Listed minimum by capture date for '+item.name+'. Exact values appear in the table.'} viewBox="0 0 600 150"><path d="M32 32H568 M32 112H568" stroke="#46545a" stroke-dasharray="4 5"/><path d={path} fill="none" stroke="#35e0c6" stroke-width="3"/>{coords.map(point=>point&&<circle cx={point.x} cy={point.y} r="4" fill="#d5f74b"><title>{displayDate(point.date)} · {money(point.value)}</title></circle>)}<text x="32" y="145">{displayDate(series[0].date)}</text><text x="568" text-anchor="end" y="145">{displayDate(series[series.length-1].date)}</text></svg>:<p>{priced.length?'One recorded minimum. A trend needs a second comparable observation.':baseline?'The archived record has no listed minimum yet.':'This variant has no archived catalog record yet.'}</p>}
-{baseline&&<><h3>Recorded values</h3><table><thead><tr><th>Snapshot</th><th>Listed min.</th><th>Listed max.</th><th>Record</th></tr></thead><tbody>{[...series].reverse().map(point=><tr><th><time datetime={point.date}>{displayDate(point.date)}</time><small>Build {point.build}</small></th><td>{point.record?money(point.record.priceMin):'—'}</td><td>{point.record?money(point.record.priceMax):'—'}</td><td>{point.record?'Recorded':'Absent'}</td></tr>)}</tbody></table></>}
-<p class="history-note">Prices are tracked per catalog variant. Missing prices and missing records are shown separately.</p></div>
-<aside class="history-box history-selected"><small class="history-kicker">Item record</small>{art&&<div class="history-art"><img src={art} alt="" loading="lazy"/></div>}<h3>{item.name}</h3>{baseline&&<div class="history-fact"><span>First recorded</span><strong>{displayDate(baseline.date)}</strong></div>}<a href="/sources/#game-data">View data sources →</a></aside></div></section>}
+{panels.length>0 && <section id="price-history" class="history-item" aria-labelledby="history-title">
+<header class="history-band"><div><h2 id="history-title">Price history</h2><p>{item.name} · per item</p></div><a href="/updates/changes/">Compare catalog snapshots →</a></header>
+ {panels.length>1 ? <div class="history-box history-table-scroll"><table><thead><tr><th scope="col">Variant / price type</th><th scope="col">Snapshot</th><th scope="col">Value</th></tr></thead>
+{panels.map(({record,series,columns,url,evidence})=><tbody id={record.id===item.id?undefined:historyAnchor(record)}>
+{[...series].reverse().map((point,i)=><tr>{i===0 && <th scope="rowgroup" rowspan={series.length}>{record.id===item.id?'Unopened':record.name}
+{url && <small><a href={url}>{evidence?.reason==='correction'?'Catalog correction':'Inspect change'} →</a></small>}</th>}
+<th scope="row">{displayDate(point.date)}<small>Build {point.build}</small></th><td>{columns.map(key=><span class="variant-quote">{fields[key]} · {point.record?money(point.record[key]):'Absent'}</span>)}</td></tr>)}</tbody>)}
+</table></div> : panels.map(({record,series,observations,columns,latest,previous,changed,lastChange,lines,url,evidence})=><article class="history-box item-series" id={record.id===item.id?undefined:historyAnchor(record)}>
+{panels.length>1 && <h3>{record.id===item.id?'Unopened':record.name}</h3>}
+{observations.length===1 && series.length===1 ? <p>{displayDate(latest.date)} · Build {latest.build} · {columns.map(k=>fields[k]+' '+money(latest.record![k])).join(' · ')}</p> :
+<><p>{!latest.record?'Absent from the latest catalog.':!hasQuote(latest.record)?'No price recorded in the latest snapshot.':observations.length===1?'One priced observation.':changed?'Prices changed in the latest comparison.':previous && hasQuote(previous.record)?'Prices match the previous snapshot.':'A price is available again.'}
+{lastChange>0 && <> Last recorded change · {displayDate(series[lastChange].date)}. {evidence?.reason==='correction'?'Reviewed catalog correction.':evidence?.reason==='game'?'Confirmed game update.':'Cause unconfirmed.'} <a href={url!}>Inspect change →</a></>}</p>
+{lines.length>0 && <><div class="chart-key">{lines.map(line=><span><i style={{background:line.color}}/>{fields[line.key]}</span>)}</div>
+<svg class="history-chart" viewBox="0 0 600 110" role="img" aria-label={'Price observations for '+record.name+'. Exact dates and values follow below.'}><path d="M24 14H576 M24 84H576" stroke="#46545a" stroke-dasharray="4 5"/>{lines.map(line=><g><path d={line.path} fill="none" stroke={line.color} stroke-width="3"/>{line.points.map(pt=>pt&&<circle cx={pt.x} cy={pt.y} r="3" fill={line.color}><title>{displayDate(pt.date)} · {fields[line.key]} · {money(pt.amount)}</title></circle>)}</g>)}</svg></>}
+<div class="history-table-scroll"><table><thead><tr><th scope="col">Snapshot</th>{columns.map(k=><th scope="col">{fields[k]}</th>)}</tr></thead><tbody>{[...series].reverse().map(p=><tr><th scope="row">{displayDate(p.date)}<small>Build {p.build}</small></th>{columns.map(k=><td>{p.record?money(p.record[k]):'Absent'}</td>)}</tr>)}</tbody></table></div></>}
+</article>)}</section>}

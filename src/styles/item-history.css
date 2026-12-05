@@ -16,3 +16,24 @@ body:has(.history-page){background:#10171b}
 .history-item{margin-top:38px;scroll-margin-top:110px}.history-item .history-grid{margin-top:14px}.history-item table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}.history-item th,.history-item td{padding:8px 4px;border-bottom:1px solid var(--hist-line)}.history-item th small{display:block;color:var(--hist-muted);font-weight:400}.history-item h3{font-size:23px}.history-chart{display:block;width:100%;max-height:190px;margin:8px 0 15px}.history-chart text{fill:#bdcacf;font:13px sans-serif}
 @media(max-width:800px){.history-page{width:calc(100% - 32px)}.history-grid,.history-faq{grid-template-columns:1fr}.history-band{grid-template-columns:1fr 1fr}.history-band>div:first-child{grid-column:1/-1}.history-faq article+article{border-left:0;border-top:1px solid var(--hist-line)}}
 @media(max-width:550px){.history-page{width:calc(100% - 24px)}.history-crumb{padding:10px 0}.history-hero{padding:18px 14px;min-height:150px;background-size:auto,auto 100%}.history-page h1{font-size:44px}.history-hero p{font-size:14px;max-width:30ch}.history-tabs{min-height:44px;margin-bottom:12px}.history-band,.history-box{padding:13px}.history-band{gap:8px}.history-metrics{gap:5px;margin:8px 0 12px}.history-metric{flex-direction:column;align-items:flex-start;gap:3px;padding:10px 8px;font-size:12px}.history-metric b{font-size:28px}.history-row,.history-thead{grid-template-columns:minmax(0,1.5fr) minmax(0,.87fr) minmax(0,.85fr) 8px;gap:5px;padding:8px 6px}.history-thing{gap:4px}.history-thing img{width:32px;height:31px}.history-row{font-size:13px}.history-thead,.history-kind{font-size:10px}.history-grid{gap:10px}.history-filters button{padding:8px}.history-faq article{padding:14px}.history-page h2{font-size:24px}.history-item table{font-size:12px}.history-item th,.history-item td{padding:6px 2px}}
+
+.history-item .history-band{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.history-item .history-band p{margin:4px 0 0}.item-series{margin-top:10px;scroll-margin-top:105px}
+.item-series p{max-width:80ch}.item-series th,.item-series td{font-variant-numeric:tabular-nums}
+.chart-key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}.chart-key i{width:12px;height:4px;display:inline-block;margin-right:6px;vertical-align:middle}
+.history-table-scroll{max-width:100%;overflow-x:auto}.history-row b{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.history-row small{display:block;color:var(--hist-muted);font-weight:400}.history-field b{color:var(--hist-lime)}
+.history-table-scroll tbody[id]{scroll-margin-top:110px}.variant-quote{display:block}
+
+.history-picker{margin-top:14px;scroll-margin-top:110px;border-top:2px solid var(--hist-aqua)}
+.history-picker label{display:block;margin:8px 0;color:var(--hist-muted)}
+.history-picker input{max-width:46rem;display:block}
+.pick-options{display:flex;flex-wrap:wrap;gap:8px}.history-picker button{border:1px solid #4b616b;background:#16282c;color:var(--hist-aqua);cursor:pointer;padding:7px 12px;font:inherit}
+.pick-options button{min-height:44px;display:flex;align-items:center;gap:9px;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.pick-options img{width:34px;height:30px;object-fit:contain}.pick-options small{display:block;color:var(--hist-muted)}.pick-options button:disabled{color:var(--hist-muted);cursor:default}
+.history-picker .pick-more{margin-top:8px}.picked-item{margin-top:16px;border-top:1px solid var(--hist-line);padding-top:12px}
+.picked-item header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.picked-item h3{font-size:22px}
+.picked-item table{border-collapse:collapse;width:100%;table-layout:fixed;font-variant-numeric:tabular-nums}
+.picked-item th,.picked-item td{text-align:left;padding:8px 5px;border-bottom:1px solid var(--hist-line);overflow-wrap:anywhere}
+.picked-item thead{background:#111a1e}.picked-item th{font-size:.93em}
+@media(max-width:550px){.picked-item table{font-size:14px}.picked-item th,.picked-item td{padding:7px 3px}}

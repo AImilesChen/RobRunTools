@@ -3,17 +3,36 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ChangeExplorer from '../../components/ChangeExplorer.jsx';
 import {archive} from '../../lib/verified-history';
 import {catalogItemArt,catalogItems} from '../../lib/catalog-items';
+import {hasQuote, historyAnchor, packArchive} from '../../lib/item-history.mjs';
 import {changeEvidence} from '../../lib/change-evidence';
 import '../../styles/item-history.css';
-const art=Object.fromEntries([...new Set(archive.flatMap(s=>s.items.map(i=>i.id)))].map(id=>[id,catalogItemArt({id},true)?.src]).filter(([,url])=>url));
-const links=Object.fromEntries(catalogItems.map(i=>[i.id,'/items/'+i.slug+'/']));
+import '../../styles/price-history-guide.css';
+const pages=new Set(catalogItems.map(i=>i.slug));
+const links:Record<string,string>={};
+const art:Record<string,string>={};
+for (const snapshot of archive) {
+  for (const record of snapshot.items) {
+    if (pages.has(record.slug)) {
+      const path='/items/'+record.slug+'/';
+      if (!links[record.id] || hasQuote(record)) links[record.id]=path+(hasQuote(record)?'#'+historyAnchor(record):'');
+    }
+    const src=catalogItemArt({id:record.id},true)?.src ?? catalogItemArt({id:record.slug},true)?.src;
+    if (src) art[record.id]=src;
+  }
+}
 ---
 <BaseLayout title="ROB RUN Item Price History & Data Changes | ROB RUN Companion" description="Compare verified ROB RUN item snapshots. Check changes to listed prices, rarity and categories, then open a specific item's recorded price history.">
-<main class="history-page"><nav aria-label="Breadcrumb" class="history-crumb"><a href="/">Home</a> / <a href="/updates/">Updates</a> / Data changes</nav>
-<header class="history-hero"><small class="history-kicker">Update center / Snapshot archive</small><h1>Data <em>changes</em></h1><p>See which item values changed, compare recorded versions and check the evidence behind each change.</p></header>
-<nav class="history-tabs" aria-label="Update center"><a href="/updates/">Official updates</a><a href="/updates/changes/" aria-current="page">Data changes</a></nav>
-<ChangeExplorer client:load archive={archive} links={links} art={art} evidence={changeEvidence}/>
-<h2 class="history-heading">Reading the records</h2>
-<section class="history-faq"><article><strong>Which price is compared?</strong><p>Compare the listed minimum and maximum per item. Select a record to see which end of the range changed.</p></article>
-<article><strong>Did the game change?</strong><p>A snapshot records the catalog on its capture date. Check the evidence on a change for a confirmed patch or a catalog correction.</p></article>
-<article><strong>Why can a value be missing?</strong><p>A missing record or price has no percentage change. Two comparable observations are needed to measure a difference.</p></article></section></main></BaseLayout>
+<main class="history-page ph-page" data-latest-capture={archive.at(-1)!.date} data-capture-source={archive.at(-1)!.releaseCommit}>
+<header class="history-hero"><nav aria-label="Breadcrumb"><a href="/updates/">Updates</a> / Data changes</nav><h1>ROB RUN item<br/>price history</h1><p>Check an item on two dates, or find out which catalog values changed.</p><nav class="ph-jump" aria-label="On this page"><a href="#compare-items">Compare items</a><a href="#change-log">Change log</a><a href="#how-to-use">How to use ↓</a></nav></header>
+<ChangeExplorer client:load packed={packArchive(archive)} links={links} art={art} evidence={changeEvidence}/>
+<section id="how-to-use" class="ph-how"><h2>How to compare item prices</h2><div class="ph-steps">
+<article><div class="ph-crop" aria-hidden="true"><span>From<b>02 Dec ▾</b></span>→<span>To<b>04 Dec ▾</b></span></div><h3>Choose two dates</h3><p>Use From for the earlier observation and To for the later one. The build number identifies the game version recorded with each snapshot.</p></article>
+<article><div class="ph-crop" aria-hidden="true"><img src={art.cargo_safe} loading="lazy" alt=""/><strong>Portable Safe</strong><b class="ph-mini-add">+ Add</b></div><h3>Add your item</h3><p>Search for an item such as Portable Safe. Choose the matching name or rarity to add it alongside your other picks.</p></article>
+<article><div class="ph-crop" aria-hidden="true"><span>02 Dec<strong>$52,000</strong></span>→<span>04 Dec<strong>$52,000</strong></span></div><h3>Read across one row</h3><p>Follow “Listed minimum” across the Gold Bar table. On 2 and 4 December 2026, both snapshots showed $52,000. Its recorded minimum stayed the same.</p></article>
+</div></section>
+<section class="ph-pane ph-prose"><h2>Reading the price history</h2>
+<article><h3>Which price should I use for a sale?</h3><p>Listed minimum and maximum describe the catalog range for one item. On 4 December 2026, Gold Bar had a listed range of $52,000–$78,000 and a base sale value of $52,000. Choose your quantity and Notoriety in the sale calculator to estimate your payout.</p><a href="/tools/sale-calculator/">Estimate a sale →</a></article>
+<article><h3>Why is my item missing from the change log?</h3><p>The log lists differences between your two dates. Gold Bar’s values matched in both December snapshots, so you can add it to the comparison even though it has no entry in that log. “Attribute 0” means the archive found no changes to tracked names, rarities or categories for those dates.</p></article>
+<article><h3>Does a price correction mean the game was patched?</h3><p>The 2 and 4 December snapshots both use build 4055. The three ticket face values have a reviewed catalog correction. For other changes, expand the row to read the evidence. A linked official announcement can confirm whether a change came from a game update.</p><a href="/updates/">Read official updates →</a></article>
+<article><h3>What do “Unknown” and “Absent” mean?</h3><p>Unknown means the item exists in that snapshot but the field has no recorded value. Absent means the snapshot has no record for that item. Comparing a percentage requires two known amounts and an earlier value above zero.</p></article>
+</section><nav class="ph-more-links" aria-label="Related references"><a href="/items/">Browse items →</a><a href="/sources/">Data sources →</a></nav></main></BaseLayout>

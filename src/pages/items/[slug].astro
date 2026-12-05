@@ -12,6 +12,8 @@ import { priceRange } from '../../lib/item-value';
 import {weaponCatalog, weaponByCatalogId} from '../../lib/weapon-catalog';
 import WeaponStats from '../../components/WeaponStats.astro';
 import ItemPicture from '../../components/ItemPicture.astro';
+import {archive} from '../../lib/verified-history';
+import {hasQuote} from '../../lib/item-history.mjs';
 import ItemHistory from '../../components/ItemHistory.astro';
 import CatalogItemCard from '../../components/CatalogItemCard.astro';
 import { catalogItemArt, catalogItems, itemRarities } from '../../lib/catalog-items';
@@ -39,6 +41,7 @@ export async function getStaticPaths() {
 const { item, weapon } = Astro.props as { item: Item; weapon: Weapon | null };
 const referenceItem=variantById.get(item.id);
 
+const hasHistory=archive.some(s=>s.items.some(r=>r.slug===item.slug && hasQuote(r)));
 const isTicket = item.id === 'lottery_ticket';
 const rarity = isTicket ? itemById.get('lottery_ticket_1')!.rarity : item.rarity;
 const color = rarityColor[rarity ?? ''] ?? '#8A8F98';
@@ -122,7 +125,7 @@ const pageDescription = isTicket ? 'Found a Lottery Ticket in ROB RUN? Compare t
           {weapon && <p class="weapon-sale-base">Fence base · {weapon.sellBase===null?'Unknown':'$'+weapon.sellBase.toLocaleString('en-US')} before Notoriety. <a href={`/tools/sale-calculator/?add=${weapon.id}&qty=1`}>Estimate sale ↗</a></p>}
           <div class="detail-actions">
             {isCargoSafe && <a class="btn" href="/guides/expensive-safe-vs-portable-safe/">Compare safe prices →</a>}
-            {isTicket ? <a class="btn" href="#ticket-values">See ticket values ↓</a> : <a class="btn btn-dark" href="#price-history">Price history ↓</a>}
+            {isTicket ? <a class="btn" href="#ticket-values">See ticket values ↓</a> : hasHistory && <a class="btn btn-dark" href="#price-history">Price history ↓</a>}
             {(weapon || hasPrice) && <a class="btn" href={lootUrl}>Estimate loot value</a>}
             <button class="detail-fav" data-id={item.id} type="button" aria-pressed="false">☆ Favorite</button>
           </div>
@@ -162,7 +165,7 @@ const pageDescription = isTicket ? 'Found a Lottery Ticket in ROB RUN? Compare t
           </section>
         </article>
       </>}
-      <ItemHistory item={item} hideUnpriced={isTicket}/>
+      <ItemHistory item={item}/>
       {weapon && <WeaponStats weapon={weapon}/>}
       {referenceItem && <section class="source-card"><h2 class="block-title">Plan this exact variant</h2><p>{referenceItem.width} × {referenceItem.height} cells · maximum stack {referenceItem.stack} · game 0.7.0, build 4055 · dataset reviewed 2026-11-28.</p><p>Purchase reference: {referenceItem.buyPrice===null?'Unknown':'$'+referenceItem.buyPrice.toLocaleString('en-US')}. Buying and selling use separate values.</p><div class="detail-actions"><a class="btn" href={`/tools/sale-calculator/?add=${referenceItem.id}&qty=1`}>Calculate sale</a><a class="btn btn-dark" href={`/tools/inventory/?add=${referenceItem.id}&qty=1`}>Pack in a bag</a><a href="/rankings/">Back to rankings</a></div></section>}
 

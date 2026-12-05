@@ -1,0 +1,20 @@
+{
+  "capturedOn": "2026-12-04",
+  "timezone": "America/Los_Angeles",
+  "releaseCommit": "ae7a76808352d8b2c5ad1147c6b2a8192f6fa743",
+  "gameVersion": "0.7.0",
+  "gameBuild": 4055,
+  "dataReviewedOn": "2026-11-28",
+  "datasets": [
+    {
+      "path": "src/data/items.json",
+      "count": 563,
+      "sha256": "f1a03897dfd1a29ee9f603ec5463c14f3b3abe66204c6c6f64c67ea85ebedd08"
+    },
+    {
+      "path": "src/data/tool-game-data.json",
+      "count": 580,
+      "sha256": "bc11a5350a936ae19671c2e39c7514dc267e3a2aed0344dbe58b0272ad16edd2"
+    }
+  ]
+}

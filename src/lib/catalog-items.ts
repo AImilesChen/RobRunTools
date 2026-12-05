@@ -5,7 +5,12 @@ import catalogMedia from '../../assets/item-icons/sources.json';
 import supplementalMedia from '../../assets/item-icons/supplemental.json';
 import {variantCatalogItems,variantById} from './ranking-variants';
 
-export type CatalogItem = (typeof itemData)[number];
+type CatalogRow = (typeof itemData)[number];
+export type CatalogItem = Omit<CatalogRow,'priceMin'|'priceMax'|'rarity'> & {
+  priceMin:number|null;
+  priceMax:number|null;
+  rarity:string|null;
+};
 
 interface CatalogArt {
   src: string;
