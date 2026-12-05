@@ -1,7 +1,8 @@
 ---
 import {getImage, Image} from 'astro:assets';
 import type {ImageMetadata} from 'astro';
-import {placeMapUrl, type MapPlace} from '../lib/map-data';
+import {placeMapUrl, profilePlaces, type MapPlace} from '../lib/map-data';
+import guideCatalog from '../data/guide-catalog.json';
 import type {buildingInterior} from '../lib/building-interiors';
 import type {resolvedLocationProfile} from '../lib/location-profile-data';
 import city from '../../assets/maps/looty-bay.webp';
@@ -15,6 +16,8 @@ interface Props {
 }
 const {place,profile,interior,hero,recordCount}=Astro.props;
 const bank=place.slug==='looty-bay-bank';
+const fieldGuides=guideCatalog.articles.filter(g=>profile.guides.includes(g.slug));
+const exitGuide=fieldGuides.find(g=>g.slug==='leave-looty-bay');
 const kit=bank ? ['drill_1','vip_key_5','mini_drill_1','deposit_box_1_cumulative'].map(id=>profile.kit.find(tool=>tool.id===id)!) : profile.kit;
 const districtMap=await getImage({src:city,width:1320,format:'webp'});
 const marker={x:place.u*city.width,y:place.v*city.height};
@@ -40,13 +43,25 @@ const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maxim
   </nav>
   <section class="block" id="floors" aria-labelledby="floor-heading">
     <div class="heading"><h2 id="floor-heading">Inside the {interior.shortName}</h2><p><i class="dot"></i>Two scene levels</p></div>
+    <nav class="visit-targets" aria-label="Choose your objective">
+      {interior.targets.map(t=><a href={'#target-'+t.id} data-target-link>{t.label}</a>)}
+    </nav>
     <div class="floor-frame">
     <nav class="tabs" aria-label="Scene level">{interior.floors.map(f=><a class="tab" href={'#floor-'+f.key}>{f.name}</a>)}</nav>
     {interior.floors.map(f=><div class="floor" id={'floor-'+f.key} data-floor-panel>
       <div class="drawing"><figure><img src={f.image.src} width={960} height={560} alt={f.name+' horizontal section of the '+place.name+' scene model'}/><span class="north">↑ N</span></figure><div class="caption">Horizontal section of game geometry. Outlines include nearby structures.</div></div>
       <div class="floorinfo"><div class="tag">Scene reference</div><h3>{f.name}</h3><p>{f.description}</p>
         {f.objects.map(([name,count])=><div class="listline"><span>{name}</span><b>{count}</b></div>)}
-        <a href={f.tool?'#kit-'+f.tool:'#loot'}>{f.action} ↓</a>
+        {interior.targets.filter(t=>t.floor===f.key).map(t=><article class="target-detail" id={'target-'+t.id} data-visit-target>
+          <h4>{t.label}</h4><p>{t.description}</p>
+          {t.tools.length>0&&<>
+            <ul>{t.tools.map(id=>{const tool=kit.find(k=>k.id===id)!;return <li><a href={'#kit-'+id}>{tool.label} ×{tool.qty}</a></li>;})}</ul>
+            <button type="button" data-target-kit={t.tools.join(' ')} data-profile-js hidden>Add to my kit</button>
+            <span role="status" class="target-feedback"></span>
+          </>}
+          {t.id==='jewelry'&&<a href="#qty-ring_6" data-estimate-jewelry>Estimate jewelry values →</a>}
+        </article>)}
+        <noscript><a href={f.tool?'#kit-'+f.tool:'#loot'}>{f.action} ↓</a></noscript>
       </div>
     </div>)}
     </div>
@@ -62,10 +77,10 @@ const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maxim
   </section>
   <section class="block pair"><div class="card" id="loot"><h2>Loot &amp; value</h2><p class="description">Base value per unit, before Notoriety.</p>
     {profile.loot.map(({item})=><div class="value-row">{item.art&&<img alt="" src={item.art} loading="lazy"/>}<span>{item.name}{item.channel==='cargo'?' · cargo':''}</span><b>{item.sellBase===null?'No price':money.format(item.sellBase)}</b></div>)}
-    <div class="valuetools"><a href="#related-items">Set loot quantities →</a><a href="/tools/sale-calculator/">Estimate a sale →</a></div>
+    <div class="valuetools"><a href="#related-items">Set loot quantities →</a><a href="/tools/sale-calculator/">Estimate a sale →</a>{fieldGuides.filter(g=>g!==exitGuide).map(g=><a href={g.href}>{g.title} →</a>)}</div>
   </div><div class="card" id="where"><h2>Find it in {place.district}</h2><div class="city">
     <a class="cityimg" href={placeMapUrl(place)} aria-label={'Locate '+place.name+' on the city map'}><Image src={city} width={560} alt="Looty Bay city map with the building area highlighted" loading="lazy"/><i class="pin" style={'left:'+place.u*100+'%;top:'+place.v*100+'%'}></i></a>
-    <div><p>{place.profile?.location}</p><a href={placeMapUrl(place)}>Open city map ↗</a><br/><a href={placeMapUrl(place)+'&view=3d'}>View in 3D ↗</a></div></div>
+    <div><p>{place.profile?.location}</p><a href={placeMapUrl(place)}>Open city map ↗</a><br/><a href={placeMapUrl(place)+'&view=3d'}>View in 3D ↗</a>{exitGuide&&<p><a href={exitGuide.href}>{exitGuide.title} →</a></p>}</div></div>
   </div></section>
   <section class="block" id="activity"><div class="heading"><h2>Plan the visit</h2></div><div class="steps">
     {interior.steps.map(([label,title,body],i)=><article><span class="micro">0{i+1} / {label}</span><h3>{title}</h3><p>{body}</p>{i===2&&<a href="#plan">Open the full {interior.shortName} planner →</a>}</article>)}
@@ -106,6 +121,9 @@ const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maxim
     </nav>
     <div class="location-profile"><slot/></div>
   </section>
+  <section id="continue" aria-labelledby="continue-title"><h2 class="reading-heading" id="continue-title">Explore other locations</h2>
+    <nav class="other-places" aria-label="Other locations">{profilePlaces.filter(p=>p.id!==place.id).map(p=><a href={'/locations/'+p.slug+'/'}>{p.name}<span aria-hidden="true">›</span></a>)}</nav>
+  </section>
   <div class="sources">Game imagery © Kefir. {bank&&'Vault image credited to Gaz. '}Floor references use the Looty Bay collision model. <a href="/sources/#map-data">Map &amp; data notes →</a></div>
 </div>
 </main>
@@ -114,10 +132,21 @@ const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maxim
   if(guide){
     const tabs=Array.from(guide.querySelectorAll<HTMLAnchorElement>('.tab'));
     const panels=Array.from(guide.querySelectorAll<HTMLElement>('[data-floor-panel]'));
+    const targetLinks=Array.from(guide.querySelectorAll<HTMLAnchorElement>('[data-target-link]'));
     const sync=(scroll=false)=>{
       const target=document.getElementById(location.hash.slice(1));
-      const selected=panels.find(p=>p===target);
+      const selected=panels.find(p=>p===target||p.contains(target));
       if(selected)panels.forEach(panel=>panel.hidden=panel!==selected);
+      for(const panel of panels){
+        const choices=Array.from(panel.querySelectorAll<HTMLElement>('[data-visit-target]'));
+        const chosen=choices.find(choice=>choice===target) || (panel===target ? choices[0] : choices.find(choice=>!choice.hidden)) || choices[0];
+        for(const choice of choices)choice.hidden=choice!==chosen;
+      }
+      for(const link of targetLinks){
+        const detail=document.getElementById(link.hash.slice(1));
+        if(detail&&!detail.hidden&&!detail.closest('[data-floor-panel]')?.hasAttribute('hidden'))link.setAttribute('aria-current','true');
+        else link.removeAttribute('aria-current');
+      }
       for(const tab of tabs){
         const active=panels.some(p=>!p.hidden && '#'+p.id===tab.hash);
         if(active)tab.setAttribute('aria-current','true');else tab.removeAttribute('aria-current');
@@ -129,12 +158,25 @@ const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maxim
     guide.addEventListener('click',e=>{
       const a=(e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
       if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-      if(a.classList.contains('tab')){
+      if(a.hasAttribute('data-estimate-jewelry')){
+        const filter=guide.querySelector<HTMLSelectElement>('[data-loot-filter]');
+        if(filter){filter.value='building';filter.dispatchEvent(new Event('change'));}
+      }
+      if(a.classList.contains('tab')||a.hasAttribute('data-target-link')){
         e.preventDefault();
         if(location.hash!==a.hash)history.pushState(null,'',a.hash);
         sync();
       }
     });
+    for(const button of guide.querySelectorAll<HTMLButtonElement>('[data-target-kit]')){
+      button.addEventListener('click',()=>{
+        for(const id of button.dataset.targetKit!.split(' ')){
+          const tool=guide.querySelector<HTMLButtonElement>(`[data-kit-toggle="${id}"]`)!;
+          if(tool.getAttribute('aria-pressed')!=='true')tool.click();
+        }
+        button.parentElement!.querySelector('.target-feedback')!.textContent='Tools selected in your kit.';
+      });
+    }
     window.addEventListener('hashchange',()=>{
       if(!location.hash || location.hash==='#floors')panels.forEach((p,i)=>p.hidden=i>0);
       sync(true);
@@ -142,6 +184,19 @@ const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maxim
   }
 </script>
 <style>
+.other-places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0;border:1px solid var(--line);background:var(--panel)}
+.other-places a{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:12px 18px;color:var(--white);font-weight:700}
+.other-places a+a{border-left:1px solid var(--line)}
+.other-places span{color:var(--teal)}
+@media(max-width:760px){.other-places{grid-template-columns:1fr}.other-places a+a{border-left:0;border-top:1px solid var(--line)}}
+.visit-targets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.visit-targets a,.target-detail button{display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border:1px solid var(--line);background:var(--panel);color:var(--white);font-weight:700}
+.visit-targets a[aria-current=true],.target-detail button{color:var(--ink);background:var(--lime);border-color:var(--lime)}
+.target-detail{border-top:1px solid var(--line);margin:16px 0;padding:16px 0 0}
+.target-detail h4{font:italic 900 26px/1.12 var(--font-display);text-transform:uppercase;margin:0 0 8px}
+.target-detail ul{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;margin:10px 0}
+.target-feedback{display:block;color:var(--teal);font-size:15px}
+@media(max-width:760px){.visit-targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.visit-targets a{padding:8px 10px}}
 .interior-guide{--ink:#0f171b;--panel:#172328;--line:#334349;--white:#f3f5ee;--muted:#afc0c0;--teal:#64dfcf;--lime:#d5f844;--gold:#ffce78}
 *{box-sizing:border-box}
 .interior-guide{margin:0;padding:0 0 30px;background:var(--ink);color:var(--white);font:16px/1.55 var(--font-body)}
