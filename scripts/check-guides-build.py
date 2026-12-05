@@ -11,7 +11,7 @@ DIST = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'dist'
 data = json.loads((ROOT / 'src/data/guides.json').read_text(encoding='utf-8'))
 catalog = json.loads((ROOT / 'src/data/guide-catalog.json').read_text(encoding='utf-8'))
 slugs = {g['slug'] for g in data['articles']}
-assert len(slugs) == len(data['articles']) == 16
+assert len(slugs) == len(data['articles']) == 17
 assert {g['slug'] for g in catalog['articles']} == slugs
 assert all(any(g['category'] == c['id'] for g in data['articles']) for c in catalog['categories'])
 
@@ -79,7 +79,12 @@ for route in routes:
     if guide:
         assert all(s in data['sources'] for s in guide['sources'])
         assert all(s in slugs and s != guide['slug'] for s in guide['related'])
-        assert len(guide['sections']) >= 4 and len(guide['faq']) >= 3
+        section_count = len(guide['sections'])
+        if guide['slug'] == 'expensive-safe-vs-portable-safe':
+            assert 'identify' in page.ids and 'sale-prices' in page.ids
+            assert all('/items/' + item + '/' in page.links for item in ('cargo_safe', 'cargo_safe_legendary'))
+            section_count += 1  # The two identification cards are in the hero.
+        assert section_count >= 4 and len(guide['faq']) >= 3
         schema = next(s for s in page.schemas if s['@type'] == 'Article')
         for image in schema['image']:
             asset = urlsplit(image).path

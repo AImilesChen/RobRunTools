@@ -2,7 +2,11 @@
 import {collections, collectionPath} from '../../lib/collections';
 import {vehicleTrunks, families} from '../../lib/vehicle-budget.mjs';
 import { productionModeFor, recipes } from "../../lib/production";
+import TicketLookup from '../../components/TicketLookup.astro';
+import { Image } from 'astro:assets';
+import cityMap from '../../../assets/maps/looty-bay.webp';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { itemById, toolData } from '../../lib/tool-data';
 import items from '../../data/items.json';
 import { priceRange } from '../../lib/item-value';
 import {weaponCatalog, weaponByCatalogId} from '../../lib/weapon-catalog';
@@ -12,7 +16,7 @@ import ItemHistory from '../../components/ItemHistory.astro';
 import CatalogItemCard from '../../components/CatalogItemCard.astro';
 import { catalogItemArt, catalogItems, itemRarities } from '../../lib/catalog-items';
 import '../../styles/catalog-items.css';
-import { profilePlaces } from '../../lib/map-data';
+import { mapPoints, profilePlaces } from '../../lib/map-data';
 import {variantCatalogItems,variantById} from '../../lib/ranking-variants';
 
 type Item = (typeof items)[number];
@@ -35,7 +39,9 @@ export async function getStaticPaths() {
 const { item, weapon } = Astro.props as { item: Item; weapon: Weapon | null };
 const referenceItem=variantById.get(item.id);
 
-const color = item.rarity ? rarityColor[item.rarity] : '#8A8F98';
+const isTicket = item.id === 'lottery_ticket';
+const rarity = isTicket ? itemById.get('lottery_ticket_1')!.rarity : item.rarity;
+const color = rarityColor[rarity ?? ''] ?? '#8A8F98';
 
 const hasPrice = item.priceMin !== null || item.priceMax !== null;
 const lootUrl = weapon || referenceItem ? `/tools/loot-calculator/?add=${encodeURIComponent(weapon?.id||referenceItem!.id)}&qty=1` : `/tools/loot-calculator/?item=${encodeURIComponent(item.id)}`;
@@ -77,8 +83,12 @@ if (sameName.length > 1) {
   }
 }
 const metadataName = qualifier ? `${item.name} (${qualifier})` : item.name;
-const pageTitle = `${metadataName} — ROB RUN ${detail}`;
-const pageDescription = weapon
+const isCargoSafe = ['cargo_safe', 'cargo_safe_legendary'].includes(item.id);
+const unusedTicket = isTicket ? itemById.get('lottery_ticket_1') : undefined;
+const fences = isTicket ? mapPoints.filter(p=>p.mapId==='looty-bay' && p.type==='s-fence') : [];
+const ticketResults = isTicket ? ['low','medium','high','jackpot'].map(tier => itemById.get('lottery_ticket_'+tier+'_1')!) : [];
+const pageTitle = isTicket ? 'ROB RUN Lottery Ticket Guide – How to Check, Sell & Compare Payouts' : `${metadataName} — ROB RUN ${detail}`;
+const pageDescription = isTicket ? 'Found a Lottery Ticket in ROB RUN? Compare the unchecked Fence price with all four prize values, find out where tickets drop and see how to collect your cash.' : weapon
   ? `Check ${metadataName} damage, fire rate, range, magazine and handling in ROB RUN. Compare this weapon, check buy and sell references, or plan its inventory space.`
   : qualifier
     ? `Look up ${metadataName} in the ROB RUN item database. ${hasPrice ? 'See the listed in-game price and source.' : 'See its catalog category and source record.'}`
@@ -87,31 +97,32 @@ const pageDescription = weapon
 
 <BaseLayout title={pageTitle} description={pageDescription}>
   <main data-recent-kind="item" data-recent-id={item.id}>
-    <div class="container detail">
+    <div class:list={['container', 'detail', {'ticket-page': isTicket}]}>
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/items/">Items</a> <span aria-hidden="true">/</span> <a href={categoryUrl}>{item.categoryName}</a> <span aria-hidden="true">/</span> <span class="current" aria-current="page">{item.name}</span>
       </nav>
 
-      <div class="detail-grid">
-        {weapon || referenceItem ? <div class="weapon-detail-picture"><img src={(weapon||referenceItem)!.art} alt={item.name} width="300" height="230"/></div> : <ItemPicture item={item} large priority />}
+      <div class:list={['detail-grid', {'ticket-hero':isTicket}]}>
+        {isTicket ? <div class="ticket-art"><img src="/tool-art/lottery_ticket_1.webp" alt="Unused Lottery Ticket" width="124" height="115" /></div> : weapon || referenceItem ? <div class="weapon-detail-picture"><img src={(weapon||referenceItem)!.art} alt={item.name} width="300" height="230"/></div> : <ItemPicture item={item} large priority />}
         <div class="detail-info">
-          <p class="eyebrow">// {item.categoryName}</p>
+          {!isTicket && <p class="eyebrow">// {item.categoryName}</p>}
           <h1 class="detail-title">{item.name}</h1>
           <div class="tags">
             <span class="tag" style={`color:${color};border-color:${color}`}>
-              {itemRarities[item.rarity ?? 'none'] ?? itemRarities.none}
+              {isTicket ? '1 × 1 cell · stack 1' : itemRarities[rarity ?? 'none'] ?? itemRarities.none}
             </span>
             <span class="tag">{item.categoryName}</span>
           </div>
           {qualifier && <p class="price-note">Catalog entry · {qualifier}{sameCategoryAndRarity.length > 1 && <> · <code>{item.id}</code></>}</p>}
-          <div class="price-box">
+          {isTicket ? <div class="ticket-use"><TicketLookup/></div> : <div class="price-box">
             <span class="price-label">{weapon ? 'Black Market buy reference' : referenceItem ? 'Fence base sale reference · Notoriety 1' : 'Listed price'}</span>
             <span class="price-value">{weapon ? (weapon.buyPrice===null?'Unknown':'$'+weapon.buyPrice.toLocaleString('en-US')) : priceRange(item.priceMin, item.priceMax)}</span>
             <p class="price-note">{weapon ? 'Purchase reference, separate from Fence sale income.' : referenceItem ? 'This specific variant uses the inventory dataset’s base sale value. Full and cumulative variants are separate records.' : hasPrice ? 'Reference value from the listed source. Actual sale values may differ.' : 'The current source provides no usable price.'} <a href="/sources/#game-data">Price data notes →</a></p>
-          </div>
+          </div>}
           {weapon && <p class="weapon-sale-base">Fence base · {weapon.sellBase===null?'Unknown':'$'+weapon.sellBase.toLocaleString('en-US')} before Notoriety. <a href={`/tools/sale-calculator/?add=${weapon.id}&qty=1`}>Estimate sale ↗</a></p>}
           <div class="detail-actions">
-            <a class="btn btn-dark" href="#price-history">Price history ↓</a>
+            {isCargoSafe && <a class="btn" href="/guides/expensive-safe-vs-portable-safe/">Compare safe prices →</a>}
+            {isTicket ? <a class="btn" href="#ticket-values">See ticket values ↓</a> : <a class="btn btn-dark" href="#price-history">Price history ↓</a>}
             {(weapon || hasPrice) && <a class="btn" href={lootUrl}>Estimate loot value</a>}
             <button class="detail-fav" data-id={item.id} type="button" aria-pressed="false">☆ Favorite</button>
           </div>
@@ -123,14 +134,42 @@ const pageDescription = weapon
       {collectionSets.length > 0 && <section class="source-card"><h2 class="block-title">Collection Table sets</h2><ul>{collectionSets.map(s=><li><a href={collectionPath+'?set='+s.id+'#collection-workbench'}>{s.tier} {s.code} · {s.name} checklist →</a></li>)}</ul></section>}
       {productionMode && <section class="source-card"><h2 class="block-title">Plan production</h2><a href={'/production/?mode='+productionMode+(recipes.some(r=>r.output===item.id)?'&recipe='+recipes.find(r=>r.output===item.id)!.id:'')}>Open production planner →</a></section>}
       {relatedLocations.length > 0 && <section class="source-card"><h2 class="block-title">Related location references</h2><p class="price-note">These building references mention this item or tool. They do not guarantee current loot or availability.</p><ul>{relatedLocations.map(place=><li><a href={`/locations/${place.slug}/`}>{place.name} · {place.district} →</a></li>)}</ul></section>}
-      <ItemHistory item={item}/>
+      {isTicket && <>
+        <section class="ticket-results" id="ticket-values">
+          <h2>What is my checked ticket worth?</h2><p>Use the rarity on the revealed ticket to look up its face value.</p>
+          <table><thead><tr><th scope="col">Checked rarity</th><th scope="col">Value per ticket</th></tr></thead><tbody>
+            {ticketResults.map(r=><tr data-prize-row={r.rarity}><th scope="row"><i aria-hidden="true" style={{background:rarityColor[r.rarity]}}/>{itemRarities[r.rarity]}</th><td>${r.sellBase!.toLocaleString('en-US')}</td></tr>)}
+          </tbody></table>
+        </section>
+        <article class="ticket-help" aria-label="Lottery Ticket guide">
+          <section id="find-tickets"><h2>Where can I find Lottery Tickets in ROB RUN?</h2>
+            <p>Players have reported finding unchecked tickets while searching cabinets in Looty Bay. Treat a cabinet as a chance to find one. A guaranteed container or respawn time has yet to be verified.</p>
+            <p>There was also a seasonal route. Page 1 of the Pure Chemistry Season 1 free reward track listed an Uncommon ticket for 150 season currency. If you are playing a later season, check its reward list before spending currency.</p>
+          </section>
+          <section id="cash-in"><h2>Where do I cash in a checked Lottery Ticket?</h2>
+            <p>Look for the van with a dollar sign in Looty Bay or at the Sales Center. Bring the result ticket to the Fence and review the offer. After confirming the sale, pick up the cash from the counter before you leave.</p>
+            <figure class="fence-map">
+              <div><Image src={cityMap} width={760} loading="lazy" alt="Recorded Fence van stops in Looty Bay"/>{fences.map((p,i)=><span aria-hidden="true" style={{left:(100*p.u)+'%',top:(100*p.v)+'%'}}>{i+1}</span>)}</div>
+              <figcaption>Recorded Fence van locations</figcaption>
+              <ol>{fences.map(p=><li><a href={'/map/#point='+p.id+'&types=s-fence&tab=points'}>{p.name?.replace('Fence van: ','')}</a></li>)}</ol>
+            </figure>
+            <a href="/map/#types=s-fence&tab=points">Locate a Fence van →</a> · <a href="/tools/sale-calculator/?add=lottery_ticket_high_1&qty=1">Value a Legendary ticket →</a>
+          </section>
+          <section id="check-or-sell"><h2>Can I spot a winning ticket before I check it?</h2>
+            <p>At Notoriety 1, the Fence reference for an unused Uncommon ticket is <strong>${unusedTicket!.sellBase}</strong>. The <strong>${unusedTicket!.buyPrice}</strong> in the item data is its base price. If you want a known amount before you leave Looty Bay, look at the Fence’s offer while the ticket is still green.</p>
+            <p>Checking spends the unused ticket. A Common result is worth $1, so revealing it can leave you with less than the unopened sale. An Epic result is worth $10,000. The game data used here lists four results without their odds. There is no verified pattern in the ticket artwork or checking time that predicts the jackpot.</p>
+            <a href="/tools/sale-calculator/?add=lottery_ticket_1&qty=1">Estimate an unopened ticket at my Notoriety →</a>
+          </section>
+        </article>
+      </>}
+      <ItemHistory item={item} hideUnpriced={isTicket}/>
       {weapon && <WeaponStats weapon={weapon}/>}
       {referenceItem && <section class="source-card"><h2 class="block-title">Plan this exact variant</h2><p>{referenceItem.width} × {referenceItem.height} cells · maximum stack {referenceItem.stack} · game 0.7.0, build 4055 · dataset reviewed 2026-11-28.</p><p>Purchase reference: {referenceItem.buyPrice===null?'Unknown':'$'+referenceItem.buyPrice.toLocaleString('en-US')}. Buying and selling use separate values.</p><div class="detail-actions"><a class="btn" href={`/tools/sale-calculator/?add=${referenceItem.id}&qty=1`}>Calculate sale</a><a class="btn btn-dark" href={`/tools/inventory/?add=${referenceItem.id}&qty=1`}>Pack in a bag</a><a href="/rankings/">Back to rankings</a></div></section>}
 
       <section class="source-card">
         <p class="eyebrow">// SOURCE</p>
         <p class="source-line">
-          Source: ROB RUN Wiki community record. Listed prices can change with Early Access updates.
+          {isTicket ? <>Item sizes, stack limits and reference values use build {toolData.build}. The four values above apply to checked results. <a href="/sources/#game-data">Game data notes →</a> · <a href="https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1349-how-do-i-sell-my-loot/">Kefir’s guide to selling loot ↗</a></> : 'Source: ROB RUN Wiki community record. Listed prices can change with Early Access updates.'}
         </p>
         {imageReference && <p class="source-line">Game image © Kefir. <a href="/sources/#item-art">Image credits →</a></p>}
         <p class="source-line muted">Unofficial fan site · not affiliated with Kefir.</p>
@@ -147,6 +186,45 @@ const pageDescription = weapon
 </BaseLayout>
 
 <style>
+  .ticket-page{--ticket-inset:clamp(16px,2.2vw,32px);max-width:1120px}
+  .detail-grid.ticket-hero{grid-template-columns:minmax(0,1fr) minmax(0,2.5fr);align-items:stretch;gap:clamp(20px,3vw,46px);padding:var(--ticket-inset);background:var(--surface);border:1px solid var(--border)}
+  .ticket-art{display:grid;place-items:center;min-height:230px;background:radial-gradient(ellipse at 50% 55%,#344c3f,#14221e 75%);border:1px solid #405c4f}
+  .ticket-art img{width:min(56%,230px);height:auto;filter:drop-shadow(4px 7px 8px #0008)}
+  .ticket-hero .detail-title{margin:0 0 8px}.ticket-hero .tags{margin-bottom:14px}
+  .ticket-use h2{font-size:clamp(22px,2vw,30px);line-height:1.15}
+  .ticket-intro{max-width:65ch;line-height:1.6;margin:0 0 14px;color:var(--text)}
+  .ticket-use ol{padding-left:1.4em;margin:8px 0}.ticket-use li{margin:5px 0}
+  .ticket-results{margin-top:28px;scroll-margin-top:110px;padding:var(--ticket-inset);border:1px solid var(--border);background:var(--surface)}.ticket-results h2{font-size:clamp(28px,3vw,38px)}
+  .ticket-results>p{color:var(--muted);line-height:1.6;margin:6px 0 14px}
+  .ticket-results table{border-collapse:collapse;width:100%;background:var(--surface);font-size:clamp(17px,1.45vw,21px)}
+  .ticket-results th,.ticket-results td{padding:10px 18px;border-bottom:1px solid var(--border);text-align:left}
+  .ticket-results tr>:first-child{padding-inline-start:0}.ticket-results tr>:last-child{padding-inline-end:0;text-align:right;font-variant-numeric:tabular-nums}
+  .ticket-results tbody i{display:inline-block;width:.65em;height:.65em;margin-right:.6em;border-radius:50%}
+  .ticket-results tr.selected{background:#19413e;box-shadow:inset 4px 0 var(--accent)}
+  .fence-map{margin:16px 0;background:var(--surface);max-width:600px}
+  .fence-map>div{position:relative}.fence-map img{display:block;width:100%;height:auto}
+  .fence-map span{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#0e2127;border:2px solid #5df3d7;color:white;font:bold 14px/22px sans-serif;width:26px;text-align:center}
+  .fence-map figcaption{font-weight:700;margin-top:8px}.fence-map ol{padding-left:1.6em}
+  .ticket-help{
+    margin:clamp(22px,3vw,40px) 0;
+    padding:0 var(--ticket-inset);
+    background:var(--surface);
+    border:1px solid var(--border);
+    font-size:clamp(18px,1.4vw,21px);
+    line-height:1.7;
+  }
+  .ticket-help section{padding-block:clamp(22px,2.5vw,36px);scroll-margin-top:100px}
+  .ticket-help section+section{border-top:1px solid var(--border)}
+  .ticket-help h2{margin:0 0 .45em;font-size:clamp(26px,2.4vw,36px);line-height:1.15}
+  .ticket-help p{max-width:72ch;margin:0 0 .75em;color:var(--text)}
+  .ticket-help p:last-child{margin-bottom:0}
+  .ticket-help a{color:var(--accent);font-size:inherit}
+  @media(max-width:650px){
+    .detail-grid.ticket-hero{grid-template-columns:78px minmax(0,1fr);gap:8px 14px;align-items:center}
+    .ticket-hero .detail-info{display:contents}.ticket-art{grid-row:1/3;min-height:78px}.ticket-art img{width:66px}
+    .ticket-hero .detail-title{grid-column:2;font-size:clamp(30px,7.5vw,44px);margin:0}.ticket-hero .tags{grid-column:2;margin:0}
+    .ticket-use,.ticket-hero .detail-actions,.ticket-hero [role=status]{grid-column:1/-1}.ticket-use{margin-top:12px}
+  }
   .weapon-detail-picture {background:var(--surface);border:1px solid #49515d;padding:15px;min-width:0}.weapon-detail-picture img{width:100%;height:230px;object-fit:contain}.weapon-sale-base{font-size:16px}.weapon-sale-base a{color:var(--accent)}
   .detail {
     padding-block: 28px var(--section-space);

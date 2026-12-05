@@ -1,3 +1,5 @@
+import portableSafe from '../../assets/item-icons/cargo_safe.webp';
+import expensiveSafe from '../../assets/item-icons/cargo_safe_legendary.webp';
 import prisonScene from '../../assets/home-gameplay/beginner.webp';
 import motelScene from '../../assets/home-gameplay/mission-start.webp';
 import worldMap from '../../assets/home-gameplay/mission-timer.webp';
@@ -24,5 +26,5 @@ import tablet from '../../assets/item-icons/tablet_1_cumulative.webp';
 import gameConsole from '../../assets/item-icons/console_4.webp';
 import {gameScenes} from './game-scenes';
 const sharedScenes={garageScene:gameScenes.garage.image,bankScene:gameScenes.bank.image,cashRoomScene:gameScenes.cashRoom.image,blackMarketScene:gameScenes.blackMarket.image,chaseScene:gameScenes.chase.image,desertScene:gameScenes.desert.image,worldScene:gameScenes.world.image,serverMenuScene:gameScenes.server.image,researchScene:gameScenes.research.image,lootScene:gameScenes.loot.image,helpScene:gameScenes.help.image,crewScene:gameScenes.crew.image};
-export const guideArt = { prisonScene, motelScene, worldMap, cityMap, prisonMap, policeScene, inventoryScene, equipmentScene, gold, cash, cargo, camera, rifleA, rifleB, backpack, radio, watch, console,graphicsCard,workstation,laptop,phone,tablet,gameConsole,...sharedScenes };
+export const guideArt = { portableSafe, expensiveSafe, prisonScene, motelScene, worldMap, cityMap, prisonMap, policeScene, inventoryScene, equipmentScene, gold, cash, cargo, camera, rifleA, rifleB, backpack, radio, watch, console,graphicsCard,workstation,laptop,phone,tablet,gameConsole,...sharedScenes };
 export const guideScenes = new Set(['prisonScene', 'motelScene', 'worldMap', 'cityMap', 'prisonMap', 'policeScene', 'inventoryScene', 'equipmentScene',...Object.keys(sharedScenes)]);

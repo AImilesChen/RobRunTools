@@ -2,6 +2,8 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import GuideArt from './GuideArt.astro';
+import { mapPoints } from '../lib/map-data';
+import SafeEstimate from './SafeEstimate.astro';
 import GuideCard from './GuideCard.astro';
 import { guideBySlug, categoryFor, readingMinutes, guideSources, guideErrorCodes } from '../lib/guides';
 import { guideArt } from '../lib/guide-art';
@@ -16,18 +18,34 @@ const category = categoryFor(guide.category);
 const money = (value:number) => '$' + value.toLocaleString('en-US');
 const estimate = saleEstimate([{id:'gold_bar_1',qty:4}], itemById, 5, toolData.levels);
 const saleUrl = workspaceUrl({version:2,kind:'sale',entries:[{id:'gold_bar_1',qty:4}],settings:{level:5}});
+const compareSafes = guide.slug === 'expensive-safe-vs-portable-safe';
+const safes = compareSafes ? ['cargo_safe', 'cargo_safe_legendary'].map(id => itemById.get(id)!) : [];
+const cargoMapUrl = '/map/#types=s-cargo-exchange&tab=points';
+const exchanges = compareSafes ? mapPoints.filter(p => p.mapId === 'looty-bay' && p.type === 's-cargo-exchange') : [];
+const safeLinks = [...guide.sections.map(s => ({id:s.id,title:s.title})), {id:'questions',title:'Common questions'}];
 const related = guide.related.map(guideBySlug).filter(Boolean);
 const schema = {'@context':'https://schema.org','@type':'Article',headline:guide.title,description:guide.summary,url:canonicalUrl(guide.href),image:guide.art.map(key=>new URL(guideArt[key as keyof typeof guideArt].src,canonicalUrl('/')).href),dateModified:guide.reviewedAt,...(!('existing' in guide)?{datePublished:guide.publishedAt}:{}),author:{'@type':'Organization',name:'ROB RUN Companion',url:canonicalUrl('/about/')},publisher:{'@type':'Organization',name:'ROB RUN Companion',url:canonicalUrl('/')},mainEntityOfPage:canonicalUrl(guide.href)};
 const breadcrumb = {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{name:'Home',url:'/'},{name:'Guides',url:'/guides/'},{name:guide.title,url:guide.href}].map((x,i)=>({'@type':'ListItem',position:i+1,name:x.name,item:canonicalUrl(x.url)}))};
 const specs = [['Operating system','Windows 10 or later (64-bit)','Windows 10 or later (64-bit)'],['Processor','Intel Core i5-6600K / AMD Ryzen 5 1600','Intel Core i5-9600K / AMD Ryzen 5 3600'],['Memory','12 GB RAM','16 GB RAM'],['Graphics','GTX 1050 Ti / RX 580 / Arc A380','RTX 2070 / RX 5700 XT / Arc B570'],['DirectX','Version 11','Version 11'],['Storage','20 GB available','20 GB available'],['Connection','Broadband internet','Broadband internet']];
 ---
 <BaseLayout title={`${guide.title} — ROB RUN Guide`} description={guide.summary} pageType="article" shareImage={guideArt[guide.art[0] as keyof typeof guideArt].src} shareImageAlt={guide.title}>
-  <main class:list={['guide-article',`guide-tone-${guide.category}`]}>
-    <header class="guide-article-hero container"><div><nav class="guide-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/guides/">Guides</a><span>/</span><span>{category.label}</span></nav><p class="eyebrow">// {category.title.toUpperCase()}</p><h1>{guide.title}</h1><p class="guide-lead">{guide.summary}</p><p class="guide-article-meta"><span>{readingMinutes(guide)} min read</span><span>Reviewed <time datetime={guide.reviewedAt}>{guide.reviewedAt}</time></span><span>Data {toolData.gameVersion} · build {toolData.build}</span></p></div><GuideArt art={guide.art} eager/></header>
+  <main class:list={['guide-article',{'safe-guide':compareSafes},`guide-tone-${guide.category}`]}>
+    <header class="guide-article-hero container">{compareSafes && <Image class="safe-scene" src={guideArt.garageScene} alt="" width={1360} loading="eager"/>}<div><nav class="guide-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/guides/">Guides</a><span>/</span><span>{category.label}</span></nav><p class="eyebrow">// {category.title.toUpperCase()}</p><h1>{guide.title}</h1><p class="guide-lead">{guide.summary}</p><p class="guide-article-meta"><span>{readingMinutes(guide)} min read</span><span>Reviewed <time datetime={guide.reviewedAt}>{guide.reviewedAt}</time></span><span>Data {toolData.gameVersion} · build {toolData.build}</span></p></div>{compareSafes ? <div id="identify" class="safe-comparison">{safes.map(safe => <article>
+      <img src={safe.art!} alt="" width="84" height="68" />
+      <div><h2><a class="safe-record" href={safe.url!}>{safe.name}</a></h2><small>{safe.rarity} cargo</small><strong>{money(safe.sellBase!)} base</strong><p>Sell to the Smuggler</p>
+      <a href={workspaceUrl({version:2,kind:'sale',entries:[{id:safe.id,qty:1}],settings:{level:1}})} aria-label={'Calculate sale for '+safe.name}>Calculate sale →</a></div>
+    </article>)}</div> : <GuideArt art={guide.art} eager/>}</header>
+    {compareSafes && <nav class="container safe-navigation" aria-label="Guide sections">{safeLinks.map(link=><a href={'#'+link.id}>{link.title}</a>)}</nav>}
     <div class="container guide-article-layout"><div class="guide-article-main"><section class="guide-quick-answer" aria-labelledby="quick-answer"><span class="guide-kicker" id="quick-answer">The short answer</span><p>{guide.answer}</p></section>
       {guide.sections.map((section,i)=><section class="guide-body-section" id={section.id}><h2><span>{String(i+1).padStart(2,'0')}</span>{section.title}</h2><div class:list={['guide-prose', {'guide-mistakes':section.id==='avoid-these-mistakes'}]} set:html={section.body}/>
         {'kind' in section&&section.kind==='haul'&&<div class="guide-haul"><article><GuideArt art={['gold','camera']}/><h3>Goods</h3><p>Start with the Fence.</p></article><article><GuideArt art={['cargo']}/><h3>Cargo</h3><p>Use the cargo buyer.</p></article><article><GuideArt art={['cash']}/><h3>Cash</h3><p>Collect your payout.</p></article></div>}
-        {'table' in section&&section.table&&<div class="guide-table-wrap" role="region" aria-label={section.title} tabindex="0"><table><thead><tr>{section.table.headers.map(h=><th scope="col">{h}</th>)}</tr></thead><tbody>{section.table.rows.map(row=><tr>{row.map((cell,j)=>j===0?<th scope="row">{cell}</th>:<td>{cell}</td>)}</tr>)}</tbody></table></div>}
+        {compareSafes && section.id==='estimate' && <SafeEstimate/>}
+        {'table' in section&&section.table&&<div class="guide-table-wrap" role="region" aria-label={section.title} tabindex="0"><table><thead><tr>{section.table.headers.map(h=><th scope="col">{h}</th>)}</tr></thead><tbody>{section.table.rows.map(row=><tr>{row.map((cell,j)=>j===0?<th scope="row">{cell}</th>:<td>{cell}{compareSafes && <span class="price-bar" aria-hidden="true" style={{width: (Number(cell.replace(/[^0-9]/g,'')) / safes[1].sellBase! / (1+toolData.levels.at(-1)!.cargo)*100)+'%'}}/>}</td>)}</tr>)}</tbody></table></div>}
+        {compareSafes && section.id==='find-the-buyer' && <figure class="exchange-figure">
+          <div class="exchange-map"><Image src={guideArt.cityMap} alt="Looty Bay with numbered cargo exchange locations" width={760} loading="lazy"/>
+            {exchanges.map((p,i)=><span aria-hidden="true" style={{left:(p.u*100)+'%',top:(p.v*100)+'%'}}>{i+1}</span>)}
+          </div><figcaption><h3>Cargo exchanges in Looty Bay</h3><ol>{exchanges.map(p=><li><a href={'/map/#point='+p.id+'&types=s-cargo-exchange&tab=points'}>{p.name?.replace(/^Cargo exchange · /,'') ?? p.district}</a></li>)}</ol><a class="btn" href={cargoMapUrl}>Open exchange map →</a></figcaption>
+        </figure>}
         {'kind' in section&&section.kind==='buyer-map'&&<figure class="guide-map-figure"><a href={guideArt.cityMap.src} aria-label="Open the full Looty Bay reference map"><Image src={guideArt.cityMap} alt="Full Looty Bay reference map, with city districts and roads" width={1000} loading="lazy"/></a><div class="guide-map-copy"><h3>Find the right place</h3><ol><li>Open the Looty Bay map.</li><li>Select a buyer or service layer.</li><li>Choose a marker to inspect its record.</li></ol><nav><a class="btn" href="/map/#point=reference-fence-downtown-south&tab=points">Find a Fence on the map ↗</a><a href="/map/sales-center/">Open the Sales Center ↗</a></nav><p>Recorded locations, not a live view of your state.</p></div><figcaption>Looty Bay reference image. Select it to open the complete original.</figcaption></figure>}
         {'kind' in section&&section.kind==='sale-example'&&<aside class="guide-sale-example" aria-label="Worked sale example"><div><GuideArt art={['gold']}/><strong><span class="guide-quantity">×4</span> Gold Bar</strong><span>Goods · Notoriety 5</span></div><dl><div><dt>Base sale value</dt><dd>{money(estimate.base)}</dd></div><div><dt>Item sale bonus +50%</dt><dd>+{money(estimate.bonus)}</dd></div><div class="guide-example-total"><dt>Reference income</dt><dd>{money(estimate.total)}</dd></div></dl><div class="guide-example-action"><p>This example uses the goods bonus. Cargo has its own rate; costs are not deducted.</p><a class="btn" href={saleUrl}>Try in Sale Calculator ↗</a><a href="/tools/sale-calculator/">Change items and quantities ↗</a></div></aside>}
         {'kind' in section&&section.kind==='notoriety-table'&&<div class="guide-table-wrap" role="region" aria-label="Notoriety reference bonuses" tabindex="0"><table><thead><tr><th scope="col">Level</th><th scope="col">Goods bonus</th><th scope="col">Cargo bonus</th></tr></thead><tbody>{toolData.levels.map(l=><tr><th scope="row">{l.level}</th><td>+{Math.round(l.goods*100)}%</td><td>+{Math.round(l.cargo*100)}%</td></tr>)}</tbody></table></div>}
@@ -38,10 +56,41 @@ const specs = [['Operating system','Windows 10 or later (64-bit)','Windows 10 or
       </section>)}
       <section class="guide-body-section" id="questions"><h2><span>{String(guide.sections.length+1).padStart(2,'0')}</span>Common questions</h2><div class="guide-article-faq">{guide.faq.map(item=><article><h3>{item.question}</h3><p>{item.answer}</p></article>)}</div></section>
       <section class="guide-body-section guide-article-sources" id="sources"><h2><span>{String(guide.sections.length+2).padStart(2,'0')}</span>Sources & review</h2><p>Reviewed {guide.reviewedAt}. Game explanations use the references below; calculations use the linked site dataset ({toolData.gameVersion}, build {toolData.build}). Rules may change during Early Access.</p><ul>{guide.sources.map(id=><li><a href={guideSources[id as keyof typeof guideSources].url}>{guideSources[id as keyof typeof guideSources].title} ↗</a></li>)}</ul><nav><a href="/sources/">Data & image sources ↗</a><a href="/contact/">Report a correction ↗</a></nav></section>
-    </div><aside class="guide-toc"><nav aria-label="On this page"><h2>On this page</h2><ol>{guide.sections.map((s,i)=><li><a href={'#'+s.id}><span>{String(i+1).padStart(2,'0')}</span>{s.title}</a></li>)}<li><a href="#questions">Common questions</a></li><li><a href="#sources">Sources & review</a></li></ol></nav><div><span class="guide-kicker">Plan your next run</span><p>Use the guide alongside the map and tools.</p><a href="/map/">Open the map ↗</a><a href="/tools/">Choose a tool ↗</a><a href="/servers/">Check your server ↗</a></div></aside></div>
+    </div>{!compareSafes && <aside class="guide-toc"><nav aria-label="On this page"><h2>On this page</h2><ol>{guide.sections.map((s,i)=><li><a href={'#'+s.id}><span>{String(i+1).padStart(2,'0')}</span>{s.title}</a></li>)}<li><a href="#questions">Common questions</a></li><li><a href="#sources">Sources & review</a></li></ol></nav><div><span class="guide-kicker">Plan your next run</span><p>Use the guide alongside the map and tools.</p><a href="/map/">Open the map ↗</a><a href="/tools/">Choose a tool ↗</a><a href="/servers/">Check your server ↗</a></div></aside>}</div>
     <section class="container guide-section guide-related" aria-labelledby="read-next"><div class="guide-section-head"><h2 id="read-next">Keep your next run moving</h2><a href="/guides/">All guides ↗</a></div><div class="guide-library-grid">{related.map((item,i)=><GuideCard guide={item} index={i}/>)}</div></section>
   </main>
   <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumb).replaceAll('<','\\u003c')}/>
   <script>import '../lib/guide-controller';</script>
 </BaseLayout>
+<style>
+  .safe-guide .guide-article-hero{isolation:isolate;position:relative;overflow:hidden;padding:clamp(18px,3.6vw,52px);grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);border:1px solid var(--guide-border);gap:clamp(16px,3vw,46px)}
+  .safe-scene{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+  .safe-guide .guide-article-hero::before{content:"";inset:0;position:absolute;z-index:-1;background:linear-gradient(90deg,#0d1318ed,#11191ed4 35%,#11191e6b)}
+  .safe-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .safe-comparison article{background:linear-gradient(160deg,#39362bf2,#171d21f5 72%);border:1px solid #7e704f;border-bottom:3px solid #ffc56b;padding:clamp(12px,1.7vw,26px)}
+  .safe-comparison article+article{background:linear-gradient(160deg,#3e2d40f2,#171d21f5 72%);border-color:#765578;border-bottom-color:#e19ddf}
+  .safe-comparison img{display:block;width:100%;height:clamp(86px,11vw,158px);object-fit:contain;filter:drop-shadow(0 9px 6px #0008)}
+  .safe-comparison h2{font-size:clamp(21px,2.1vw,33px);margin:8px 0 0}
+  .safe-comparison strong,.safe-comparison small{display:block}.safe-comparison strong{font-size:clamp(17px,1.8vw,28px);color:#ffc56b}.safe-comparison small{text-transform:capitalize;color:var(--muted)}
+  .safe-comparison a,.safe-navigation a{color:var(--accent)}.safe-comparison .safe-record{color:inherit}.safe-comparison p{margin:4px 0}
+  .safe-navigation{display:flex;flex-wrap:wrap;gap:0 24px;padding-block:8px;border-bottom:1px solid var(--guide-border)}
+  .safe-navigation a{display:inline-flex;align-items:center;min-height:44px}
+  .safe-guide .guide-article-layout{display:block;margin-top:16px}
+  .safe-guide .guide-article-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+  .safe-guide .guide-quick-answer,.safe-guide .guide-body-section{grid-column:1/-1;margin:0}
+  .safe-guide #sale-prices,.safe-guide #find-the-buyer{grid-column:auto}
+  .safe-guide .guide-quick-answer{padding:12px 18px}
+  .price-bar{display:block;height:5px;margin:5px 0 0;background:#efbe70}.safe-guide td:last-child .price-bar{background:#dea3d7}
+  .exchange-figure{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:center;margin:18px 0 0;padding:14px;background:var(--surface);border:1px solid var(--guide-border)}
+  .exchange-map{position:relative}.exchange-map img{width:100%;height:auto;display:block}
+  .exchange-map span{position:absolute;transform:translate(-50%,-50%);background:#192125;border:2px solid #ffcc72;color:white;border-radius:50%;font:bold 13px/19px sans-serif;text-align:center;width:23px;height:23px}
+  .exchange-figure ol{margin:12px 0;padding-left:24px}.exchange-figure li{margin:5px 0}.exchange-figure li a,.safe-mobile-nav a{color:var(--accent)}
+  @media(max-width:1000px){.safe-guide .guide-article-main{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:760px){
+    .safe-guide .guide-article-hero{grid-template-columns:1fr}.safe-guide .guide-article-hero>div:first-of-type{min-width:0}
+    .safe-comparison{gap:8px}.safe-navigation{gap:0 14px}
+    .exchange-figure{grid-template-columns:1fr}
+    .safe-guide .guide-table-wrap th,.safe-guide .guide-table-wrap td{min-width:0;padding:10px 7px}
+  }
+</style>

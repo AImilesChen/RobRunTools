@@ -1,0 +1,56 @@
+---
+import { itemById } from '../lib/tool-data';
+import { itemRarities } from '../lib/catalog-items';
+const ticket = itemById.get('lottery_ticket_1')!;
+const results = ['low','medium','high','jackpot'].map(tier=>itemById.get('lottery_ticket_'+tier+'_1')!);
+---
+<section class="lookup" data-ticket-lookup>
+  <h2>Is your ticket still unopened?</h2>
+  <div class="switch" role="group" aria-label="Ticket state" hidden>
+    <button type="button" data-state="unused" aria-pressed="true">Unopened</button>
+    <button type="button" data-state="checked" aria-pressed="false">Already checked</button>
+  </div>
+  <div data-unused><strong>${ticket.sellBase} <small>Unopened Fence value · Notoriety 1</small></strong>
+    <p>The artwork on an unused ticket does not reveal its prize. Sell it for the current offer, or use it once in your inventory to reveal a result. A Common result pays only $1.</p>
+    <a href="/tools/sale-calculator/?add=lottery_ticket_1&qty=1">Estimate my unopened sale →</a>
+  </div>
+  <div data-checked hidden>
+    <label>Rarity shown after checking
+      <select><option value="">Choose your result</option>{results.map(r=><option value={r.rarity} data-amount={r.sellBase}>{itemRarities[r.rarity]}</option>)}</select>
+    </label>
+    <output aria-live="polite">Read the rarity on the item in your inventory.</output>
+    <a href="/map/#types=s-fence&tab=points">Find a Fence on the map →</a>
+  </div>
+</section>
+<script>
+for (const lookup of document.querySelectorAll<HTMLElement>('[data-ticket-lookup]')) {
+  const group=lookup.querySelector<HTMLElement>('.switch')!;
+  const buttons=[...group.querySelectorAll('button')];
+  const unchecked=lookup.querySelector<HTMLElement>('[data-unused]')!;
+  const checked=lookup.querySelector<HTMLElement>('[data-checked]')!;
+  const select=checked.querySelector('select')!;
+  const output=checked.querySelector('output')!;
+  function render(){
+    const option=select.selectedOptions[0];
+    output.textContent=option.value?'Face value: $'+Number(option.dataset.amount).toLocaleString('en-US'):'Read the rarity on the item in your inventory.';
+    document.querySelectorAll<HTMLElement>('[data-prize-row]').forEach(row=>{
+      row.classList.toggle('selected',!checked.hidden && row.dataset.prizeRow===select.value);
+    });
+  }
+  group.hidden=false;
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    checked.hidden=button.dataset.state!=='checked';
+    unchecked.hidden=!checked.hidden;
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    render();
+  }));
+  select.addEventListener('change',render);
+}
+</script>
+<style>
+.lookup h2{font-size:clamp(24px,2.3vw,34px)}.lookup p{max-width:62ch;line-height:1.55;margin:8px 0}.lookup a{color:var(--accent);font-weight:700}
+.switch{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.switch button,select{background:#111b21;color:var(--text);border:1px solid #647478;padding:8px 12px;min-height:42px;font:inherit}.switch button{cursor:pointer}.switch button[aria-pressed=true]{background:var(--accent);color:#10201f}
+.lookup strong,.lookup output{display:block;font-size:clamp(22px,2vw,30px);color:#ffcf77}.lookup small{font-size:15px;color:var(--muted);display:block}
+.lookup label{display:grid;gap:6px;max-width:22em}.lookup output{margin:10px 0}.lookup [hidden]{display:none}
+</style>
+

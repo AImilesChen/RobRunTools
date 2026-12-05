@@ -43,6 +43,7 @@ for (const item of catalogItems) {
 export const catalogCategories = [...categoryIndex.values()].sort((a, b) => a.label.localeCompare(b.label));
 
 export function catalogItemArt(item: Pick<CatalogItem, 'id'>, local = false): CatalogArt | null {
+  if(item.id==='lottery_ticket') return {src:'/tool-art/lottery_ticket_1.webp',width:124,height:115};
   const variant=variantById.get(item.id);
   if(variant)return {src:variant.art,width:variant.artWidth,height:variant.artHeight};
   const icon = catalogMedia[item.id as keyof typeof catalogMedia];

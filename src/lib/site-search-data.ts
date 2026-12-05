@@ -30,6 +30,7 @@ export const searchGroups = prepareSearch([
     keywords: record.type,
   })) },
   { label: 'Tools', entries: [
+    { name: 'ROB RUN Calculators', href: '/tools/', detail: 'Choose a loot value or sale income calculator.', aliases: ['rob run calculator', 'robrun calculator'] },
     ...tools.map(entry => ({ ...entry, detail: entry.text })),
     {
       name: 'Vehicle Trunk Planner', href: '/tools/inventory/?mode=trunk',

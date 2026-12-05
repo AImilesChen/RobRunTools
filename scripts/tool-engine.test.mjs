@@ -33,5 +33,12 @@ test('manual positions survive compatible additions; smaller containers preserve
  const small=packInventory(rows,byId,{width:1,height:1},placed.placements);assert.equal(small.placements[0].x,0);assert.equal(small.left.length,0);
  const arranged=arrangedInventory(rows,byId,box);assert.equal(arranged.used,1);
 });
+test('checked lottery tickets retain their face values at every Notoriety level',()=>{
+ const tickets=[['low',1],['medium',10000],['high',250000],['jackpot',1000000]];
+ for(const [tier,amount] of tickets){
+  const entries=[{id:'lottery_ticket_'+tier+'_1',qty:1}];
+  for(const {level} of data.levels)assert.equal(saleEstimate(entries,byId,level,data.levels).total,amount);
+ }
+});
 test('unknown prices are excluded and counted rather than appearing as zero-priced loot',()=>{const local=new Map(byId);local.set('unknown',{...data.items[0],id:'unknown',sellBase:null});const result=saleEstimate([{id:'unknown',qty:3},{id:'gold_bar_1',qty:1}],local,5,data.levels);assert.equal(result.unknown,3);assert.equal(result.total,78000);assert.equal(result.lines[0].total,null);});
 test('packing conserves every quantity across several shapes and container sizes',()=>{const records=data.items.filter(i=>i.channel!=='cargo').slice(0,30),rows=records.map((r,i)=>({id:r.id,qty:1+i%9}));for(const container of [{width:6,height:3},{width:6,height:9}]){const result=packInventory(rows,byId,container);for(const row of rows){const placed=result.placements.filter(p=>p.id===row.id).reduce((s,p)=>s+p.qty,0),left=result.left.find(x=>x.id===row.id)?.qty||0;assert.equal(placed+left,row.qty);}for(const p of result.placements)assert.ok(canPlace(byId.get(p.id),p.x,p.y,container,result.placements,byId,p.uid));}});

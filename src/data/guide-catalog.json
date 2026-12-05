@@ -1,6 +1,18 @@
 {
   "articles": [
     {
+      "slug": "expensive-safe-vs-portable-safe",
+      "href": "/guides/expensive-safe-vs-portable-safe/",
+      "title": "Expensive Safe vs Portable Safe: Cargo Sale Prices",
+      "category": "money",
+      "summary": "Compare both ROB RUN cargo safes at all five Notoriety levels, find the cargo buyer and calculate the payout for the safes you carry.",
+      "art": [
+        "portableSafe",
+        "expensiveSafe"
+      ],
+      "reviewedAt": "2026-12-04"
+    },
+    {
       "slug": "beginner-guide",
       "href": "/guides/beginner-guide/",
       "title": "Your first hour in ROB RUN",

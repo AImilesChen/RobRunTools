@@ -55,7 +55,8 @@ const items=tables.items.map(r=>{
  const id=catalogId(r.id,baseName)||r.id;
  const modifier=modifiers[r.sellPriceModifierFunc];
  const cash=r.sellPriceModifierFunc==='cash';
- const base=cash?1:r.isSellAvailable&&typeof r.basePrice==='number'&&typeof modifier==='number'?Math.round(r.basePrice*modifier):null;
+ const faceValue=r.id.startsWith('lottery_ticket_') ? r.basePrice : 1;
+ const base=cash?faceValue:r.isSellAvailable&&typeof r.basePrice==='number'&&typeof modifier==='number'?Math.round(r.basePrice*modifier):null;
  return {id,sourceId:r.id,name,available:meta?.available!==false,category:r.type,rarity:String(r.rarity||'common').toLowerCase(),buyPrice:cash?null:r.basePrice,sellBase:base,sellable:r.isSellAvailable===true||cash,channel:cash?'cash':'goods',width:r.cellsSize?.countX||0,height:r.cellsSize?.countY||0,stack:r.stackSize||1,inventoryLines:r.inventoryLines||0,weaponId:r.weaponFunc||null,armorId:r.armorFunc||null,catalogId:catalogId(r.id,baseName),artId:icons[r.id]?r.id:icons[id]?id:null};
  });
 // Cargo is transported separately from the personal inventory.

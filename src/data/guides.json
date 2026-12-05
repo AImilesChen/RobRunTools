@@ -1,6 +1,93 @@
 {
   "articles": [
     {
+      "slug": "expensive-safe-vs-portable-safe",
+      "href": "/guides/expensive-safe-vs-portable-safe/",
+      "title": "Expensive Safe vs Portable Safe: Cargo Sale Prices",
+      "category": "money",
+      "summary": "Compare both ROB RUN cargo safes at all five Notoriety levels, find the cargo buyer and calculate the payout for the safes you carry.",
+      "art": [
+        "portableSafe",
+        "expensiveSafe"
+      ],
+      "reviewedAt": "2026-12-04",
+      "publishedAt": "2026-12-04",
+      "answer": "Sell both cargo safes to the Smuggler. At Notoriety 5, one of each pays $375,000 before costs.",
+      "sections": [
+        {
+          "id": "sale-prices",
+          "title": "Sale price by Notoriety",
+          "body": "<p>Read across the row for your current level. Each amount is the gross payout for one safe. At every level the Expensive Safe pays twice as much. These figures use the cargo bonus for game build 4055.</p>",
+          "table": {
+            "headers": [
+              "Notoriety",
+              "Portable Safe",
+              "Expensive Safe"
+            ],
+            "rows": [
+              [
+                "Level 1",
+                "$100,000",
+                "$200,000"
+              ],
+              [
+                "Level 2",
+                "$105,000",
+                "$210,000"
+              ],
+              [
+                "Level 3",
+                "$110,000",
+                "$220,000"
+              ],
+              [
+                "Level 4",
+                "$115,000",
+                "$230,000"
+              ],
+              [
+                "Level 5",
+                "$125,000",
+                "$250,000"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "find-the-buyer",
+          "title": "Where to sell cargo safes",
+          "body": "<p>Take your safe in a cargo slot to a Smuggler exchange. Choose a numbered stop below to open its record on the Looty Bay map. If you also carry ordinary goods, plan a separate <a href=\"/guides/where-to-sell-loot/\">stop at the Fence</a> for those items.</p>"
+        },
+        {
+          "id": "estimate",
+          "title": "Calculate your haul",
+          "body": "<p>Start with a <a href=\"/tools/sale-calculator/?add=cargo_safe&amp;qty=1\">Portable Safe estimate</a> or an <a href=\"/tools/sale-calculator/?add=cargo_safe_legendary&amp;qty=1\">Expensive Safe estimate</a>. Set the quantity and your Notoriety, then add any other cargo before reading the total. For example, at level 3 one of each pays $110,000 plus $220,000, or $330,000 before costs.</p>"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Does the Fence buy a Portable Safe?",
+          "answer": "The Portable Safe is assigned to the Smuggler cargo channel. Use a cargo exchange for this sale."
+        },
+        {
+          "question": "How much does one of each safe pay at level 1?",
+          "answer": "Together they pay $300,000 before costs at level 1."
+        },
+        {
+          "question": "What does the price range mean?",
+          "answer": "The lower end is the level 1 cargo payout. The upper end includes the 25% cargo bonus at Notoriety level 5."
+        }
+      ],
+      "related": [
+        "where-to-sell-loot",
+        "notoriety-and-prices",
+        "gear-and-bags"
+      ],
+      "sources": [
+        "site"
+      ]
+    },
+    {
       "slug": "beginner-guide",
       "title": "Your first hour in ROB RUN",
       "category": "start",

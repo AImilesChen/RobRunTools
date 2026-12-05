@@ -1,0 +1,53 @@
+---
+import { itemById, toolData } from '../lib/tool-data';
+import { saleEstimate } from '../lib/tool-engine.mjs';
+import { workspaceUrl } from '../lib/workspace-state.mjs';
+
+const items = ['cargo_safe','cargo_safe_legendary'].map(id => itemById.get(id)!);
+const entries = items.map(item => ({id:item.id, qty:1}));
+const initial = saleEstimate(entries,itemById,5,toolData.levels);
+const plan = {version:2,kind:'sale',entries,settings:{level:5}};
+---
+<div class="haul" data-safe-haul data-levels={JSON.stringify(toolData.levels)}>
+  <div class="controls">{items.map(item=><label>
+    <img src={item.art!} alt="" width="84" height="70" loading="lazy"/>
+    <span>{item.name}<small>Quantity</small></span>
+    <input type="number" min="0" max="1000000" step="1" value="1" data-id={item.id} data-price={item.sellBase}/>
+  </label>)}
+  <label class="level">Notoriety <select>{toolData.levels.map(l=><option value={l.level} selected={l.level===5}>Level {l.level} (+{Math.round(l.cargo*100)}%)</option>)}</select></label></div>
+  <div class="result"><span>Estimated cargo payout</span><output aria-live="polite">${initial.total.toLocaleString('en-US')}</output><small>Smuggler · before costs</small><a class="btn" href={workspaceUrl(plan)}>Open this sale in calculator →</a></div>
+</div>
+<script>
+import {saleEstimate} from '../lib/tool-engine.mjs';
+import {workspaceUrl} from '../lib/workspace-state.mjs';
+for (const panel of document.querySelectorAll<HTMLElement>('[data-safe-haul]')) {
+  const inputs = [...panel.querySelectorAll<HTMLInputElement>('input')];
+  const levels = JSON.parse(panel.dataset.levels!);
+  const items = new Map(inputs.map(input=>[input.dataset.id!,{sellBase:Number(input.dataset.price),channel:'cargo'}]));
+  const select = panel.querySelector('select')!;
+  const output = panel.querySelector('output')!;
+  const link = panel.querySelector('a')!;
+  panel.addEventListener('input',()=>{
+    if(inputs.some(input=>!Number.isInteger(input.valueAsNumber)||!input.validity.valid)){
+      output.textContent='Enter whole quantities from 0 to 1,000,000.';link.hidden=true;return;
+    }
+    const level=Number(select.value);
+    const entries=inputs.map(input=>({id:input.dataset.id!,qty:input.valueAsNumber})).filter(entry=>entry.qty>0);
+    const result=saleEstimate(entries,items,level,levels);
+    output.textContent='$'+result.total.toLocaleString('en-US');
+    link.hidden=!entries.length;
+    link.href=workspaceUrl({version:2,kind:'sale',settings:{level},entries});
+  });
+}
+</script>
+<style>
+.haul{display:grid;grid-template-columns:1.2fr 1fr;border:1px solid var(--guide-border);background:var(--surface);margin-top:14px}
+.controls,.result{padding:clamp(14px,2vw,26px)}
+.controls label{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--guide-border);font-weight:700}.controls label:last-child{border:0}
+.controls small,.result small{display:block;color:var(--muted);font-weight:400}
+.controls input,.controls select{margin-left:auto;max-width:125px;width:30%;min-height:42px;background:#14191e;color:var(--text);border:1px solid #677580;padding:6px}
+.controls select{width:auto}.controls img{object-fit:contain}
+.result{background:linear-gradient(145deg,#393123,#202328);display:grid;align-content:center;justify-items:start;gap:5px}.result output{font:800 clamp(27px,3.4vw,48px)/1.15 var(--font-display);color:#ffcb77;overflow-wrap:anywhere;max-width:100%}.result .btn{margin-top:10px}.result [hidden]{display:none}
+@media(max-width:680px){.haul{grid-template-columns:1fr}.controls img{width:52px;height:46px}.controls label{gap:8px}}
+</style>
+
