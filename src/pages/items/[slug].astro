@@ -175,9 +175,9 @@ const pageDescription = isTicket ? 'Found a Lottery Ticket in ROB RUN? Compare t
       {referenceItem && <section class="source-card"><h2 class="block-title">Plan this exact variant</h2><p>{referenceItem.width} × {referenceItem.height} cells · maximum stack {referenceItem.stack} · game 0.7.0, build 4055 · dataset reviewed 2026-11-28.</p><p>Purchase reference: {referenceItem.buyPrice===null?'Unknown':'$'+referenceItem.buyPrice.toLocaleString('en-US')}. Buying and selling use separate values.</p><div class="detail-actions"><a class="btn" href={`/tools/sale-calculator/?add=${referenceItem.id}&qty=1`}>Calculate sale</a><a class="btn btn-dark" href={`/tools/inventory/?add=${referenceItem.id}&qty=1`}>Pack in a bag</a><a href="/rankings/">Back to rankings</a></div></section>}
 
       <section class="source-card">
-        <p class="eyebrow">// SOURCE</p>
+        <p class="eyebrow">// DATA NOTES</p>
         <p class="source-line">
-          {isTicket ? <>Item sizes, stack limits and reference values use build {toolData.build}. The four values above apply to checked results. <a href="/sources/#game-data">Game data notes →</a> · <a href="https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1349-how-do-i-sell-my-loot/">Kefir’s guide to selling loot ↗</a></> : 'Source: ROB RUN Wiki community record. Listed prices can change with Early Access updates.'}
+          {isTicket ? <>Item sizes, stack limits and reference values use build {toolData.build}. The four values above apply to checked results. <a href="/sources/#game-data">Game data notes →</a> · <a href="https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1349-how-do-i-sell-my-loot/">Kefir’s guide to selling loot ↗</a></> : 'Listed prices are reference values and may change with Early Access updates.'}
         </p>
         {imageReference && <p class="source-line">Game image © Kefir. <a href="/sources/#item-art">Image credits →</a></p>}
         <p class="source-line muted">Unofficial fan site · not affiliated with Kefir.</p>

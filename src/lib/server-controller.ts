@@ -22,7 +22,7 @@ try {
   const raw = workspaceStorage().getItem(SERVER_STORE);
   if (raw) { const parsed = JSON.parse(raw); if (!Array.isArray(parsed)) throw Error(); saved = cleanTimers(parsed); }
 } catch { originalInvalid = true; message('[data-storage-feedback]', 'Saved timers could not be read. Your existing storage has been left untouched; saving a replacement is disabled.', true); }
-const sourceName = (timer: Timer) => ({ tracker: 'ROB RUN Tracker', status: 'ROB RUN Status', 'manual-lifetime': 'Your in-game Lifetime', 'manual-opening': 'Your opening time', legacy: 'Saved custom schedule' }[timer.source || 'legacy']);
+const sourceName = (timer: Timer) => ({ tracker: 'Server directory observation', status: 'Server lookup observation', 'manual-lifetime': 'Your in-game Lifetime', 'manual-opening': 'Your opening time', legacy: 'Saved custom schedule' }[timer.source || 'legacy']);
 function commit(next: any[]) {
   if (originalInvalid) return false;
   try { workspaceStorage().setItem(SERVER_STORE, JSON.stringify(next)); saved = next; renderSaved(); renderDirectory(); message('[data-storage-feedback]'); return true; }
@@ -162,7 +162,7 @@ el('[data-server-search]').addEventListener('submit',async e=>{
     const result = await api('lookup?id=' + encodeURIComponent(id));
     if (seq !== searchSequence) return;
     if (result.known) {
-      show(result.row, 'Found in ROB RUN Status. Population is unavailable for this record.');
+      show(result.row, 'Server found. Population is unavailable for this record.');
       return;
     }
   } catch {
@@ -218,5 +218,5 @@ if(homeState){
   el<HTMLInputElement>('#state-query').value=homeState;
   el<HTMLFormElement>('[data-server-search]').requestSubmit();
 }
-api('overview').then(data=>{text('[data-steam-count]',data.players.toLocaleString('en-US'));text('[data-steam-time]','Whole game · '+data.source+' · '+fmt(data.checkedAt,true));const link=el<HTMLAnchorElement>('[data-steam-source]');link.href=data.source==='Steam Web API'?'https://store.steampowered.com/app/4262460/ROB_RUN/':'#server-sources';link.textContent=data.source==='Steam Web API'?'Steam source ↗':'Player count source ↓';}).catch(()=>{text('[data-steam-count]','Unavailable');text('[data-steam-time]','Steam could not be checked. Try again later.');});
+api('overview').then(data=>{text('[data-steam-count]',data.players.toLocaleString('en-US'));text('[data-steam-time]','Whole game · '+(data.source==='Steam Web API'?'Steam Web API':'Community observation')+' · '+fmt(data.checkedAt,true));const link=el<HTMLAnchorElement>('[data-steam-source]');link.href=data.source==='Steam Web API'?'https://store.steampowered.com/app/4262460/ROB_RUN/':'#server-sources';link.textContent=data.source==='Steam Web API'?'Steam source ↗':'Player count source ↓';}).catch(()=>{text('[data-steam-count]','Unavailable');text('[data-steam-time]','Steam could not be checked. Try again later.');});
 setInterval(tick,1000);setInterval(()=>{renderDirectory();if(!document.hidden)refreshList();},300000);

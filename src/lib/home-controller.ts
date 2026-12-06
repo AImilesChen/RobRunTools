@@ -30,7 +30,7 @@ if(root){
   try{const result=await api('lookup?id='+encodeURIComponent(id));if(seq!==lookupSequence)return;
    if(!result.known){stateMessage.textContent='No public record for '+id+'. Use your in-game Lifetime on the Servers page.';return;}
    const row=result.row,cleaned=cleanTimers([{...row,version:2,id:'home-check',name:id}]);if(cleaned.length!==1||cleaned[0].serverId!==id)throw Error('Invalid server record.');
-   showState(cleaned[0]);stateMessage.textContent='Observed by ROB RUN Status · checked '+stamp(row.checkedAt)+'. Verify Lifetime in game.';
+   showState(cleaned[0]);stateMessage.textContent='Server observation · checked '+stamp(row.checkedAt)+'. Verify Lifetime in game.';
   }catch{if(seq===lookupSequence)stateMessage.textContent='The lookup is unavailable. Use the manual timer on the Servers page.';}finally{if(seq===lookupSequence)button.disabled=false;}
  });
  q('#home-state').addEventListener('input',()=>{lookupSequence++;selectedState=null;stateResult.hidden=true;q<HTMLButtonElement>('[data-home-state-form] button').disabled=false;});
