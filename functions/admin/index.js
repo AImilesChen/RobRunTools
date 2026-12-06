@@ -1,8 +1,10 @@
+import {overviewView, settingsView} from '../../cloudflare/feedback/overview.mjs';
+import {adminDocument} from '../../cloudflare/feedback/admin-layout.mjs';
 import {createRemoteJWKSet, jwtVerify} from 'jose';
-import {feedbackCategories} from '../../src/lib/feedback-categories.mjs';
 import {analyticsView} from '../../cloudflare/feedback/analytics.mjs';
 
 const keySets = new Map();
+const feedbackCategories = {correction:'数据纠错',bug:'功能问题',suggestion:'改进建议',other:'其他反馈'};
 const headers = {
   'Cache-Control':'private, no-store',
   'Content-Type':'text/html; charset=utf-8',
@@ -12,10 +14,15 @@ const headers = {
   'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
 };
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const page = (body, status = 200, title = '反馈收件箱') => new Response(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · ROB RUN Companion</title><style>
-*{box-sizing:border-box}body{background:#10161b;color:#f4f5f6;font:16px/1.6 system-ui;margin:0}main{max-width:920px;margin:auto;padding:32px 18px}h1{font-size:clamp(26px,5vw,40px);margin:4px 0 20px}article{background:#1b242a;border:1px solid #41535b;padding:18px 22px;margin:14px 0;overflow-wrap:anywhere}article p{white-space:pre-wrap}small{color:#bfccd2}nav{display:flex;gap:14px;flex-wrap:wrap}a{color:#51ead5}a[aria-current]{color:white;font-weight:700}button{background:#35ddc2;color:#102325;border:0;padding:9px 14px;font-weight:700;cursor:pointer}form{margin-top:12px}
-.scroll{overflow:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;border-bottom:1px solid #41535b;padding:8px}h2{line-height:1.2}h3{margin:24px 0 8px}
-</style><main><small>ROB RUN COMPANION</small><h1>${title}</h1>${body}</main></html>`,{status,headers});
+const page = (body, status = 200, title = '反馈收件箱', active) =>
+  new Response(adminDocument(title,body,active),{status,headers});
+
+function record(row, status, preview = false) {
+  const label = status === 'new' ? '待处理' : '已处理';
+  const action = status === 'new' ? 'done' : 'new';
+  const form = preview ? '' : `<form method="post"><input type="hidden" name="id" value="${row.id}"><button name="status" value="${action}">${action==='done'?'标为已处理':'移回待处理'}</button></form>`;
+  return `<article class="record"><div class="row-head"><strong>${escape(feedbackCategories[row.category] || row.category)}</strong><small>#${row.id} · ${escape(row.created_at)} UTC</small></div><p class="message">${escape(row.message)}</p><div class="meta">来自页面　${escape(row.path)}${row.email && !preview?'<br>回复邮箱　'+escape(row.email):''}</div>${preview?`<span class="pill">${label}</span>`:form}</article>`;
+}
 
 async function isAdmin(request, env) {
   const issuer = env.FEEDBACK_ACCESS_ISSUER;
@@ -34,7 +41,10 @@ export async function onRequest({request, env}) {
   if (!await isAdmin(request, env)) return page('<p>请通过管理员邮箱验证后访问。</p>',403);
   const url = new URL(request.url);
   if (request.method === 'GET' && url.searchParams.get('view') === 'analytics') {
-    return page(await analyticsView(env, url.searchParams.get('days') === '28' ? 28 : 7),200,'网站数据');
+    return page(await analyticsView(env, url.searchParams.get('days') === '28' ? 28 : 7),200,'网站数据','analytics');
+  }
+  if (request.method === 'GET' && url.searchParams.get('view') === 'settings') {
+    return page(await settingsView(env),200,'接入状态','settings');
   }
   const db = env.FEEDBACK_DB;
   if (!db) return page('<p>收件箱暂时无法连接，请稍后刷新。</p>',503);
@@ -50,14 +60,24 @@ export async function onRequest({request, env}) {
     if (request.method !== 'GET') return page('<p>不支持此操作。</p>',405);
     const status = url.searchParams.get('status') === 'done' ? 'done' : 'new';
     const before = Number(url.searchParams.get('before')) || Number.MAX_SAFE_INTEGER;
+    const overview = !url.searchParams.has('status') && !url.searchParams.has('before') && url.searchParams.get('view') !== 'inbox';
+    const listing = overview
+      ? db.prepare('SELECT id,category,message,path,created_at,status FROM feedback ORDER BY id DESC LIMIT 3')
+      : db.prepare('SELECT id,category,message,email,path,created_at FROM feedback WHERE status=? AND id<? ORDER BY id DESC LIMIT 26').bind(status,before);
     const [counts, rows] = await db.batch([
-      db.prepare('SELECT status,count(*) AS n FROM feedback GROUP BY status'),
-      db.prepare('SELECT id,category,message,email,path,created_at FROM feedback WHERE status=? AND id<? ORDER BY id DESC LIMIT 26').bind(status,before)
+      db.prepare('SELECT status,count(*) AS n FROM feedback GROUP BY status'), listing
     ]);
     const totals = Object.fromEntries(counts.results.map(r => [r.status,r.n]));
-    const tabs = ['new','done'].map(s => `<a ${status===s?'aria-current="page"':''} href="?status=${s}">${s==='new'?'待处理':'已处理'}（${totals[s]||0}）</a>`).join('');
-    const articles = rows.results.slice(0,25).map(row => `<article><strong>${escape(feedbackCategories[row.category] || row.category)}</strong> · <small>#${row.id} · ${escape(row.created_at)} UTC</small><p>${escape(row.message)}</p><small>来自页面　${escape(row.path)}${row.email?'<br>回复邮箱　'+escape(row.email):''}</small><form method="post"><input type="hidden" name="id" value="${row.id}"><button name="status" value="${status==='new'?'done':'new'}">${status==='new'?'标为已处理':'移回待处理'}</button></form></article>`).join('');
+    const states = [['new','待处理'],['done','已处理']];
+    if (overview) {
+      const latest = rows.results.map(row=>record(row,row.status,true)).join('');
+      return page(await overviewView(env,totals,latest),200,'运营总览','overview');
+    }
+    const tabs = states.map(([id,label]) => `<a ${status===id?'aria-current="page"':''} href="?status=${id}">${label}（${totals[id]||0}）</a>`).join('');
+    const articles = rows.results.slice(0,25).map(row => record(row,status)).join('');
     const next = rows.results.length > 25 ? `<a href="?status=${status}&amp;before=${rows.results[24].id}">下一页 →</a>` : '';
-    return page(`<nav>${tabs}<a href="?view=analytics">网站数据</a><a href="/cdn-cgi/access/logout">退出登录</a></nav>${articles || '<p>这个列表暂无反馈。</p>'}${next}`);
+    const emptyTitle = before !== Number.MAX_SAFE_INTEGER ? '已到列表末尾' : status === 'new' ? '暂无待处理反馈' : '暂无已处理反馈';
+    const empty = `<div class="empty"><strong>${emptyTitle}</strong><p>${status==='new'?'用户通过网站右下角的 Feedback 提交后，反馈会出现在待处理列表。':'在待处理列表中标为已处理的反馈会显示在这里。'}</p><a href="?status=${status==='new'?'done':'new'}">查看${status==='new'?'已处理':'待处理'}反馈 →</a></div>`;
+    return page(`<section class="panel"><div class="filters"><h2>反馈列表</h2><nav class="seg" aria-label="处理状态">${tabs}</nav></div>${articles||empty}${next}</section>`,200,'反馈收件箱','inbox');
   } catch { return page('<p>操作暂时未完成，请刷新后重试。</p>',503); }
 }

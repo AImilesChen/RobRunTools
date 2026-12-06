@@ -30,7 +30,7 @@ async function accessToken(env) {
   return result.access_token;
 }
 
-async function traffic(env, days, token) {
+async function trafficReports(env, days, token) {
   const metrics = ['totalUsers','sessions','userEngagementDuration','activeUsers'].map(name=>({name}));
   const base = {dateRanges:[{startDate:days+'daysAgo',endDate:'yesterday'}],metrics,
     dimensionFilter:{filter:{fieldName:'hostName',stringFilter:{matchType:'EXACT',value:'robrun.win'}}}};
@@ -42,16 +42,47 @@ async function traffic(env, days, token) {
     {...base,dateRanges:[{startDate:days*2+'daysAgo',endDate:(days+1)+'daysAgo'}]}
   ];
   const data = await post('https://analyticsdata.googleapis.com/v1beta/properties/'+env.GA4_PROPERTY_ID+':batchRunReports',{requests},token);
-  const [daily,countries,channels,current,previous] = data.reports;
+  return data.reports;
+}
+
+async function traffic(env, days, token) {
+  const [daily,countries,channels,current,previous] = await trafficReports(env,days,token);
   const rows = (report, format) => (report.rows || []).map(row=>format(row.dimensionValues[0].value,...row.metricValues.map(x=>x.value)));
   const summary = [current,previous].flatMap((report,i)=>(report.rows || []).map(row=>{
     const [users,sessions,seconds,active] = row.metricValues.map(m=>m.value);
     return [(i?'上一周期':'本周期')+' · '+days+' 天',number(users),number(sessions),duration(seconds,active)];
   }));
-  return table(['周期','去重访客','会话','每活跃用户平均参与时间'],summary)+'<h3>每日流量</h3><p>按 GA4 媒体资源时区，截止昨天。平均参与时间是页面处于前台的累计参与秒数除以活跃用户数。仅覆盖本站允许统计且访客同意的页面。</p>'+
+  const currentMetrics = current.rows?.[0]?.metricValues.map(m=>m.value);
+  const highlights = currentMetrics ? '<div class="tiles"><div class="tile"><span>本周期去重访客</span><strong>'+number(currentMetrics[0])+'</strong></div><div class="tile"><span>每活跃用户平均参与时间</span><strong>'+duration(currentMetrics[2],currentMetrics[3])+'</strong></div></div>' : '';
+  return highlights+table(['周期','去重访客','会话','每活跃用户平均参与时间'],summary)+'<h3>每日流量</h3><p>按 GA4 媒体资源时区，截止昨天。平均参与时间是页面处于前台的累计参与秒数除以活跃用户数。仅覆盖本站允许统计且访客同意的页面。</p>'+
     table(['日期','访客','会话','每活跃用户平均参与时间'],rows(daily,(date,users,sessions,seconds,active)=>[date.slice(0,4)+'-'+date.slice(4,6)+'-'+date.slice(6),number(users),number(sessions),duration(seconds,active)]))+
     '<h3>访客来自哪些国家或地区</h3>'+table(['国家或地区','访客','会话'],rows(countries,(country,users,sessions)=>[country,number(users),number(sessions)]))+
     '<h3>流量来自哪些渠道</h3>'+table(['渠道','会话'],rows(channels,(channel,users,sessions)=>[channel,number(sessions)]));
+}
+
+export function reportConfiguration(env) {
+  const credentials = Boolean(env.GOOGLE_REPORT_CLIENT_EMAIL && env.GOOGLE_REPORT_PRIVATE_KEY);
+  return {credentials, property:/^\d+$/.test(env.GA4_PROPERTY_ID || '')};
+}
+
+export async function overviewTraffic(env) {
+  const {credentials,property} = reportConfiguration(env);
+  const empty = {visitors:'—', engagement:'—', daily:[], countries:[]};
+  if (!credentials || !property) return {...empty,status:'待接入'};
+  try {
+    const reports = await trafficReports(env,7,await accessToken(env));
+    const metrics = reports[3].rows?.[0]?.metricValues;
+    const breakdown = (report) => (report.rows || []).map(row=>({
+      label:row.dimensionValues[0].value, users:Number(row.metricValues[0].value)
+    }));
+    return {
+      visitors:metrics?number(metrics[0].value):'—',
+      engagement:metrics?duration(metrics[2].value,metrics[3].value):'—',
+      daily:breakdown(reports[0]).reverse(),
+      countries:breakdown(reports[1]).slice(0,5),
+      status:'已连接'
+    };
+  } catch { return {...empty,status:'读取失败'}; }
 }
 
 async function search(env, days, token) {
@@ -75,19 +106,21 @@ export async function analyticsView(env, days) {
     try { token = await accessToken(env); } catch { /* Show source status in the dashboard. */ }
   }
   const authMessage = env.GOOGLE_REPORT_PRIVATE_KEY && env.GOOGLE_REPORT_CLIENT_EMAIL ? 'Google 身份验证暂时失败，请检查服务账号授权后刷新。' : '尚待连接 Google 只读服务账号。';
-  const section = async (title, enabled, load, setup) => {
-    let content;
-    if (!enabled) content='<p>'+setup+'</p>';
-    else if (!token) content='<p>'+authMessage+'</p>';
-    else {
-      try { content=await load(env,days,token); }
-      catch { content='<p>暂时无法读取此报表，请检查 API 和该资源的只读权限后刷新。</p>'; }
+  const section = async (title, description, enabled, load, setup) => {
+    let content, status;
+    if (!enabled || !token) {
+      status = enabled && env.GOOGLE_REPORT_PRIVATE_KEY && env.GOOGLE_REPORT_CLIENT_EMAIL ? '授权异常' : '待接入';
+      content = '<p>'+(!enabled?setup:authMessage)+'</p>';
+    } else {
+      try { content=await load(env,days,token); status='已连接'; }
+      catch { status='读取失败'; content='<p>请检查 API 与该资源的只读权限，然后刷新报表。</p>'; }
     }
-    return '<article><h2>'+title+'</h2>'+content+'</article>';
+    return `<section class="panel source"><div class="panel-head"><h2>${title}</h2><span class="pill ${status==='已连接'?'ready':'pending'}">${status}</span></div><p class="note">${description}</p>${content}</section>`;
   };
   const sections = await Promise.all([
-    section('访问与参与 · GA4',/^\d+$/.test(env.GA4_PROPERTY_ID || ''),traffic,'待设置 GA4 数字媒体资源 ID，并授权读取访问数据。'),
-    section('自然搜索 · Search Console',true,search,'')
+    section('访问与参与 · GA4','每日访客、平均参与时间、来源国家与流量渠道。',/^\d+$/.test(env.GA4_PROPERTY_ID || ''),traffic,'待设置 GA4 数字媒体资源 ID，并授权读取访问数据。'),
+    section('自然搜索 · Search Console','Google 网页搜索的点击、曝光、查询词和落地页。',true,search,'')
   ]);
-  return '<nav><a href="/admin/">反馈收件箱</a><a href="?view=analytics&days=7" '+(days===7?'aria-current="page"':'')+'>近 7 天</a><a href="?view=analytics&days=28" '+(days===28?'aria-current="page"':'')+'>近 28 天</a><a href="/cdn-cgi/access/logout">退出登录</a></nav>'+sections.join('');
+  const periods = [7,28].map(n=>`<a href="?view=analytics&amp;days=${n}" ${days===n?'aria-current="page"':''}>近 ${n} 天</a>`).join('');
+  return `<div class="toolbar"><strong>报表周期</strong><nav class="seg" aria-label="报表周期">${periods}</nav></div>`+sections.join('');
 }
