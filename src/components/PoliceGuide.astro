@@ -38,7 +38,7 @@ const nextPlaces=['looty-bay-bank','grand-hotel','art-gallery'].map(slug=>profil
     <div class="cardgrid">{cards.map(({id,area,copy,tool})=>
       <article class:list={['card',{armory:id==='vip_key_4'}]}>
         <figure class="token">{tool.item.art&&<img src={tool.item.art} alt={tool.label} width="110" height="110"/>}</figure>
-        <div><div class="mini">{area}</div><h3>{tool.item.url?<a href={tool.item.url}>{tool.label}</a>:tool.label}</h3><p>{copy}</p>
+        <div><div class="mini">{area}</div><h3>{tool.item.url?<a href={tool.item.url}>{tool.label}</a>:tool.label}</h3><p>{copy}</p>{id==='vip_key_4' && <p><a href="/barter/?want=vip_key_4">Check the Evidence exchange →</a></p>}
           <button type="button" class="add" data-kit-toggle={id} data-qty={tool.qty} data-add-label="Add to kit ＋" data-added-label="✓ Added to kit" aria-pressed="false" data-profile-js hidden>Add to kit ＋</button>
         </div>
       </article>)}</div>

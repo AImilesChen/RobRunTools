@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import {itemById} from '../lib/tool-data';
+import places from '../data/map-places.json';
+import motel from '../../assets/maps/motel.webp';
+import scene from '../../assets/game-scenes/collection-workbench.webp';
+import {offers,outputs,searchableInputs,inputLabel,motelMap} from '../lib/barter';
+import reference from '../data/barter.json';
+import '../styles/barter.css';
+const example=offers.find(o=>o.key==='glass_cutter_1')!;
+const lenny=places.find(p=>p.id==='motel-lenny')!;
+const camera=offers.find(o=>o.key==='decoder_2')!;
+const decoder=offers.find(o=>o.key==='decoder_1')!;
+const idCards=offers.filter(o=>['vip_key_4','vip_key_5'].includes(o.output));
+const number=(n:number)=>n.toLocaleString('en-US');
+---
+<BaseLayout title="ROB RUN Barter Finder – Trade Recipes, Materials & Lenny’s Motel" description="Find what you can barter in ROB RUN, compare both Epic Decoder trades, count missing materials and cash, and locate the exchange at Lenny’s Motel.">
+<main class="barter container">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / Barter</nav>
+  <header class="barter-hero">
+    <Image src={scene} alt="" width={1024} loading="eager" />
+    <div><h1>Barter <em>Finder</em></h1><p>See what your items can buy. Pick a trade to check the exact gear and cash to bring to Lenny’s Motel.</p><a href="#exchange">Find an exchange ↓</a></div>
+    <a class="hero-example" href="/barter/?want=glass_cutter_1#exchange" aria-label="See the Glass Cutter trade">
+      <span><img src={example.ingredients[0].item.art!} alt="" width="106" height="68"/><strong>3 full Code Tablets</strong></span>
+      <b aria-hidden="true">→</b><span><img src={example.product.art!} alt="" width="106" height="68"/><strong>1 Glass Cutter</strong></span>
+    </a>
+  </header>
+  <section class="barter-finder" id="exchange" aria-labelledby="exchange-title">
+    <div class="section-head"><h2 id="exchange-title">Find an exchange</h2><span>{outputs.length} rewards · {offers.length} recipes · {Object.keys(reference.traders).length} trader lists</span></div>
+    <div class="finder-controls" data-enhance hidden>
+      <div class="mode" role="group" aria-label="Search direction"><button data-mode="want" aria-pressed="true">I want an item</button><button data-mode="have" aria-pressed="false">I have an item</button></div>
+      <label id="want-field">Find a reward<input type="search" id="find-reward" placeholder="Drill, ID card, Decoder…" autocomplete="off"/></label>
+      <label id="have-field" hidden>Item in your inventory<select id="held-item"><option value="">Choose an item or variant</option>{searchableInputs.map(i=><option value={i.id}>{inputLabel(i)}</option>)}</select></label>
+    </div>
+    <p id="match-notice" role="status" aria-live="polite" hidden></p>
+    <button type="button" id="related-variant" hidden></button>
+    <div id="past-matches" hidden aria-label="Matching past exchanges"></div>
+    <div class="exchange-grid">
+      <nav class="reward-rail" aria-label="Exchange rewards">{outputs.map(o=><a href={'#offer-'+offers.find(r=>r.output===o.output)!.key} data-reward={o.output} data-label={o.label}>
+        <img src={o.product.art!} alt="" width="66" height="48"/><span><strong>{o.label}</strong><small>{offers.filter(r=>r.output===o.output).length===2?'2 trade routes':o.product.rarity}</small></span><b aria-hidden="true">›</b>
+      </a>)}</nav>
+      <div class="offer-stack">{offers.map(o=><article class="offer-panel" id={'offer-'+o.key} data-offer={o.key} data-output={o.output} data-ingredients={o.ingredients.map(i=>i.item.id).join(' ')}>
+        <header class="offer-head"><div><span class="tier">{o.product.rarity} · Trade reward</span><h3>{o.label}</h3><p>{o.use}</p></div><img src={o.product.art!} alt={o.label} width="144" height="100"/></header>
+        {offers.filter(r=>r.output===o.output).length>1&&<nav class="route-picker" aria-label="Decoder trade routes">{offers.filter(r=>r.output===o.output).map(r=><a href={'#offer-'+r.key} data-route={r.key} aria-current={r.key===o.key?'true':undefined}>{r.route}</a>)}</nav>}
+        <div class="bill"><div class="bill-title"><h4>What to bring</h4><label data-enhance hidden>Rewards wanted <input type="number" data-target value="1" min="1" max="999" step="1" inputmode="numeric"/></label></div>
+        <div class="bill-rows">{o.ingredients.map(({item,count})=><div class="bill-row" data-ingredient={item.id} data-count={count}>
+          <img src={item.art!} alt="" width="60" height="50"/><div class="ingredient-name"><strong>{item.url?<a href={item.url}>{item.name}</a>:item.name}</strong><small>{item.id==='cash_1'?'Trade payment':item.rarity}</small></div>
+          <div><small>Required</small><b data-total>{item.id==='cash_1'?'$':''}{number(count)}</b></div>
+          <label data-enhance hidden>On hand<input data-owned type="number" value="0" min="0" max="999999999" step="1" inputmode="numeric" aria-label={'Owned '+inputLabel(item)}/></label>
+        </div>)}</div>
+        <p class="shortfall" data-shortfall data-enhance hidden aria-live="polite"></p>
+        <div class="bill-actions"><button class="reset-barter" type="button" data-reset data-enhance hidden>Reset all quantities</button><a class="primary" href={motelMap}>Locate Lenny on the map ↗</a>{o.guide&&<a href={'/locations/'+o.guide+'/'}>Read the location guide →</a>}{o.product.url&&<a href={o.product.url}>Item details →</a>}</div></div>
+      </article>)}</div>
+    </div>
+  </section>
+  <section class="barter-guide"><div class="section-head"><h2>Where to make the trade</h2></div>
+    <div class="trader-card"><a class="motel-picture" href={motelMap} aria-label="Find Lenny on the motel map"><span class="map-frame"><Image src={motel} alt="Layout of Lenny’s Motel" width={500}/><span class="lenny-pin" style={`left:${lenny.u*100}%;top:${lenny.v*100}%`}>Lenny</span></span></a><div><h3>Lenny’s Motel</h3><p>Enter the saloon and walk past the bar. Look for the metal door beneath the <strong>Goods for Goods</strong> sign. Interact with the door to see the offers and confirm your exchange in game.</p><a href={motelMap}>Open motel map →</a><p class="map-note">The marker locates Lenny in the motel. A city trader also lists these recipes in the data. Its door location is unconfirmed.</p></div></div>
+  </section>
+  <section class="barter-guide field-notes" aria-labelledby="trade-guide"><div class="section-head"><h2 id="trade-guide">Before you trade</h2></div>
+    <article class="trade-lesson">
+      <div class="lesson-copy"><h3>Check the camera’s fill state</h3><p>The Drill and the camera route for the Epic Decoder both take a <strong>full Epic Action Camera</strong>. Look for Epic rarity and a full charge. The Epic camera fills at 70 points.</p><a href="/barter/?have=action_camera_2_full#exchange">Show its two uses →</a></div>
+      <div class="item-strip">{['action_camera_2_cumulative','action_camera_2_full'].map((id,i)=><figure><img src={itemById.get(id)!.art!} width="110" height="76" alt=""/><figcaption>{i?'Full · accepted':'Partial · keep charging'}</figcaption></figure>)}</div>
+    </article>
+    <article class="trade-lesson">
+      <div class="lesson-copy"><h3>Pick a route to the Epic Decoder</h3><p>Have three Uncommon Decoders? Add $10,000 and keep your camera for a Drill. Trading the full camera instead lets you keep the cash. Both offers give one Epic Decoder.</p></div>
+      <div class="item-strip">{[decoder,camera].map(o=><a href={'/barter/?trade='+o.key+'#exchange'}><img src={o.ingredients[0].item.art!} width="110" height="76" alt=""/><strong>{o.key==='decoder_1'?'3 Decoders + $10,000':'1 full Epic camera'}</strong><small>Open recipe →</small></a>)}</div>
+    </article>
+    <article class="trade-lesson">
+      <div class="lesson-copy"><h3>Match the ID Card to the door</h3><p>Take Evidence to get the police armory card. A full set of Deposit Box Keys gets you the bank card. At the bank, use a Drill to reach the inner gold vault first.</p></div>
+      <div class="item-strip">{idCards.map(o=><a href={'/barter/?want='+o.output+'#exchange'}><img src={o.product.art!} width="110" height="76" alt=""/><strong>{o.label}</strong><small>{o.ingredients[0].count} × {o.ingredients[0].item.name}</small></a>)}</div>
+    </article>
+  </section>
+  <section class="barter-guide" id="past"><div class="section-head"><h2>Past &amp; suspended trades</h2></div><p>Both trader lists share {offers.length} recipes. Two recipes produce the same Epic Decoder, giving {outputs.length} distinct rewards. These older offers fall outside those lists.</p>
+    <div class="other-offers">{reference.other.map(r=><article id={'past-'+r.output} data-past={r.output} data-past-input={r.input} data-label={r.label} data-status={r.status}><img src={itemById.get(r.output)!.art!} width="75" height="58" alt="" loading="lazy"/><span>{r.status}</span><h3>{r.label}</h3><strong>{r.cost}</strong><p>{r.reason}</p></article>)}</div>
+  </section>
+  <footer class="barter-notes">Trader lists reviewed {reference.reviewed} · Reference build {reference.build} · Offers may change with game updates. <a href="/sources/">Game data notes →</a></footer>
+</main>
+</BaseLayout>
+<script>import '../lib/barter-controls';</script>

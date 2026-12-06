@@ -67,7 +67,7 @@ const x=place.u*city.width,y=place.v*city.height;
     <div class="title"><h2 id="access">Build your gallery kit</h2>{packingGuide&&<a class="guide-link" href={packingGuide.href}>Gear &amp; packing guide</a>}</div>
     <div class="toolgrid">{profile.kit.map(t=><article class="tool" id={'tool-'+t.id}>
       {t.item.art&&<img src={t.item.art} alt="" width="120" height="88" loading="lazy"/>}
-      <div><h3>{t.item.url?<a href={t.item.url}>{t.label}</a>:t.label}</h3><p>{notes[t.id]}</p></div>
+      <div><h3>{t.item.url?<a href={t.item.url}>{t.label}</a>:t.label}</h3><p>{notes[t.id]}</p>{t.id==='glass_cutter_1' && <p><a href="/barter/?want=glass_cutter_1">Glass Cutter exchange →</a></p>}</div>
       <button type="button" data-kit-toggle={t.id} data-qty={t.qty} data-compact-toggle data-profile-js hidden aria-pressed="false">Add ×{t.qty}</button>
     </article>)}</div>
     <div class="save" data-profile-js hidden><b id="kit-title">Your kit</b><span data-kit-summary>Choose tools above.</span>

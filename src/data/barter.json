@@ -1,0 +1,23 @@
+{
+  "build": 4055,
+  "reviewed": "2026-12-05",
+  "traders": {
+    "default_trader": ["vip_key_1","vip_key_2","drill_1","glass_cutter_1","defense_module_2","decoder_1","decoder_2","police_badge_1"],
+    "city_trader": ["vip_key_1","vip_key_2","drill_1","glass_cutter_1","defense_module_2","decoder_1","decoder_2","police_badge_1"]
+  },
+  "offers": [
+    {"key":"drill_1","output":"drill_1","label":"Drill","route":"Camera & USB tools","inputs":{"action_camera_2_full":1,"usb_1_full":2,"cash_1":50000},"use":"Opens the main vault at Looty Bay Bank.","guide":"looty-bay-bank"},
+    {"key":"glass_cutter_1","output":"glass_cutter_1","label":"Glass Cutter","route":"Code Tablets","inputs":{"tablet_1_full":3},"use":"Opens the special exhibit at the Art Gallery.","guide":"art-gallery"},
+    {"key":"vip_key_1","output":"vip_key_4","label":"Police Armory ID Card","route":"Evidence","inputs":{"police_evidence_1":20},"use":"Opens the police armory. The station room keycard opens a different door.","guide":"police-station"},
+    {"key":"vip_key_2","output":"vip_key_5","label":"Bank Gold Vault ID Card","route":"Deposit Box Keys","inputs":{"deposit_box_1_full":1},"use":"Opens the inner gold vault. Bring a Drill to get through the main vault first.","guide":"looty-bay-bank"},
+    {"key":"decoder_1","output":"decoder_2","label":"Epic Decoder","route":"Uncommon Decoders & cash","inputs":{"decoder_1":3,"cash_1":10000},"use":"One of two exchanges for the same Epic Decoder."},
+    {"key":"decoder_2","output":"decoder_2","label":"Epic Decoder","route":"Full Epic Action Camera","inputs":{"action_camera_2_full":1},"use":"The camera route uses no cash. The same camera can also go toward a Drill."},
+    {"key":"police_badge_1","output":"police_badge_2","label":"Lieutenant’s Badge","route":"Sergeant’s Badges","inputs":{"police_badge_1":15},"use":"Trade fifteen Sergeant’s Badges for one Lieutenant’s Badge."},
+    {"key":"defense_module_2","output":"defense_module_3","label":"Legendary Electronic Fuse","route":"Epic fuse & cash","inputs":{"defense_module_2":1,"cash_1":250000},"use":"Upgrade an Epic Electronic Fuse to the Legendary variant."}
+  ],
+  "other": [
+    {"output":"evict_plot_1","input":"decoder_2","label":"Eviction Right","cost":"50 Epic Decoders","status":"Suspended","reason":"The November 17 patch paused this exchange. The recipe remains in the data but neither trader lists it."},
+    {"output":"police_badge_3","input":"police_badge_2","label":"Captain’s Badge","cost":"5 Lieutenant’s Badges","status":"Former trade","reason":"The former badge upgrade is absent from both reviewed trader lists. Keep your badges if this is your goal."},
+    {"output":"buletti_soltempra","input":"gold_bar_1","label":"Buletti Soltempra","cost":"75 Gold Bars","status":"Former trade","reason":"The Gold Bar exchange was removed at launch. Neither reviewed trader lists the car."}
+  ]
+}

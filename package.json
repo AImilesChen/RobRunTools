@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "prebuild": "node scripts/item-archive.mjs --check-current",
     "build": "astro build",
-    "postbuild": "node scripts/check-history-build.mjs",
+    "postbuild": "node scripts/check-history-build.mjs && node scripts/check-barter-build.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },

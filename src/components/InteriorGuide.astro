@@ -69,7 +69,7 @@ const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maxim
   <section class="block" id="access"><div class="heading" id="kit"><h2>Build your {interior.shortName} kit</h2><p>Select the areas you plan to visit.</p></div>
     <div class="kit" style={'--tools:'+kit.length}>{kit.map(({id,label,item,qty,zone,note})=><article class="tool" id={'kit-'+id}>
       <figure>{item.art&&<img alt="" src={item.art} width="130" height="84" loading="lazy"/>}</figure>
-      <h3>{item.url?<a href={item.url}>{label}</a>:label}</h3><p>{zone} · ×{qty}</p><p class="tool-note">{note}</p><button type="button" data-kit-toggle={id} data-qty={qty} data-profile-js hidden aria-pressed="false">+ Add to kit</button>
+      <h3>{item.url?<a href={item.url}>{label}</a>:label}</h3><p>{zone} · ×{qty}</p><p class="tool-note">{note}</p>{bank && ['drill_1','vip_key_5'].includes(id) && <p><a href={'/barter/?want='+id}>View trade materials →</a></p>}<button type="button" data-kit-toggle={id} data-qty={qty} data-profile-js hidden aria-pressed="false">+ Add to kit</button>
     </article>)}</div>
     <div class="plan" data-profile-js hidden><b>Your kit</b><span data-kit-summary>Choose tools above.</span><button type="button" data-save-preparation disabled>Save kit</button></div>
     <p class="kit-status" data-kit-notice role="status"></p>

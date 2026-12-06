@@ -1,5 +1,6 @@
 import guideCatalog from '../data/guide-catalog.json';
 export const tools = [
+  {href:'/barter/', name:'Barter Finder', text:'Check trade materials, alternate recipes and where to exchange them.', keywords:'lenny motel suspicious door barter trade drill camera decoder fuse id card evidence', aliases:['trades','goods for goods']},
   {href:'/base-building/', name:'Base Building Directory', text:'Find structures, equipment, research fees and installation requirements for your plot.', keywords:'base building construction housing furniture fittings workbench warehouse land title', aliases:['base planner','buildings'] },
   { href: '/tools/cycle-planner/', name: '7-Day Cycle Planner', text: 'Plan tasks for each day before the Federal Raid.', keywords: 'seven day week checklist server lifetime wipe tasks', aliases: ['cycle planner','seven day planner'] },
   { href: '/tools/collection-calculator/', name: 'Collection Calculator', text: 'Track set pieces, budget for missing items and compare crate values.', keywords: 'collection table crate set checklist missing jewelry calculator', aliases: ['collections','collection budget'] },

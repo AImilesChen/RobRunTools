@@ -4,6 +4,7 @@ import {vehicleTrunks, families} from '../../lib/vehicle-budget.mjs';
 import { productionLink } from "../../lib/production";
 import BaseProject from '../../components/BaseProject.astro';
 import {projectsByPath} from '../../lib/base-projects';
+import {offers as barterOffers, searchableInputs} from '../../lib/barter';
 import TicketLookup from '../../components/TicketLookup.astro';
 import { Image } from 'astro:assets';
 import cityMap from '../../../assets/maps/looty-bay.webp';
@@ -55,6 +56,8 @@ const imageReference = catalogItemArt(item)?.reference;
 const productionMode = productionLink(item.id);
 const itemPath = '/items/'+item.slug+'/';
 const baseProject = projectsByPath.get(itemPath);
+const barterReward = barterOffers.find(o=>o.product.url===itemPath);
+const barterInput = searchableInputs.find(i=>i.url===itemPath);
 const ItemHeading = baseProject ? 'h2' : 'h1';
 const collectionSets = collections.filter(s => s.parts.some(p=>p.url===itemPath) || s.reward.url===itemPath);
 const relatedItems = catalogItems.filter(candidate => candidate.category === item.category && candidate.name !== item.name).slice(0, 4);
@@ -140,6 +143,10 @@ const pageDescription = isTicket ? 'Found a Lottery Ticket in ROB RUN? Compare t
 
       {(Object.hasOwn(vehicleTrunks,item.id)||families.some(f=>f.parts.includes(item.id))) && <section class="source-card"><h2 class="block-title">Plan a vehicle build</h2><a href={'/tools/vehicle-calculator/'+(Object.hasOwn(vehicleTrunks,item.id)?'?car='+item.id:'?part='+item.id)}>Open vehicle budget planner →</a></section>}
       {collectionSets.length > 0 && <section class="source-card"><h2 class="block-title">Collection Table sets</h2><ul>{collectionSets.map(s=><li><a href={collectionPath+'?set='+s.id+'#collection-workbench'}>{s.tier} {s.code} · {s.name} checklist →</a></li>)}</ul></section>}
+      {(barterReward || barterInput) && <section class="source-card"><h2 class="block-title">Barter exchanges</h2>
+        {barterReward && <p><a href={'/barter/?want='+barterReward.output}>See what to bring for {barterReward.label} →</a></p>}
+        {barterInput && <p><a href={'/barter/?have='+barterInput.id}>Check trades for this exact item variant →</a></p>}
+      </section>}
       {productionMode && <section class="source-card"><h2 class="block-title">Plan production</h2><a href={productionMode}>Open production planner →</a></section>}
       {relatedLocations.length > 0 && <section class="source-card"><h2 class="block-title">Related location references</h2><p class="price-note">These building references mention this item or tool. They do not guarantee current loot or availability.</p><ul>{relatedLocations.map(place=><li><a href={`/locations/${place.slug}/`}>{place.name} · {place.district} →</a></li>)}</ul></section>}
       {isTicket && <>
