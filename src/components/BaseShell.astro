@@ -1,0 +1,17 @@
+---
+import '../styles/base-building.css';
+import {baseDirectory} from '../lib/base-projects';
+import baseScene from '../../assets/game-scenes/base-planning.webp';
+import shopScene from '../../assets/game-scenes/production-workshop.webp';
+interface Props { title:string; tag:string; intro:string; art?:string|null; workshop?:boolean; hub?:boolean }
+const {title,tag,intro,art,workshop,hub}=Astro.props;
+---
+<div class="base-guide"><div class="wrap">
+  <nav class="crumb" aria-label="Base building breadcrumb"><a href="/">Home</a> / {hub ? 'Base Building' : <><a href={baseDirectory}>Base Building</a> / {title}</>}</nav>
+  <header class:list={['hero',{'project-hero':!hub}]} style={{'--scene':'url('+(workshop?shopScene:baseScene).src+')'}}>
+    <div><div class="type">{tag}</div><h1>{hub ? <>Base <em>building</em></> : title}</h1><p>{intro}</p><div class="meta">GAME DATA · BUILD 4055</div></div>
+    {art && <img class="hero-art" src={art} alt="" />}
+  </header>
+  <slot />
+  <div class="credit note">Game imagery © Kefir. Reference prices use build 4055. <a href="/sources/#game-data">Game data notes →</a></div>
+</div></div>

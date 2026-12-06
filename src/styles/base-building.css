@@ -1,0 +1,965 @@
+.base-guide {
+  color-scheme: dark;
+  --bg: #10171b;
+  --panel: #1a252a;
+  --line: #35444a;
+  --mint: #43dfc4;
+  --lime: #d5f541;
+  --text: #f1f4f2;
+  --sub: #bac7c8;
+  --gold: #ffd087;
+}
+
+.base-guide * {
+  box-sizing: border-box;
+}
+
+.base-guide {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.54 Roboto,Arial,sans-serif;
+}
+
+.base-guide a {
+  color: var(--mint);
+  text-decoration: none;
+}
+
+.base-guide a:hover {
+  text-decoration: underline;
+}
+
+.base-guide button,.base-guide input,.base-guide select {
+  font: inherit;
+}
+
+.base-guide a:focus-visible,.base-guide button:focus-visible,.base-guide input:focus-visible,.base-guide select:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.base-guide .wrap {
+  max-width: 1232px;
+  padding: 0 36px;
+  margin: auto;
+}
+
+.base-guide .crumb {
+  font-size: 13px;
+  color: var(--sub);
+  margin: 17px 0;
+}
+
+.base-guide .hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #465856;
+  border-left: 4px solid var(--mint);
+  background: #182c2b;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  padding: 36px 40px;
+  min-height: 240px;
+}
+
+.base-guide .hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,#132327 8%,#132327ef 36%,#13232762 62%,#13232720),var(--scene) right 45%/cover;
+  z-index: -1;
+}
+
+.base-guide .hero.project-hero:before {
+  background: linear-gradient(90deg,#142426 13%,#132327e8 51%,#142625bc),var(--scene) center/cover;
+}
+
+.base-guide .tag,.base-guide .mini,.base-guide .type,.base-guide th {
+  font: 700 14px/1.25 "Barlow Condensed",Arial,sans-serif;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.base-guide .tag,.base-guide .type {
+  color: var(--mint);
+}
+
+.base-guide h1,.base-guide h2,.base-guide h3 {
+  font-family: "Barlow Condensed",Impact,sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  line-height: .97;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.base-guide h1 {
+  font-size: clamp(48px,5vw,76px);
+  margin: 12px 0;
+}
+
+.base-guide h1 em {
+  color: var(--lime);
+}
+
+.base-guide .hero p {
+  max-width: 490px;
+  color: #e1e7e5;
+  margin: 8px 0;
+}
+
+.base-guide .hero-art {
+  max-width: 200px;
+  max-height: 140px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 10px #0009);
+  margin: 0 55px;
+}
+
+.base-guide .meta {
+  font: 700 14px "Barlow Condensed";
+  color: #b2c3be;
+  margin-top: 18px;
+}
+
+.base-guide .section {
+  margin-top: 36px;
+}
+
+.base-guide .heading {
+  display: flex;
+  gap: 16px;
+  align-items: end;
+  margin-bottom: 14px;
+  justify-content: space-between;
+}
+
+.base-guide .heading h2 {
+  border-left: 4px solid var(--lime);
+  padding-left: 12px;
+}
+
+.base-guide h2 {
+  font-size: 33px;
+}
+
+.base-guide h3 {
+  font-size: 25px;
+}
+
+.base-guide .cards {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 13px;
+}
+
+.base-guide .card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-bottom: 3px solid var(--accent);
+  color: var(--text);
+  padding: 16px 18px;
+  position: relative;
+  display: block;
+}
+
+.base-guide .card img {
+  float: right;
+  width: 92px;
+  height: 76px;
+  object-fit: contain;
+  margin: 0 0 8px 7px;
+}
+
+.base-guide .card h3 {
+  margin: 8px 0;
+}
+
+.base-guide .card p {
+  font-size: 15px;
+  color: var(--sub);
+  margin: 6px 0 13px;
+}
+
+.base-guide .card .more {
+  display: block;
+  clear: both;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  color: var(--accent);
+  font: 700 15px "Barlow Condensed";
+  text-transform: uppercase;
+}
+
+.base-guide .bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 13px;
+}
+
+.base-guide input[type=search],.base-guide select {
+  background: #0c1418;
+  color: var(--text);
+  border: 1px solid #4a6066;
+  padding: 10px 12px;
+}
+
+.base-guide input[type=search] {
+  flex: 1;
+  min-width: 120px;
+}
+
+.base-guide .panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 23px 26px;
+}
+
+.base-guide .panel p {
+  max-width: 75ch;
+  color: var(--sub);
+  margin: 7px 0;
+}
+
+.base-guide .panel+.panel {
+  margin-top: 12px;
+}
+
+.base-guide table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.base-guide th,.base-guide td {
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.base-guide th {
+  color: #c0ccca;
+  background: #223238;
+}
+
+.base-guide td {
+  background: #172126;
+}
+
+.base-guide td:first-child a {
+  font-weight: 700;
+}
+
+.base-guide .num {
+  text-align: right;
+}
+
+.base-guide .note {
+  color: var(--sub);
+  font-size: 14px;
+}
+
+.base-guide .listinfo {
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.base-guide .btn,.base-guide button {
+  border: 1px solid var(--line);
+  background: #203036;
+  color: #f5f7f6;
+  padding: 8px 15px;
+  cursor: pointer;
+}
+
+.base-guide .primary {
+  display: inline-block;
+  background: var(--mint);
+  color: #10211e;
+  border: 0;
+  font: italic 900 18px "Barlow Condensed";
+  padding: 11px 18px;
+  text-transform: uppercase;
+}
+
+.base-guide .route {
+  display: flex;
+  align-items: stretch;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.base-guide .route div {
+  flex: 1;
+  background: #1b2b2d;
+  border-top: 3px solid var(--mint);
+  padding: 16px;
+  position: relative;
+}
+
+.base-guide .route div+div:before {
+  content: '›';
+  position: absolute;
+  left: -14px;
+  color: var(--mint);
+  font-weight: bold;
+}
+
+.base-guide .route b {
+  display: block;
+  font-size: 18px;
+}
+
+.base-guide .route span {
+  color: var(--gold);
+}
+
+.base-guide .facts {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.base-guide .facts>div {
+  padding: 16px 24px;
+  border-right: 1px solid var(--line);
+}
+
+.base-guide .facts b {
+  display: block;
+  font: italic 900 30px "Barlow Condensed";
+  color: var(--gold);
+}
+
+.base-guide .facts small {
+  color: var(--sub);
+}
+
+.base-guide .story {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 24px;
+}
+
+.base-guide .story h3 {
+  margin-bottom: 10px;
+}
+
+.base-guide .thumb {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.base-guide .thumb img {
+  width: 58px;
+  height: 52px;
+  object-fit: contain;
+}
+
+.base-guide .steps {
+  padding-left: 23px;
+  margin: 6px 0;
+}
+
+.base-guide .steps li {
+  margin: 7px 0;
+}
+
+.base-guide .steps li::marker {
+  color: var(--mint);
+  font-weight: 700;
+}
+
+.base-guide .qa {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.base-guide .qa:first-child {
+  padding-top: 0;
+}
+
+.base-guide .qa:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.base-guide .qa b {
+  font-size: 18px;
+}
+
+.base-guide .credit {
+  border-top: 1px solid var(--line);
+  margin: 30px 0;
+  padding-top: 13px;
+}
+
+.base-guide .choice {
+  display: block;
+  padding: 6px 0;
+}
+
+.base-guide .choice input {
+  accent-color: var(--mint);
+}
+
+.base-guide .budget {
+  color: var(--gold);
+  font: italic 900 42px "Barlow Condensed";
+}
+
+.base-guide .quick {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.base-guide .section p a {
+  font-weight: 600;
+}
+
+.base-guide button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+@media (max-width:760px) {
+  .base-guide .wrap {
+    padding: 0 16px;
+  }
+  .base-guide .hero {
+    padding: 23px 17px;
+    min-height: 230px;
+  }
+  .base-guide .hero:before {
+    background: linear-gradient(90deg,#152427f5,#152427ad 70%,#15242780),var(--scene) center/cover;
+  }
+  .base-guide .hero.project-hero {
+    grid-template-columns: 1fr;
+  }
+  .base-guide .hero-art {
+    position: absolute;
+    right: 9px;
+    top: 8px;
+    width: 65px;
+    height: 54px;
+    margin: 0;
+  }
+  .base-guide .hero .tag {
+    max-width: 75%;
+  }
+  .base-guide h1 {
+    font-size: 48px;
+  }
+  .base-guide .hero p {
+    font-size: 16px;
+  }
+  .base-guide .cards {
+    grid-template-columns: 1fr;
+  }
+  .base-guide .card img {
+    width: 89px;
+    height: 75px;
+  }
+  .base-guide .heading {
+    align-items: start;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .base-guide .section {
+    margin-top: 27px;
+  }
+  .base-guide h2 {
+    font-size: 29px;
+  }
+  .base-guide .panel {
+    padding: 18px 15px;
+  }
+  .base-guide .story {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .base-guide .facts>div {
+    padding: 10px 7px;
+  }
+  .base-guide .facts b {
+    font-size: 23px;
+  }
+  .base-guide .facts .mini {
+    font-size: 12px;
+  }
+  .base-guide .facts small {
+    font-size: 12px;
+  }
+  .base-guide .route {
+    flex-direction: column;
+    gap: 9px;
+  }
+  .base-guide .route div {
+    padding: 10px 14px;
+  }
+  .base-guide .route div+div:before {
+    content: none;
+  }
+  .base-guide th,.base-guide td {
+    padding: 9px 7px;
+    font-size: 14px;
+  }
+  .base-guide .tbltype {
+    display: none;
+  }
+  .base-guide .listinfo {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .base-guide .tablearea {
+    overflow: auto;
+  }
+  .base-guide .section .bar select {
+    max-width: 45%;
+  }
+  .base-guide .credit {
+    margin-bottom: 18px;
+  }
+  .base-guide .thumb {
+    gap: 7px;
+  }
+  .base-guide .thumb img {
+    width: 40px;
+  }
+  .base-guide .budget {
+    font-size: 36px;
+  }
+}
+
+/* Reading layout for the construction guides and filterable directory. */
+
+.base-guide {
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.base-guide .section {
+  margin-top: 56px;
+}
+
+.base-guide .heading {
+  margin-bottom: 20px;
+}
+
+.base-guide h2 {
+  font-size: clamp(34px,3vw,44px);
+}
+
+.base-guide h3 {
+  font-size: 29px;
+}
+
+.base-guide .section>p,.base-guide .qa p {
+  max-width: 70ch;
+}
+
+.base-guide .qa {
+  padding: 24px 0;
+}
+
+.base-guide .qa b {
+  font-size: 22px;
+}
+
+.base-guide .note,.base-guide .mini,.base-guide .type,.base-guide .tag {
+  font-size: 16px;
+}
+
+.base-guide .card p {
+  font-size: 17px;
+}
+
+.base-guide .card {
+  padding: 22px;
+}
+
+.base-guide .card img {
+  width: 108px;
+  height: 90px;
+}
+
+.base-guide #directory .project a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--text);
+  font-size: 20px;
+}
+
+.base-guide .project img {
+  width: 68px;
+  height: 56px;
+  object-fit: contain;
+  background: #223336;
+}
+
+.base-guide #directory th {
+  font: 700 16px Roboto;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.base-guide #directory td {
+  padding: 12px 16px;
+}
+
+.base-guide .num {
+  font-variant-numeric: tabular-nums;
+}
+
+.base-guide .story {
+  grid-template-columns: minmax(0,1.15fr) minmax(0,1fr);
+  align-items: start;
+}
+
+.base-guide .story>div+div {
+  border-left: 1px solid var(--line);
+  padding-left: 26px;
+}
+
+.base-guide .thumb img {
+  width: 125px;
+  height: 105px;
+}
+
+.base-guide .budget {
+  font-size: 52px;
+}
+
+.base-guide .choice {
+  padding: 8px 0;
+}
+
+.base-guide .choice input {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+
+.base-guide .route img {
+  float: right;
+  width: 70px;
+  height: 58px;
+  object-fit: contain;
+}
+
+.base-guide .route div:only-child {
+  flex: 0 1 480px;
+}
+
+.base-guide .illustrated,.base-guide .fit-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 16px;
+}
+
+.base-guide .illustrated {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.base-guide .illustrated li,.base-guide .fit-grid>div,.base-guide .yield {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.base-guide .step-art,.base-guide .input-art,.base-guide .fit-grid img {
+  background: radial-gradient(ellipse at 54% 65%,#37504b,#17252a 75%);
+}
+
+.base-guide .step-art {
+  height: 153px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.base-guide .step-art img {
+  width: 82%;
+  height: 129px;
+  object-fit: contain;
+}
+
+.base-guide .step-art.scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.base-guide .step-copy {
+  padding: 18px 20px 21px;
+}
+
+.base-guide .step-count {
+  display: block;
+  color: var(--mint);
+  font: italic 900 23px "Barlow Condensed";
+  margin-bottom: 8px;
+}
+
+.base-guide .step-copy p,.base-guide .input p {
+  margin: 10px 0 0;
+  color: #d1dbda;
+}
+
+.base-guide .fit-grid>div {
+  padding: 18px;
+}
+
+.base-guide .fit-grid img {
+  width: 100%;
+  height: 115px;
+  object-fit: contain;
+}
+
+.base-guide .fit-grid b {
+  display: block;
+  font: italic 900 40px "Barlow Condensed";
+  color: var(--gold);
+}
+
+.base-guide .flow {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 20px;
+}
+
+.base-guide .input {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 22px;
+}
+
+.base-guide .input-art {
+  flex: 0 0 35%;
+  text-align: center;
+}
+
+.base-guide .input img {
+  width: 100%;
+  height: 124px;
+  object-fit: contain;
+}
+
+.base-guide .flow .mini {
+  color: var(--gold);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.base-guide .outcomes {
+  display: grid;
+  gap: 10px;
+}
+
+.base-guide .yield {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--text);
+  padding: 14px 20px;
+}
+
+.base-guide .yield img {
+  width: 94px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.base-guide .yield b {
+  margin-left: auto;
+  color: var(--mint);
+}
+
+.base-guide .yield span:last-child {
+  color: var(--sub);
+}
+
+@media (max-width:760px) {
+  .base-guide {
+    font-size: 17px;
+  }
+  .base-guide .section {
+    margin-top: 38px;
+  }
+  .base-guide .card p,.base-guide .hero p,.base-guide .qa p,.base-guide .choice,.base-guide .step-copy p,.base-guide .input p {
+    font-size: 17px;
+  }
+  .base-guide .qa b {
+    font-size: 20px;
+  }
+  .base-guide .qa {
+    padding: 20px 0;
+  }
+  .base-guide .illustrated,.base-guide .flow,.base-guide .story,.base-guide .fit-grid {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .base-guide .story>div+div {
+    border-left: 0;
+    padding: 18px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .base-guide .thumb img {
+    width: 84px;
+    height: 80px;
+  }
+  .base-guide .step-art {
+    height: 145px;
+  }
+  .base-guide .step-art img {
+    height: 118px;
+  }
+  .base-guide .step-copy {
+    padding: 16px 18px;
+  }
+  .base-guide .step-count {
+    float: left;
+    margin: 0 12px 2px 0;
+  }
+  .base-guide .step-copy h3 {
+    font-size: 25px;
+  }
+  .base-guide .step-copy p {
+    clear: both;
+  }
+  .base-guide .fit-grid>div {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 0 16px;
+    align-items: center;
+  }
+  .base-guide .fit-grid img {
+    height: 85px;
+    grid-row: span 2;
+  }
+  .base-guide .fit-grid a {
+    grid-column: 2;
+  }
+  .base-guide .input,.base-guide .yield {
+    gap: 14px;
+    padding: 14px;
+  }
+  .base-guide .yield img {
+    width: 70px;
+  }
+  .base-guide #directory table,.base-guide #directory tbody {
+    display: block;
+  }
+  .base-guide #directory thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .base-guide #directory tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    padding: 10px 14px;
+    margin-bottom: 8px;
+  }
+  .base-guide #directory td {
+    background: none;
+    border: 0;
+    padding: 4px 0;
+    text-align: left;
+    font-size: 17px;
+  }
+  .base-guide #directory .project {
+    grid-column: 1/-1;
+  }
+  .base-guide #directory .project a {
+    font-size: 19px;
+  }
+  .base-guide #directory .num:before {
+    content: attr(data-label);
+    display: block;
+    color: var(--sub);
+    font-size: 15px;
+  }
+  .base-guide #directory .project img {
+    width: 54px;
+    height: 45px;
+  }
+  .base-guide .route div:only-child {
+    flex: auto;
+  }
+  .base-guide .facts .mini {
+    font-size: 14px;
+  }
+}
+
+.base-guide [hidden] {
+  display: none !important;
+}
+
+.base-guide .wrap {
+  width: 100%;
+  max-width: 1232px;
+  margin: 0 auto;
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+
+.base-guide .base-slots {
+  max-width: 38rem;
+}
+
+.base-guide .base-slots div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: .4em 0;
+}
+
+.base-guide .section a:hover {
+  text-decoration: underline;
+}
+
+.base-guide .quick {
+  margin-top: 2rem;
+}
+
+.base-guide .route {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,215px),1fr));
+}
+
+.base-guide .route div:only-child {
+  max-width: 480px;
+}
+
+@media (max-width:760px) {
+  .base-guide .route {
+    display: flex;
+    flex-direction: column;
+  }
+  .base-guide .project-hero .type {
+    display: block;
+    padding-right: 62px;
+  }
+  .base-guide .project-hero h1 {
+    overflow-wrap: anywhere;
+  }
+}

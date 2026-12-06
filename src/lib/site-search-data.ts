@@ -1,3 +1,4 @@
+import baseRecords from '../data/base-projects.json';
 import baseItems from '../data/items.json';
 import { variantCatalogItems } from './ranking-variants';
 import { priceRange } from './item-value';
@@ -19,13 +20,15 @@ export const searchGroups = prepareSearch([
     ...mapDefinitions.map(map => ({ name: map.name + ' map', href: map.path, detail: map.description, keywords: 'map maps interactive districts ' + map.label })),
     ...profilePlaces.map(place => ({ name: place.name, href: `/locations/${place.slug}/`, detail: place.summary, keywords: place.aliases.join(' ') })),
   ] },
-  { label: 'Items', entries: itemEntries.filter(entry => !entry.vehicle) },
+  { label: 'Items', entries: [...itemEntries.filter(entry => !entry.vehicle), ...baseRecords.filter(record=>!record.item).map(record=>({
+    name: record.label ?? record.name, href:'/base-building/'+record.id+'/', detail:record.purpose, keywords:record.id+' '+record.use
+  }))] },
   { label: 'Vehicles', entries: [
     {name:'Vehicle Rankings', href:'/rankings/vehicles/', detail:'Compare 12 vehicles by stock capacity and purchase price.', keywords:'cars police helicopter trunk cargo cheapest'},
     ...itemEntries.filter(entry => entry.vehicle),
   ] },
   { label: 'Locations', entries: locationRecords.map(record => ({
-    name: record.name, href: locationRecordUrl(record.id),
+    name: record.label ?? record.name, href: locationRecordUrl(record.id),
     detail: [record.district, record.building, record.id].filter(Boolean).join(' · '),
     keywords: record.type,
   })) },

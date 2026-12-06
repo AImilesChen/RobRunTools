@@ -1,0 +1,1135 @@
+[
+  {
+    "id": "car_garage_1",
+    "name": "Car Garage",
+    "purpose": "Outbuildings",
+    "placement": "Available outbuilding position",
+    "use": "Vehicle parking",
+    "quantity": "1 per selected unit",
+    "price": 25000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "car_garage_1",
+    "slots": {
+      "slotsLazy": 1,
+      "storageSlotsCollection": 2,
+      "shelvingSlotsCollection": 1,
+      "firstAidCabinetSlotsCollection": 1
+    },
+    "item": "/items/car_garage_1/"
+  },
+  {
+    "id": "car_garage_2",
+    "name": "Large Car Garage",
+    "purpose": "Outbuildings",
+    "placement": "Available outbuilding position",
+    "use": "Vehicle parking",
+    "quantity": "1 per selected unit",
+    "price": 70000,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "car_garage_2",
+    "slots": {
+      "slotsLazy": 2,
+      "storageSlotsCollection": 2,
+      "shelvingSlotsCollection": 2,
+      "firstAidCabinetSlotsCollection": 1
+    },
+    "item": "/items/car_garage_2/"
+  },
+  {
+    "id": "collection_table",
+    "name": "Collection Table",
+    "purpose": "Collections",
+    "placement": "Matching furniture slot",
+    "use": "Collection packing",
+    "quantity": "1 per selected unit",
+    "price": 15000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "collection_table",
+    "slots": {},
+    "item": "/items/collection_table/"
+  },
+  {
+    "id": "collection_upgrade_1",
+    "name": "Additional Collection",
+    "purpose": "Collections",
+    "placement": "Collection Table upgrade",
+    "use": "Collection packing",
+    "quantity": "1 per selected unit",
+    "price": 34000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "collection_upgrade_1",
+    "slots": {},
+    "item": "/items/collection_upgrade_1/"
+  },
+  {
+    "id": "collection_upgrade_2",
+    "name": "Special Collection",
+    "purpose": "Collections",
+    "placement": "Collection Table upgrade",
+    "use": "Collection packing",
+    "quantity": "1 per selected unit",
+    "price": 100000,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "collection_upgrade_2",
+    "slots": {},
+    "item": "/items/collection_upgrade_2/"
+  },
+  {
+    "id": "collection_upgrade_3",
+    "name": "Unique Collection",
+    "purpose": "Collections",
+    "placement": "Collection Table upgrade",
+    "use": "Collection packing",
+    "quantity": "1 per selected unit",
+    "price": 250000,
+    "vendors": [
+      "Black Market (tier 3)"
+    ],
+    "node": "collection_upgrade_3",
+    "slots": {},
+    "item": "/items/collection_upgrade_3/"
+  },
+  {
+    "id": "first_aid_cabinet_1",
+    "name": "First Aid Cabinet",
+    "purpose": "Furniture",
+    "placement": "First-aid cabinet slot",
+    "use": "Healing and respawn",
+    "quantity": "1 per selected unit",
+    "price": 15000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "first_aid_cabinet_1",
+    "slots": {},
+    "item": "/items/first_aid_cabinet_1/"
+  },
+  {
+    "id": "helicopter_garage_1",
+    "name": "Helipad",
+    "purpose": "Outbuildings",
+    "placement": "Available outbuilding position",
+    "use": "Helicopter parking",
+    "quantity": "1 per selected unit",
+    "price": 500000,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "helicopter_garage_1",
+    "slots": {
+      "slotsLazy": 1
+    },
+    "item": "/items/helicopter_garage_1/"
+  },
+  {
+    "id": "home_1",
+    "name": "Trailer",
+    "purpose": "Housing",
+    "placement": "Main-building position on a rented plot",
+    "use": "Housing and interior equipment slots",
+    "quantity": "1 per selected unit",
+    "price": 10000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "home_1",
+    "slots": {
+      "cargoWorkbenchSlotsCollection": 1,
+      "storageSlotsCollection": 2,
+      "shelvingSlotsCollection": 1,
+      "slotsLazy": 1,
+      "firstAidCabinetSlotsCollection": 1
+    },
+    "item": "/items/home_1/"
+  },
+  {
+    "id": "home_2",
+    "name": "Small House",
+    "purpose": "Housing",
+    "placement": "Main-building position on a rented plot",
+    "use": "Housing and interior equipment slots",
+    "quantity": "1 per selected unit",
+    "price": 600000,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "home_2",
+    "slots": {
+      "cargoWorkbenchSlotsCollection": 2,
+      "storageSlotsCollection": 7,
+      "shelvingSlotsCollection": 2,
+      "slotsLazy": 1,
+      "firstAidCabinetSlotsCollection": 2
+    },
+    "item": "/items/home_2/"
+  },
+  {
+    "id": "home_3",
+    "name": "Mansion",
+    "purpose": "Housing",
+    "placement": "Main-building position on a rented plot",
+    "use": "Housing and interior equipment slots",
+    "quantity": "1 per selected unit",
+    "price": 1500000,
+    "vendors": [],
+    "node": "",
+    "slots": {
+      "cargoWorkbenchSlotsCollection": 3,
+      "storageSlotsCollection": 7,
+      "shelvingSlotsCollection": 5,
+      "slotsLazy": 2,
+      "firstAidCabinetSlotsCollection": 3
+    },
+    "item": "/items/home_3/"
+  },
+  {
+    "id": "meth_lab_1",
+    "name": "Chemical Laboratory",
+    "purpose": "Outbuildings",
+    "placement": "Available outbuilding position",
+    "use": "Reactor, freezer and lab table",
+    "quantity": "1 per selected unit",
+    "price": 110000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "meth_lab_1",
+    "slots": {
+      "shelvingSlotsCollection": 1,
+      "cargoWorkbenchSlotsCollection": 1,
+      "firstAidCabinetSlotsCollection": 1,
+      "cargoProductionWorkbenchSlotsCollection": 1,
+      "cargoChargeWorkbenchSlotsCollection": 1
+    },
+    "item": "/items/meth_lab_1/"
+  },
+  {
+    "id": "money_workbench_speedup_1",
+    "name": "Banknote Counter",
+    "purpose": "Finance",
+    "placement": "Laundering Desk upgrade",
+    "use": "Cash processing",
+    "quantity": "1 per selected unit",
+    "price": 30000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "money_workbench_speedup_1",
+    "slots": {},
+    "item": "/items/money_workbench_speedup_1/",
+    "label": "Banknote Counter · 1"
+  },
+  {
+    "id": "narco_farm_1",
+    "name": "Grow Room",
+    "purpose": "Outbuildings",
+    "placement": "Available outbuilding position",
+    "use": "Grow Tables",
+    "quantity": "1 per selected unit",
+    "price": 100000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "narco_farm_1",
+    "slots": {
+      "storageSlotsCollection": 1,
+      "shelvingSlotsCollection": 2,
+      "firstAidCabinetSlotsCollection": 1,
+      "cargoChargeWorkbenchSlotsCollection": 6
+    },
+    "item": "/items/narco_farm_1/"
+  },
+  {
+    "id": "shelving_1",
+    "name": "Small Rack",
+    "purpose": "Storage",
+    "placement": "Rack slot",
+    "use": "6 cargo slots on a rack",
+    "quantity": "1 per selected unit",
+    "price": 3500,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "shelving_1",
+    "slots": {},
+    "item": "/items/shelving_1/"
+  },
+  {
+    "id": "shelving_2",
+    "name": "Medium Rack",
+    "purpose": "Storage",
+    "placement": "Rack slot",
+    "use": "9 cargo slots on a rack",
+    "quantity": "1 per selected unit",
+    "price": 26500,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "shelving_2",
+    "slots": {},
+    "item": "/items/shelving_2/"
+  },
+  {
+    "id": "shelving_3",
+    "name": "Large Rack",
+    "purpose": "Storage",
+    "placement": "Rack slot",
+    "use": "12 cargo slots on a rack",
+    "quantity": "1 per selected unit",
+    "price": 46500,
+    "vendors": [
+      "Black Market (tier 3)"
+    ],
+    "node": "shelving_3",
+    "slots": {},
+    "item": "/items/shelving_3/"
+  },
+  {
+    "id": "shelving_4",
+    "name": "Small Security Cabinet",
+    "purpose": "Storage",
+    "placement": "Rack slot",
+    "use": "6 cargo slots in a locked cabinet",
+    "quantity": "1 per selected unit",
+    "price": 30300,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "shelving_4",
+    "slots": {},
+    "item": "/items/shelving_4/"
+  },
+  {
+    "id": "shelving_5",
+    "name": "Medium Security Cabinet",
+    "purpose": "Storage",
+    "placement": "Rack slot",
+    "use": "9 cargo slots in a locked cabinet",
+    "quantity": "1 per selected unit",
+    "price": 70000,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "shelving_5",
+    "slots": {},
+    "item": "/items/shelving_5/"
+  },
+  {
+    "id": "shelving_6",
+    "name": "Large Security Cabinet",
+    "purpose": "Storage",
+    "placement": "Rack slot",
+    "use": "12 cargo slots in a locked cabinet",
+    "quantity": "1 per selected unit",
+    "price": 132000,
+    "vendors": [
+      "Black Market (tier 3)"
+    ],
+    "node": "shelving_6",
+    "slots": {},
+    "item": "/items/shelving_6/"
+  },
+  {
+    "id": "storage_1",
+    "name": "Small Safe",
+    "purpose": "Storage",
+    "placement": "Storage slot",
+    "use": "54 personal inventory cells",
+    "quantity": "1 per selected unit",
+    "price": 32000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "storage_1",
+    "slots": {},
+    "item": "/items/storage_1/"
+  },
+  {
+    "id": "storage_2",
+    "name": "Medium Safe",
+    "purpose": "Storage",
+    "placement": "Storage slot",
+    "use": "108 personal inventory cells",
+    "quantity": "1 per selected unit",
+    "price": 68000,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "storage_2",
+    "slots": {},
+    "item": "/items/storage_2/"
+  },
+  {
+    "id": "storage_3",
+    "name": "Large Safe",
+    "purpose": "Storage",
+    "placement": "Storage slot",
+    "use": "162 personal inventory cells",
+    "quantity": "1 per selected unit",
+    "price": 127000,
+    "vendors": [
+      "Black Market (tier 3)"
+    ],
+    "node": "storage_3",
+    "slots": {},
+    "item": "/items/storage_3/"
+  },
+  {
+    "id": "storage_4",
+    "name": "Small Nightstand",
+    "purpose": "Storage",
+    "placement": "Storage slot",
+    "use": "54 personal inventory cells",
+    "quantity": "1 per selected unit",
+    "price": 4000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "storage_4",
+    "slots": {},
+    "item": "/items/storage_4/"
+  },
+  {
+    "id": "storage_5",
+    "name": "Medium Nightstand",
+    "purpose": "Storage",
+    "placement": "Storage slot",
+    "use": "108 personal inventory cells",
+    "quantity": "1 per selected unit",
+    "price": 29200,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "storage_5",
+    "slots": {},
+    "item": "/items/storage_5/"
+  },
+  {
+    "id": "storage_6",
+    "name": "Large Nightstand",
+    "purpose": "Storage",
+    "placement": "Storage slot",
+    "use": "162 personal inventory cells",
+    "quantity": "1 per selected unit",
+    "price": 45400,
+    "vendors": [
+      "Black Market (tier 3)"
+    ],
+    "node": "storage_6",
+    "slots": {},
+    "item": "/items/storage_6/"
+  },
+  {
+    "id": "storage_building_1",
+    "name": "Warehouse",
+    "purpose": "Outbuildings",
+    "placement": "Available outbuilding position",
+    "use": "Storage furniture",
+    "quantity": "1 per selected unit",
+    "price": 100000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "storage_building_1",
+    "slots": {
+      "storageSlotsCollection": 6,
+      "shelvingSlotsCollection": 7,
+      "firstAidCabinetSlotsCollection": 1
+    },
+    "item": "/items/storage_building_1/"
+  },
+  {
+    "id": "wall_1",
+    "name": "Farm Fence",
+    "purpose": "Perimeter",
+    "placement": "Fence position on a rented plot",
+    "use": "Perimeter enclosure",
+    "quantity": "1 per selected unit",
+    "price": 600,
+    "vendors": [],
+    "node": "",
+    "slots": {},
+    "item": "/items/wall_1/"
+  },
+  {
+    "id": "wall_2",
+    "name": "Mesh Fence",
+    "purpose": "Perimeter",
+    "placement": "Fence position on a rented plot",
+    "use": "Perimeter enclosure",
+    "quantity": "1 per selected unit",
+    "price": 15000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "wall_2",
+    "slots": {},
+    "item": "/items/wall_2/"
+  },
+  {
+    "id": "wall_3",
+    "name": "Metal Fence",
+    "purpose": "Perimeter",
+    "placement": "Fence position on a rented plot",
+    "use": "Perimeter enclosure",
+    "quantity": "1 per selected unit",
+    "price": 50000,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "wall_3",
+    "slots": {},
+    "item": "/items/wall_3/"
+  },
+  {
+    "id": "wall_4",
+    "name": "Concrete Fence",
+    "purpose": "Perimeter",
+    "placement": "Fence position on a rented plot",
+    "use": "Perimeter enclosure",
+    "quantity": "1 per selected unit",
+    "price": 500000,
+    "vendors": [
+      "Black Market (tier 3)"
+    ],
+    "node": "wall_4",
+    "slots": {},
+    "item": "/items/wall_4/"
+  },
+  {
+    "id": "watchtower_1",
+    "name": "Car Lift",
+    "purpose": "Outbuildings",
+    "placement": "Available outbuilding position",
+    "use": "Change vehicle modules",
+    "quantity": "1 per selected unit",
+    "price": 10000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "car_lift_1",
+    "slots": {},
+    "item": "/items/watchtower_1/"
+  },
+  {
+    "id": "workshop_building_1",
+    "name": "Workshop",
+    "purpose": "Outbuildings",
+    "placement": "Available outbuilding position",
+    "use": "Cargo workbenches and storage",
+    "quantity": "1 per selected unit",
+    "price": 75000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "workshop_building_1",
+    "slots": {
+      "storageSlotsCollection": 2,
+      "shelvingSlotsCollection": 4,
+      "cargoWorkbenchSlotsCollection": 4,
+      "firstAidCabinetSlotsCollection": 1
+    },
+    "item": "/items/workshop_building_1/"
+  },
+  {
+    "id": "cargo_workbench_1",
+    "name": "Cargo Workbench",
+    "purpose": "Crafting",
+    "placement": "Cargo-bench slot",
+    "use": "Open compatible cargo",
+    "quantity": "1 per selected unit",
+    "price": 15000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "cargo_workbench_1",
+    "slots": {},
+    "item": "/items/cargo_open_workbench_1/"
+  },
+  {
+    "id": "cargo_open_workbench_lab_table_1",
+    "name": "Lab Table",
+    "purpose": "Laboratory",
+    "placement": "Matching equipment slot in Chemical Laboratory",
+    "use": "Laboratory equipment",
+    "quantity": "1 per selected unit",
+    "price": 15000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "cargo_workbench_lab_table_1",
+    "slots": {},
+    "item": "/items/cargo_open_workbench_lab_table_1/"
+  },
+  {
+    "id": "cargo_exchange_workbench_1",
+    "name": "Contraband Workbench",
+    "purpose": "Crafting",
+    "placement": "Cargo-bench slot",
+    "use": "Repack cargo",
+    "quantity": "1 per selected unit",
+    "price": 20000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "cargo_exchange_workbench_1",
+    "slots": {},
+    "item": "/items/cargo_exchange_workbench_1/"
+  },
+  {
+    "id": "cargo_open_workbench_slot_1",
+    "name": "Bench Vise",
+    "purpose": "Crafting",
+    "placement": "Cargo Workbench upgrade",
+    "use": "Open compatible cargo",
+    "quantity": "1 per selected unit",
+    "price": 250000,
+    "vendors": [
+      "Black Market (tier 3)"
+    ],
+    "node": "cargo_workbench_slot_1",
+    "slots": {},
+    "item": "/items/cargo_open_workbench_slot_1/"
+  },
+  {
+    "id": "cargo_open_workbench_toolbox_1",
+    "name": "Locksmith Tools",
+    "purpose": "Crafting",
+    "placement": "Cargo Workbench upgrade",
+    "use": "Open compatible cargo",
+    "quantity": "1 per selected unit",
+    "price": 15000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "cargo_workbench_toolbox_1",
+    "slots": {},
+    "item": "/items/cargo_open_workbench_toolbox_1/"
+  },
+  {
+    "id": "cargo_open_workbench_plasma_cutter_1",
+    "name": "Plasma Cargo Cutter",
+    "purpose": "Crafting",
+    "placement": "Cargo Workbench upgrade",
+    "use": "Open compatible cargo",
+    "quantity": "1 per selected unit",
+    "price": 83000,
+    "vendors": [],
+    "node": "",
+    "slots": {},
+    "item": "/items/cargo_open_workbench_plasma_cutter_1/"
+  },
+  {
+    "id": "cargo_open_workbench_circular_saw_1",
+    "name": "Cargo Saw",
+    "purpose": "Crafting",
+    "placement": "Cargo Workbench upgrade",
+    "use": "Open compatible cargo",
+    "quantity": "1 per selected unit",
+    "price": 41000,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "cargo_workbench_circular_saw_1",
+    "slots": {},
+    "item": "/items/cargo_open_workbench_circular_saw_1/"
+  },
+  {
+    "id": "cargo_exchange_workbench_speedup_upgrade_1",
+    "name": "Label Printer",
+    "purpose": "Crafting",
+    "placement": "Contraband Workbench upgrade",
+    "use": "Repack cargo",
+    "quantity": "1 per selected unit",
+    "price": 30000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "cargo_exchange_workbench_speedup_upgrade_1",
+    "slots": {},
+    "item": "/items/cargo_exchange_workbench_speedup_upgrade_1/",
+    "label": "Label Printer · 1"
+  },
+  {
+    "id": "cargo_exchange_workbench_speedup_upgrade_2",
+    "name": "Label Printer",
+    "purpose": "Crafting",
+    "placement": "Contraband Workbench upgrade",
+    "use": "Repack cargo",
+    "quantity": "1 per selected unit",
+    "price": 150000,
+    "vendors": [
+      "Black Market (tier 3)"
+    ],
+    "node": "cargo_exchange_workbench_speedup_upgrade_2",
+    "slots": {},
+    "item": "",
+    "label": "Label Printer · 2"
+  },
+  {
+    "id": "cargo_exchange_workbench_additional_slot_upgrade",
+    "name": "Tool Box",
+    "purpose": "Crafting",
+    "placement": "Contraband Workbench upgrade",
+    "use": "Repack cargo",
+    "quantity": "1 per selected unit",
+    "price": 200000,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "cargo_exchange_workbench_additional_slot_upgrade",
+    "slots": {},
+    "item": "",
+    "label": "Tool Box · Single slot"
+  },
+  {
+    "id": "cargo_exchange_workbench_additional_double_slot_upgrade",
+    "name": "Tool Box",
+    "purpose": "Crafting",
+    "placement": "Contraband Workbench upgrade",
+    "use": "Repack cargo",
+    "quantity": "1 per selected unit",
+    "price": 400000,
+    "vendors": [
+      "Black Market (tier 3)"
+    ],
+    "node": "cargo_exchange_workbench_additional_double_slot_upgrade",
+    "slots": {},
+    "item": "",
+    "label": "Tool Box · Double slot"
+  },
+  {
+    "id": "money_workbench_speedup_2",
+    "name": "Banknote Counter",
+    "purpose": "Finance",
+    "placement": "Laundering Desk upgrade",
+    "use": "Cash processing",
+    "quantity": "1 per selected unit",
+    "price": 65000,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "money_workbench_speedup_2",
+    "slots": {},
+    "item": "",
+    "label": "Banknote Counter · 2"
+  },
+  {
+    "id": "money_workbench_speedup_3",
+    "name": "Banknote Counter",
+    "purpose": "Finance",
+    "placement": "Laundering Desk upgrade",
+    "use": "Cash processing",
+    "quantity": "1 per selected unit",
+    "price": 150000,
+    "vendors": [
+      "Black Market (tier 3)"
+    ],
+    "node": "money_workbench_speedup_3",
+    "slots": {},
+    "item": "",
+    "label": "Banknote Counter · 3"
+  },
+  {
+    "id": "uv_lamp_3",
+    "name": "UV Lamp",
+    "purpose": "Growing",
+    "placement": "Grow Table module",
+    "use": "Growing equipment",
+    "quantity": "1 per selected unit",
+    "price": 250000,
+    "vendors": [
+      "Black Market (tier 3)"
+    ],
+    "node": "uv_lamp_3",
+    "slots": {},
+    "item": "/items/uv_lamp_3/"
+  },
+  {
+    "id": "water_pump_2",
+    "name": "Water Pump",
+    "purpose": "Growing",
+    "placement": "Grow Table module",
+    "use": "Growing equipment",
+    "quantity": "1 per selected unit",
+    "price": 70000,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "water_pump_2",
+    "slots": {},
+    "item": "/items/water_pump_2/"
+  },
+  {
+    "id": "fan_1",
+    "name": "Fan",
+    "purpose": "Growing",
+    "placement": "Grow Table module",
+    "use": "Growing equipment",
+    "quantity": "1 per selected unit",
+    "price": 25000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "fan_1",
+    "slots": {},
+    "item": "/items/fan_1/"
+  },
+  {
+    "id": "cargo_charge_workbench_upgrade_evaporator_1",
+    "name": "Improved Evaporator",
+    "purpose": "Laboratory",
+    "placement": "Industrial Freezer upgrade",
+    "use": "Laboratory equipment",
+    "quantity": "1 per selected unit",
+    "price": 100000,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "cargo_charge_workbench_upgrade_evaporator_1",
+    "slots": {},
+    "item": "/items/lab_speed_1/"
+  },
+  {
+    "id": "lab_speed_2",
+    "name": "Quality Refrigerant",
+    "purpose": "Laboratory",
+    "placement": "Industrial Freezer upgrade",
+    "use": "Laboratory equipment",
+    "quantity": "1 per selected unit",
+    "price": 250000,
+    "vendors": [
+      "Black Market (tier 3)"
+    ],
+    "node": "cargo_charge_workbench_upgrade_refrigerant_1",
+    "slots": {},
+    "item": "/items/lab_speed_2/"
+  },
+  {
+    "id": "lab_slot_1",
+    "name": "Laboratory Scales",
+    "purpose": "Laboratory",
+    "placement": "Lab Table upgrade",
+    "use": "Laboratory equipment",
+    "quantity": "1 per selected unit",
+    "price": 15000,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "cargo_open_workbench_upgrade_additional_slot_2",
+    "slots": {},
+    "item": "/items/lab_slot_1/"
+  },
+  {
+    "id": "defense_module_1",
+    "name": "Electronic Fuse",
+    "purpose": "Security",
+    "placement": "Compatible building security panel",
+    "use": "Base protection",
+    "quantity": "1 per selected unit",
+    "price": 20000,
+    "vendors": [
+      "City electronics trader"
+    ],
+    "node": "defense_module_1",
+    "slots": {},
+    "item": "/items/defense_module_1/",
+    "label": "Electronic Fuse · 1"
+  },
+  {
+    "id": "defense_module_2",
+    "name": "Electronic Fuse",
+    "purpose": "Security",
+    "placement": "Compatible building security panel",
+    "use": "Base protection",
+    "quantity": "1 per selected unit",
+    "price": 100000,
+    "vendors": [
+      "Black Market (tier 2)",
+      "City electronics trader"
+    ],
+    "node": "defense_module_2",
+    "slots": {},
+    "item": "/items/defense_module_2/",
+    "label": "Electronic Fuse · 2"
+  },
+  {
+    "id": "defense_module_3",
+    "name": "Electronic Fuse",
+    "purpose": "Security",
+    "placement": "Compatible building security panel",
+    "use": "Base protection",
+    "quantity": "1 per selected unit",
+    "price": 250000,
+    "vendors": [
+      "Black Market (tier 3)",
+      "City electronics trader"
+    ],
+    "node": "defense_module_3",
+    "slots": {},
+    "item": "",
+    "label": "Electronic Fuse · 3"
+  },
+  {
+    "id": "personal_alarm_1",
+    "name": "Alarm System",
+    "purpose": "Security",
+    "placement": "Compatible building security panel",
+    "use": "Base protection",
+    "quantity": "1 per selected unit",
+    "price": 60000,
+    "vendors": [
+      "City electronics trader"
+    ],
+    "node": "personal_alarm_1",
+    "slots": {},
+    "item": "/items/personal_alarm_1/",
+    "label": "Alarm System · Personal"
+  },
+  {
+    "id": "location_alarm_1",
+    "name": "Alarm System",
+    "purpose": "Security",
+    "placement": "Compatible building security panel",
+    "use": "Base protection",
+    "quantity": "1 per selected unit",
+    "price": 30000,
+    "vendors": [
+      "City electronics trader"
+    ],
+    "node": "location_alarm_1",
+    "slots": {},
+    "item": "/items/location_alarm_1/",
+    "label": "Alarm System · Location"
+  },
+  {
+    "id": "clan_alarm_1",
+    "name": "Alarm System",
+    "purpose": "Security",
+    "placement": "Compatible building security panel",
+    "use": "Base protection",
+    "quantity": "1 per selected unit",
+    "price": 200000,
+    "vendors": [
+      "City electronics trader"
+    ],
+    "node": "clan_alarm_1",
+    "slots": {},
+    "item": "/items/clan_alarm_1/",
+    "label": "Alarm System · Clan"
+  },
+  {
+    "id": "plot_sale_1",
+    "name": "Land Plot Title",
+    "purpose": "Land access",
+    "placement": "Rental sign; match the district title",
+    "use": "Land access for a personal base",
+    "quantity": "1 at documented tier-1 rental sign",
+    "price": 100000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "plot_sale_1",
+    "slots": {},
+    "item": "/items/plot_sale_1/",
+    "label": "Land Plot Title · 1"
+  },
+  {
+    "id": "plot_sale_2",
+    "name": "Land Plot Title",
+    "purpose": "Land access",
+    "placement": "Rental sign; match the district title",
+    "use": "Land access for a personal base",
+    "quantity": "",
+    "price": 800000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "plot_sale_2",
+    "slots": {},
+    "item": "/items/plot_sale_2/",
+    "label": "Land Plot Title · 2"
+  },
+  {
+    "id": "plot_sale_3",
+    "name": "Land Plot Title",
+    "purpose": "Land access",
+    "placement": "Rental sign; match the district title",
+    "use": "Land access for a personal base",
+    "quantity": "",
+    "price": 2000000,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "plot_sale_3",
+    "slots": {},
+    "item": "/items/plot_sale_3/",
+    "label": "Land Plot Title · 3"
+  },
+  {
+    "id": "cargo_production_workbench_1",
+    "name": "Chemical Reactor",
+    "purpose": "Laboratory",
+    "placement": "Matching equipment slot in Chemical Laboratory",
+    "use": "Laboratory equipment",
+    "quantity": "1 per selected unit",
+    "price": 40000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "cargo_production_workbench_1",
+    "slots": {},
+    "item": "/items/item_cargo_production_workbench_1/",
+    "label": "Chemical Reactor · 1"
+  },
+  {
+    "id": "cargo_production_workbench_2",
+    "name": "Chemical Reactor",
+    "purpose": "Laboratory",
+    "placement": "Matching equipment slot in Chemical Laboratory",
+    "use": "Laboratory equipment",
+    "quantity": "1 per selected unit",
+    "price": 300000,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "cargo_production_workbench_2",
+    "slots": {},
+    "item": "/items/item_cargo_production_workbench_2/",
+    "label": "Chemical Reactor · 2"
+  },
+  {
+    "id": "cargo_production_workbench_3",
+    "name": "Chemical Reactor",
+    "purpose": "Laboratory",
+    "placement": "Matching equipment slot in Chemical Laboratory",
+    "use": "Laboratory equipment",
+    "quantity": "1 per selected unit",
+    "price": 700000,
+    "vendors": [
+      "Black Market (tier 3)"
+    ],
+    "node": "cargo_production_workbench_3",
+    "slots": {},
+    "item": "/items/item_cargo_production_workbench_3/",
+    "label": "Chemical Reactor · 3"
+  },
+  {
+    "id": "cargo_production_workbench_upgrade_engine_1",
+    "name": "Industrial Engine",
+    "purpose": "Laboratory",
+    "placement": "Chemical Reactor upgrade",
+    "use": "Laboratory equipment",
+    "quantity": "1 per selected unit",
+    "price": 20000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "cargo_production_workbench_upgrade_engine_1",
+    "slots": {},
+    "item": "/items/item_cargo_production_workbench_upgrade_engine_1/"
+  },
+  {
+    "id": "cargo_production_workbench_upgrade_thermometer_1",
+    "name": "Industrial Thermometer",
+    "purpose": "Laboratory",
+    "placement": "Chemical Reactor upgrade",
+    "use": "Laboratory equipment",
+    "quantity": "1 per selected unit",
+    "price": 120000,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "cargo_production_workbench_upgrade_thermometer_1",
+    "slots": {},
+    "item": "/items/item_cargo_production_workbench_upgrade_thermometer_1/"
+  },
+  {
+    "id": "cargo_production_workbench_upgrade_converter_1",
+    "name": "Chemical Converter",
+    "purpose": "Laboratory",
+    "placement": "Chemical Reactor upgrade",
+    "use": "Laboratory equipment",
+    "quantity": "1 per selected unit",
+    "price": 300000,
+    "vendors": [
+      "Black Market (tier 3)"
+    ],
+    "node": "cargoproductionworkbenchupgradeconverter1",
+    "slots": {},
+    "item": "/items/item_cargo_production_workbench_upgrade_converter_1/"
+  },
+  {
+    "id": "cargo_charge_workbench_garden_bed",
+    "name": "Grow Table",
+    "purpose": "Growing",
+    "placement": "Grow Room",
+    "use": "Growing equipment",
+    "quantity": "1 per selected unit",
+    "price": 40000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "cargo_charge_workbench_garden_bed",
+    "slots": {},
+    "item": "/items/cargo_charge_workbench_garden_bed/"
+  },
+  {
+    "id": "cargo_charge_workbench_lab_freezer_1",
+    "name": "Industrial Freezer",
+    "purpose": "Laboratory",
+    "placement": "Matching equipment slot in Chemical Laboratory",
+    "use": "Laboratory equipment",
+    "quantity": "1 per selected unit",
+    "price": 20000,
+    "vendors": [
+      "Black Market"
+    ],
+    "node": "cargo_charge_workbench_lab_freezer_1",
+    "slots": {},
+    "item": "/items/cargo_charge_workbench_lab_freezer_1/",
+    "label": "Industrial Freezer · 1"
+  },
+  {
+    "id": "cargo_charge_workbench_lab_freezer_2",
+    "name": "Industrial Freezer",
+    "purpose": "Laboratory",
+    "placement": "Matching equipment slot in Chemical Laboratory",
+    "use": "Laboratory equipment",
+    "quantity": "1 per selected unit",
+    "price": 90000,
+    "vendors": [
+      "Black Market (tier 2)"
+    ],
+    "node": "cargo_charge_workbench_lab_freezer_2",
+    "slots": {},
+    "item": "/items/cargo_charge_workbench_lab_freezer_2/",
+    "label": "Industrial Freezer · 2"
+  },
+  {
+    "id": "cargo_charge_workbench_lab_freezer_3",
+    "name": "Industrial Freezer",
+    "purpose": "Laboratory",
+    "placement": "Matching equipment slot in Chemical Laboratory",
+    "use": "Laboratory equipment",
+    "quantity": "1 per selected unit",
+    "price": 250000,
+    "vendors": [
+      "Black Market (tier 3)"
+    ],
+    "node": "cargo_charge_workbench_lab_freezer_3",
+    "slots": {},
+    "item": "/items/cargo_charge_workbench_lab_freezer_3/",
+    "label": "Industrial Freezer · 3"
+  }
+]

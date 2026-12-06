@@ -4,7 +4,7 @@ import CraftWorkspace, {type ResearchRecord} from './CraftWorkspace';
 import {bench,grow,rawCargo,labels,modes,recipes,examplePlan,newTable,grades,modules,storageKey,readPlan,setTarget,facilities,productionModeFor,tableTotals,labTotals} from '../lib/production';
 import {packingRecipes,shoppingList,type Prices} from '../lib/production';
 import type {Plan,Mode,Table} from '../lib/production';
-import {createShipmentModel,readShipmentPlan,shipmentStorageKey} from '../lib/shipment-model.mjs';
+import {createShipmentModel,shipmentClosure,readShipmentPlan,shipmentStorageKey} from '../lib/shipment-model.mjs';
 
 
 const research=(id:string)=>'/research/?unlock='+encodeURIComponent(id);
@@ -53,6 +53,20 @@ export default function ProductionPlanner({researchRecords,prices}:{researchReco
      flags=[...new Set([...flags,...tree.draft.unlocked.filter(value=>value!==id)])];
     }catch{ /* The imported target is usable without a saved research plan. */ }
     initial={...initial,researched:url.get('unlocked')==='1'?[...flags,id]:flags};
+   }
+   if(url.get('from')==='base' && facilities.some(f=>f.id===id)){
+    const tree=createShipmentModel(researchRecords);
+    const ids=Array.from(shipmentClosure([id],tree)) as string[];
+    const flags=new Set(initial.researched);
+    for(const entry of ids){
+     const value=url.get(entry===id?'unlocked':'prerequisites');
+     if(value==='1')flags.add(entry);
+     if(value==='0')flags.delete(entry);
+    }
+    const owned=new Set(initial.ownedFacilities);
+    if(url.get('owned')==='1')owned.add(id);
+    if(url.get('owned')==='0')owned.delete(id);
+    initial={...initial,researched:[...flags],ownedFacilities:[...owned]};
    }
    setDirty(true);
   }

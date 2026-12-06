@@ -1,0 +1,43 @@
+---
+import Shell from './BaseShell.astro';
+import Section from './BaseSection.astro';
+import Steps from './BaseSteps.astro';
+import Budget from './BaseBudget.astro';
+import {baseMoney,baseDirectory,projectsById,type BaseProject} from '../lib/base-projects';
+import {recipes,rawCargo,productionLink} from '../lib/production';
+const {p}=Astro.props as {p:BaseProject};
+const warehouse=p.id==='storage_building_1',bench=p.id==='cargo_exchange_workbench_1';
+const intro=warehouse?'Add a dedicated outbuilding for storage. Plan the research and building purchase, then choose which storage furniture to fit.':bench?'Install a cargo bench, then turn Contraband Cargo into a higher-grade shipment.':p.use+'. '+p.placement+'.';
+const node=p.chain.at(-1);
+const cost=p.chain.every(n=>n.cost!=null)?p.chain.reduce((n,s)=>n+s.cost!,0):null;
+const slotLabels:Record<string,string>={cargoWorkbenchSlotsCollection:'Cargo-bench positions',storageSlotsCollection:'Storage positions',shelvingSlotsCollection:'Rack positions',firstAidCabinetSlotsCollection:'First-aid positions',cargoProductionWorkbenchSlotsCollection:'Reactor positions',cargoChargeWorkbenchSlotsCollection:p.id==='narco_farm_1'?'Grow table positions':'Processing equipment positions'};
+const slots=Object.entries(p.slots).filter(([key])=>key in slotLabels);
+const parking=p.id==='car_garage_1'?1:p.id==='car_garage_2'?2:null;
+const furniture=[['storage_1','Storage positions','storageSlotsCollection'],['shelving_1','Rack positions','shelvingSlotsCollection'],['first_aid_cabinet_1','First-aid position','firstAidCabinetSlotsCollection']] as const;
+---
+<Shell title={p.label} tag={'Base building / '+(warehouse?'Storage':bench?'Cargo processing':p.purpose)} intro={intro} art={p.art} workshop={bench}>
+  <div class="facts">
+    <div><span class="mini">{bench?'Bench item':warehouse?'Building item':'Item reference'}</span><b>{baseMoney(p.price)}</b></div>
+    <div><span class="mini">Node research</span><b>{baseMoney(node?.cost)}</b></div>
+    <div><span class="mini">Required item</span><b>{p.quantity?'1 unit':'Check sign'}</b></div>
+  </div>
+  <Section title={warehouse?'Unlock the warehouse':bench?'Unlock the workbench':'Research & access'}>
+    {node?<><div class="route">{p.chain.map(n=><div>{n.art&&<img src={n.art} alt="" loading="lazy" />}<b>{n.name}</b><span>{baseMoney(n.cost)}</span> research</div>)}</div>
+      <p>{warehouse?'All three unresearched: $260,000 in research fees. With Workshop already researched, only the Warehouse fee remains. You do not need to buy a Car Lift or Workshop to pay these fees.':bench?'No earlier research node is listed. Check Tier 1 access in Shipments before buying the workstation.':'Full recorded research path: '+baseMoney(cost)+'. Research tier '+node.tier+' · Jail years '+node.years+'.'}</p>
+      <a href={'/research/?unlock='+encodeURIComponent(node.id)}>See this unlock in Shipments →</a></>:<p>No research node has been matched to this item in the current snapshot.</p>}
+  </Section>
+  <Section title="What to bring"><Budget p={p}/></Section>
+  {(warehouse||bench)&&<Section title="Place and equip it"><Steps mode={warehouse?'warehouse':'bench'}/></Section>}
+  {warehouse?<Section title="Storage you can fit"><div class="fit-grid">{furniture.map(([id,label,key])=>{const item=projectsById.get(id)!;return <div>{item.art&&<img src={item.art} alt="" loading="lazy"/>}<div><span class="mini">{label}</span><b>{p.slots[key]}</b></div><a href={item.path}>{item.name} →</a></div>})}</div><p>Buy furniture for the type of loot you bring home.</p></Section>
+  :bench?<Section title="What this bench produces"><div class="flow"><div class="input"><div class="input-art"><img src={'/tool-art/'+rawCargo+'.webp'} alt="" loading="lazy"/></div><div><span class="mini">Batch input</span><h3>Contraband Cargo ×{recipes[0].inputQty}</h3><p>Load the crate into the installed workbench.</p></div></div>
+  <div class="outcomes">{recipes.map(r=><a class="yield" href={productionLink(r.output)}><img src={'/tool-art/'+r.output+'.webp'} loading="lazy" alt=""/><div><span class="mini">{r.region}</span><h3>{r.name} ×{r.yield}</h3><span>{r.minutes} min per slot</span></div><b aria-hidden="true">→</b></a>)}</div></div></Section>
+  :<Section title="Use at your base"><div class="panel"><h3>{p.name}</h3><p>{p.use}.</p>{parking&&<p>{parking} vehicle parking {parking===1?'position':'positions'}.</p>}
+    {slots.length>0&&<dl class="base-slots">{slots.map(([key,count])=><div><dt>{slotLabels[key]}</dt><dd>{count}</dd></div>)}</dl>}
+    {p.id==='collection_table'&&<a href="/tools/collection-calculator/">Plan your collection sets →</a>}
+    {p.purpose==='Land access'&&<p>Check the title requested at the vacant plot before buying. <a href={baseDirectory+'#first-base'}>Getting your first base →</a></p>}</div></Section>}
+  {(warehouse||bench)&&<Section title="Before you buy"><div class="panel">
+    <div class="qa"><b>Does the plot title come with this price?</b><p>Land access is separate. Match the title to the district and check the sign at a vacant plot.</p></div>
+    <div class="qa"><b>What if I already have the item?</b><p>Tick the ownership box to remove the purchase from this estimate. Mark completed research separately.</p></div>
+  </div></Section>}
+  <p class="quick"><a href={baseDirectory+'#directory'}>← All base projects</a>{p.item&&<a href="#item-record">Item record ↓</a>}</p>
+</Shell>

@@ -2,6 +2,8 @@
 import {collections, collectionPath} from '../../lib/collections';
 import {vehicleTrunks, families} from '../../lib/vehicle-budget.mjs';
 import { productionLink } from "../../lib/production";
+import BaseProject from '../../components/BaseProject.astro';
+import {projectsByPath} from '../../lib/base-projects';
 import TicketLookup from '../../components/TicketLookup.astro';
 import { Image } from 'astro:assets';
 import cityMap from '../../../assets/maps/looty-bay.webp';
@@ -52,6 +54,8 @@ const categoryUrl = '/items/category/' + item.category + '/';
 const imageReference = catalogItemArt(item)?.reference;
 const productionMode = productionLink(item.id);
 const itemPath = '/items/'+item.slug+'/';
+const baseProject = projectsByPath.get(itemPath);
+const ItemHeading = baseProject ? 'h2' : 'h1';
 const collectionSets = collections.filter(s => s.parts.some(p=>p.url===itemPath) || s.reward.url===itemPath);
 const relatedItems = catalogItems.filter(candidate => candidate.category === item.category && candidate.name !== item.name).slice(0, 4);
 const relatedLocations = profilePlaces.filter(place => place.profile!.itemIds.includes(item.id));
@@ -98,9 +102,10 @@ const pageDescription = isTicket ? 'Found a Lottery Ticket in ROB RUN? Compare t
     : `Look up ${item.name} in ROB RUN. Check its category, ${hasPrice ? 'listed prices' : 'available attributes'} and source.`;
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription}>
+<BaseLayout title={baseProject ? baseProject.label+' – ROB RUN Base Building Requirements' : pageTitle} description={baseProject ? 'Plan '+baseProject.label+' in ROB RUN. Check its placement, research path, reference price and required equipment.' : pageDescription}>
   <main data-recent-kind="item" data-recent-id={item.id}>
-    <div class:list={['container', 'detail', {'ticket-page': isTicket}]}>
+    {baseProject && <BaseProject p={baseProject} />}
+    <div id={baseProject ? "item-record" : undefined} class:list={['container', 'detail', {'ticket-page': isTicket}]}>
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/items/">Items</a> <span aria-hidden="true">/</span> <a href={categoryUrl}>{item.categoryName}</a> <span aria-hidden="true">/</span> <span class="current" aria-current="page">{item.name}</span>
       </nav>
@@ -109,7 +114,7 @@ const pageDescription = isTicket ? 'Found a Lottery Ticket in ROB RUN? Compare t
         {isTicket ? <div class="ticket-art"><img src="/tool-art/lottery_ticket_1.webp" alt="Unused Lottery Ticket" width="124" height="115" /></div> : weapon || referenceItem ? <div class="weapon-detail-picture"><img src={(weapon||referenceItem)!.art} alt={item.name} width="300" height="230"/></div> : <ItemPicture item={item} large priority />}
         <div class="detail-info">
           {!isTicket && <p class="eyebrow">// {item.categoryName}</p>}
-          <h1 class="detail-title">{item.name}</h1>
+          <ItemHeading class="detail-title">{item.name}</ItemHeading>
           <div class="tags">
             <span class="tag" style={`color:${color};border-color:${color}`}>
               {isTicket ? '1 × 1 cell · stack 1' : itemRarities[rarity ?? 'none'] ?? itemRarities.none}

@@ -28,7 +28,7 @@ const filterUrl = '/items/?category=' + encodeURIComponent(slug);
           </div>
           <p class="catalog-data">{items.length} items <span aria-hidden="true">·</span> {priced} with prices <a href="/sources/">Data sources</a></p>
         </div>
-        <div class="catalog-category-extras"><a href={filterUrl}>Search or estimate {label.toLowerCase()}</a><a href="/items/">Browse all items</a></div>
+        <div class="catalog-category-extras">{['constructions','house','workbenches'].includes(slug) && <a href="/base-building/">Plan a base building →</a>}<a href={filterUrl}>Search or estimate {label.toLowerCase()}</a><a href="/items/">Browse all items</a></div>
       </div>
     </header>
 

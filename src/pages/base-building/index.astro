@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Shell from '../../components/BaseShell.astro';
+import Section from '../../components/BaseSection.astro';
+import Steps from '../../components/BaseSteps.astro';
+import {baseProjects,projectsById,baseMoney} from '../../lib/base-projects';
+const features=[
+ ['storage_building_1','Expand your storage','Make room for safes, cabinets and cargo racks.','#43dfc4'],
+ ['cargo_exchange_workbench_1','Process cargo','Set up a bench and price your first batch.','#efbd73'],
+ ['car_garage_1','Park a vehicle','Compare the garage with its larger upgrade.','#a6c9fb'],
+ ['home_2','Upgrade your home','Trace the unlock from the starter Trailer.','#c6d887'],
+ ['collection_table','Pack collections','Find the table and the sets you can pack.','#caaaef'],
+ ['workshop_building_1','Add workstations','Fit more cargo benches and storage furniture.','#7fd6df'],
+].map(([id,tag,copy,color])=>({project:projectsById.get(id)!,tag,copy,color}));
+const groups=[...new Set(baseProjects.map(p=>p.purpose))].sort();
+---
+<BaseLayout title="ROB RUN Base Building – Buildings, Equipment & Research Costs" description="Plan a base in ROB RUN. Find buildings, furniture, and upgrades by purpose, compare research and purchase costs, and check where each item fits.">
+<main><Shell hub title="Base Building" tag="Items / Base construction" intro="Choose what you want to build. Check the unlock path, what to bring and where the item goes.">
+  <Section title="Choose a project"><div class="cards">{features.map(({project,tag,copy,color})=>
+    <a class="card" href={project.path} style={{'--accent':color}}>{project.art && <img src={project.art} alt="" />}<span class="type">{tag}</span><h3>{project.name}</h3><p>{copy}</p><span class="more">View requirements →</span></a>)}</div></Section>
+  <div id="directory"><Section title="Building & equipment directory">
+    <div class="bar" data-controls hidden><input type="search" aria-label="Find a building or upgrade" placeholder="Search buildings, equipment or IDs…" /><select aria-label="Filter by purpose"><option value="">All purposes</option>{groups.map(g=><option>{g}</option>)}</select></div>
+    <table><thead><tr><th scope="col">Project</th><th class="tbltype" scope="col">Purpose</th><th class="num" scope="col">Item reference</th><th class="num" scope="col">Study fee</th></tr></thead>
+    <tbody>{baseProjects.map(p=><tr data-purpose={p.purpose} data-search={[p.label,p.id,p.purpose,p.use].join(' ').toLowerCase()}><td class="project"><a href={p.path}>{p.art&&<img loading="lazy" src={p.art} alt="" />}<span>{p.label} →</span></a></td><td class="tbltype">{p.purpose}</td><td class="num" data-label="Item reference">{baseMoney(p.price)}</td><td class="num" data-label="Study fee">{p.node?baseMoney(p.chain.at(-1)?.cost):'—'}</td></tr>)}</tbody></table>
+    <p data-empty hidden>No matching projects. Try another name or purpose.</p>
+    <div class="listinfo" data-controls hidden><span class="note" role="status"></span><div><button data-prev>Previous</button> <button data-next>Next</button></div></div>
+  </Section></div>
+  <div id="first-base"></div>
+  <Section title="Getting your first base"><Steps mode="first" /><p><a href={projectsById.get('plot_sale_1')!.path}>Check land title requirements →</a></p></Section>
+  <Section title="Base building questions"><div class="panel">
+    <div class="qa"><b>Does an unlock include the building?</b><p>Research opens access to the item. Budget separately for the copy you intend to place.</p></div>
+    <div class="qa"><b>What comes with my plot?</b><p>The starter setup includes a Trailer and Farm Fence. Their catalogue values do not add a second purchase to that starting setup.</p></div>
+    <div class="qa"><b>Where does the new red fuse fit in this reference?</b><p>Kefir announced a rare loot-only red fuse after build 4055. Its exact defense bonus is outside this price snapshot.</p></div>
+  </div></Section>
+</Shell></main></BaseLayout>
+<script>
+const dir=document.querySelector<HTMLElement>('#directory')!;
+const rows=Array.from(dir.querySelectorAll<HTMLTableRowElement>('tbody tr'));
+const search=dir.querySelector('input')!;
+const filter=dir.querySelector('select')!;
+const previous=dir.querySelector<HTMLButtonElement>('[data-prev]')!;
+const next=dir.querySelector<HTMLButtonElement>('[data-next]')!;
+const size=6;
+let offset=0;
+function render(){
+  const term=search.value.trim().toLowerCase();
+  const filtered=rows.filter(row=>(!filter.value||row.dataset.purpose===filter.value)&&row.dataset.search!.includes(term));
+  const page=new Set(filtered.slice(offset,offset+size));
+  rows.forEach(row=>row.hidden=!page.has(row));
+  previous.disabled=offset===0;
+  next.disabled=offset+size>=filtered.length;
+  dir.querySelector<HTMLElement>('[data-empty]')!.hidden=filtered.length>0;
+  dir.querySelector('[role=status]')!.textContent=filtered.length? (offset+1)+'–'+(offset+page.size)+' of '+filtered.length+' projects':'0 projects';
+}
+function reset(){offset=0;render()}
+search.addEventListener('input',reset);
+filter.addEventListener('change',reset);
+previous.addEventListener('click',()=>{offset-=size;render()});
+next.addEventListener('click',()=>{offset+=size;render()});
+dir.querySelectorAll<HTMLElement>('[data-controls]').forEach(el=>el.hidden=false);
+render();
+</script>

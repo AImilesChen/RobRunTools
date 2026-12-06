@@ -1,0 +1,24 @@
+---
+import base from '../../assets/game-scenes/base-planning.webp';
+import shop from '../../assets/game-scenes/production-workshop.webp';
+type Step = [string,string,string];
+const steps:Record<string,Step[]> = {
+ first:[
+  [base.src,'Find a vacant plot','Visit a settlement with an owner. The rental sign tells you which title to bring.'],
+  ['plot_sale_1','Check your unlocks','Look up the project in Shipments. Buy the item at the Black Market or use a copy you own.'],
+  [shop.src,'Fit the equipment','Place the structure on your plot plan. Open its structure plan to install compatible furniture.']],
+ warehouse:[
+  [base.src,'Choose an outbuilding position','Open the plot plan and select a free outbuilding position.'],
+  ['storage_building_1','Place the Warehouse','Use the Warehouse item from inventory. Open the structure plan to inspect the available positions.'],
+  ['shelving_1','Fit your storage','Install safes or cabinets for personal items and racks for cargo. Buy the furniture separately.']],
+ bench:[
+  [base.src,'Open the structure plan','Go inside your Trailer, house or Workshop and open its structure plan.'],
+  ['cargo_exchange_workbench_1','Install the workbench','Choose a free cargo-bench position and place the boxed workbench from inventory.'],
+  ['cargo_alcohol_grade_1','Load the first crate','Bring Contraband Cargo to the bench and choose an output supported by your site.']]
+};
+const {mode}=Astro.props as {mode:'first'|'warehouse'|'bench'};
+---
+<ol class="illustrated">{steps[mode].map(([image,title,text],i)=><li>
+  <div class:list={['step-art',{scene:image.startsWith('/')}]}><img src={image.startsWith('/')?image:'/tool-art/'+image+'.webp'} loading="lazy" alt="" /></div>
+  <div class="step-copy"><span class="step-count" aria-hidden="true">0{i+1}</span><h3>{title}</h3><p>{text}</p></div>
+</li>)}</ol>

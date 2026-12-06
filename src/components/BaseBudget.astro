@@ -1,0 +1,56 @@
+---
+import {baseMoney,type BaseProject} from '../lib/base-projects';
+import {facilities,productionLink} from '../lib/production';
+const {p}=Astro.props as {p:BaseProject};
+const initial=p.chain.reduce((n,node)=>n+(node.cost??0),p.price??0);
+const canQuote=p.price!=null && p.vendors.length>0 && p.chain.length>0 && p.chain.every(n=>n.cost!=null);
+const starter=['home_1','wall_1'].includes(p.id);
+const showBudget=canQuote && !starter && Boolean(p.quantity);
+const planner=productionLink(p.id);
+const facility=facilities.some(f=>f.id===p.id);
+const prerequisite=p.chain.slice(0,-1);
+---
+<div data-base-budget data-purchase={p.price} data-fee={p.chain.at(-1)?.cost} data-prior-cost={prerequisite.reduce((n,node)=>n+(node.cost??0),0)}>
+  <div class="panel"><div class:list={{story:showBudget}}>
+    <div><div class="thumb">{p.art && <img src={p.art} alt="" />}<div><h3>{p.name}{p.quantity?' ×1':''}</h3><span class="note">{p.vendors.length?p.vendors.join(' or ')+' · '+baseMoney(p.price)+' each':'Unconfirmed seller · catalogue reference '+baseMoney(p.price)}</span></div></div>
+    <p>{p.id==='storage_building_1'?'Bring the Warehouse item to a free outbuilding position on your plot.':p.id==='cargo_exchange_workbench_1'?'Take the boxed workbench to a building with a free cargo-bench slot. The starter Trailer has one and a Workshop has four.':p.placement+'.'}</p>
+    {starter?<p>Included in the starter plot. Allow $0 for this item when planning your first base.</p>:<p>{p.quantity?'Research status and the item in your inventory are tracked separately.':'Check the required quantity on the rental sign.'}</p>}</div>
+    {showBudget&&<div><span class="mini">Remaining project budget</span><div class="budget" aria-live="polite">{baseMoney(initial)}</div>
+      <div data-options hidden>
+      {prerequisite.length>0&&<label class="choice"><input type="checkbox" data-prereq /> Prerequisite research complete</label>}
+      <label class="choice"><input type="checkbox" data-studied /> {p.name} research complete</label>
+      <label class="choice"><input type="checkbox" data-owned /> I own the {facility?'facility':'project'} item</label></div>
+      <small class="note">One unit. Excludes land rental, furnishings and consumables.</small></div>}
+  </div></div>
+  {planner&&<p><a class="primary" href={planner} data-planner={facility?'facility':'mode'}>{facility?'Open facility shopping list':planner.includes('mode=farm')?'Open grow room planner':'Open chemical lab planner'} →</a></p>}
+</div>
+<script>
+for (const box of document.querySelectorAll<HTMLElement>('[data-base-budget]')){
+  const study=box.querySelector<HTMLInputElement>('[data-studied]');
+  const owned=box.querySelector<HTMLInputElement>('[data-owned]');
+  if(!study||!owned)continue;
+  const prior=box.querySelector<HTMLInputElement>('[data-prereq]');
+  const list=box.querySelector<HTMLAnchorElement>('[data-planner="facility"]');
+  let priorChoice=false;
+  box.querySelector<HTMLElement>('[data-options]')!.hidden=false;
+  box.addEventListener('change',event=>{
+    if(prior){
+      if(event.target===prior)priorChoice=prior.checked;
+      prior.disabled=study.checked;
+      prior.checked=study.checked||priorChoice;
+    }
+    const research=study.checked?0:Number(box.dataset.fee)+(prior?.checked?0:Number(box.dataset.priorCost));
+    const total=research+(owned.checked?0:Number(box.dataset.purchase));
+    box.querySelector('.budget')!.textContent='$'+total.toLocaleString('en-US');
+    if(list){
+      const target=new URL(list.href);
+      target.searchParams.set('from','base');
+      if(event.target===study)target.searchParams.set('unlocked',study.checked?'1':'0');
+      if(event.target===owned)target.searchParams.set('owned',owned.checked?'1':'0');
+      if(prior && (event.target===prior || study.checked))target.searchParams.set('prerequisites',prior.checked?'1':'0');
+      if(event.target===study && !study.checked && prior)target.searchParams.set('prerequisites',priorChoice?'1':'0');
+      list.href=target.href;
+    }
+  });
+}
+</script>
