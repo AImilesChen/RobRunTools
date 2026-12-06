@@ -16,6 +16,7 @@ import { publicContact } from '../lib/site-release.mjs';
 
     <section class="contact-section">
       <div class="container">
+        <button type="button" class="contact-feedback" data-feedback-open aria-haspopup="dialog">Send site feedback</button>
         {publicContact ? (
           <p class="contact-address">Email the site operator at <a href={`mailto:${publicContact}`}>{publicContact}</a>.</p>
         ) : (
@@ -41,6 +42,7 @@ import { publicContact } from '../lib/site-release.mjs';
 </BaseLayout>
 
 <style>
+  .contact-feedback { background:var(--accent);color:var(--input);border:0;padding:12px 18px;font-weight:700;cursor:pointer;margin-bottom:16px }
   .page-hero {
     padding: 48px 0 40px;
     border-bottom: 1px solid var(--border);

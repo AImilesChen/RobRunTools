@@ -25,7 +25,9 @@ const { indexable } = Astro.props;
   .analytics-preferences {
     position: fixed;
     z-index: 20;
-    inset: auto var(--page-gutter) max(14px, env(safe-area-inset-bottom)) auto;
+    inset: auto var(--page-gutter) calc(max(14px, env(safe-area-inset-bottom)) + 54px) auto;
+    max-height: calc(100dvh - 95px);
+    overflow: auto;
     display: grid;
     gap: 13px;
     width: min(440px, calc(100% - 2 * var(--page-gutter)));

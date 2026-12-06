@@ -5,6 +5,7 @@ import { bingSiteVerification, canonicalUrl } from '../lib/site-release.mjs';
 import SiteMenu from '../components/SiteMenu.astro';
 import HeaderSearch from '../components/HeaderSearch.astro';
 import AnalyticsPreferences from '../components/AnalyticsPreferences.astro';
+import FeedbackWidget from '../components/FeedbackWidget.astro';
 import {menuSections} from '../lib/menu-sections.mjs';
 import { tools } from '../lib/site-catalog';
 import { homeGameplayPreview } from '../lib/home-game-media.mjs';
@@ -129,6 +130,7 @@ const active = (href: string) => path === href || path.startsWith(href + '/') ||
     </footer>
 
     {!homeGameplayPreview && <AnalyticsPreferences indexable={!noindex} />}
+    <FeedbackWidget />
 
     <script>
       import '../lib/header-search';

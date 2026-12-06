@@ -1,1 +1,1 @@
-{"version":1,"include":["/api/servers/*","/api/player-count/history"],"exclude":[]}
+{"version":1,"include":["/api/servers/*","/api/player-count/history","/api/feedback","/admin","/admin/*"],"exclude":[]}
