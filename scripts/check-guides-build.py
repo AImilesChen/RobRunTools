@@ -11,9 +11,10 @@ DIST = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'dist'
 data = json.loads((ROOT / 'src/data/guides.json').read_text(encoding='utf-8'))
 catalog = json.loads((ROOT / 'src/data/guide-catalog.json').read_text(encoding='utf-8'))
 slugs = {g['slug'] for g in data['articles']}
-assert len(slugs) == len(data['articles']) == 17
-assert {g['slug'] for g in catalog['articles']} == slugs
-assert all(any(g['category'] == c['id'] for g in data['articles']) for c in catalog['categories'])
+catalog_slugs = {g['slug'] for g in catalog['articles']}
+assert len(slugs) == len(data['articles'])
+assert len(catalog_slugs) == len(catalog['articles']) and slugs <= catalog_slugs
+assert all(any(g['category'] == c['id'] for c in catalog['categories']) for g in catalog['articles'])
 
 
 class Page(HTMLParser):
@@ -59,7 +60,7 @@ def file_for(path):
     return f / 'index.html' if f.is_dir() else f
 
 
-routes = ['/guides/', '/guides/page/2/', '/guides/page/3/'] + [g['href'] for g in data['articles']]
+routes = ['/guides/', '/guides/page/2/', '/guides/page/3/'] + [g['href'] for g in catalog['articles']]
 sitemap = (DIST / 'sitemap.xml').read_text(encoding='utf-8')
 robots = (DIST / 'robots.txt').read_text(encoding='utf-8')
 assert 'Disallow: /\n' not in robots
@@ -98,6 +99,14 @@ for route in routes:
             assert section['id'] in page.ids
         words = len(re.sub('<[^>]+>', ' ', ' '.join(s['body'] for s in guide['sections'])).split())
         assert words >= 100, (route, words)
+    elif route == '/guides/first-vehicle/':
+        entry = next(g for g in catalog['articles'] if g['href'] == route)
+        schema = next(s for s in page.schemas if s['@type'] == 'Article')
+        assert schema['dateModified'] == entry['reviewedAt']
+        assert all(file_for(urlsplit(image).path).is_file() for image in schema['image'])
+        assert {'compare','rent','buy','budget','upgrades','troubleshooting','questions','sources'} <= set(page.ids)
+        assert '/map/#types=s-parking&tab=points' in page.links
+        assert all(v in html for v in ('$230,000','$251,200','$250,000','$30,000 short','54 item cells','One Portable Safe'))
     for link in page.links + page.assets:
         u = urlsplit(link)
         if u.scheme or u.netloc:
@@ -118,5 +127,5 @@ sale = file_for('/guides/where-to-sell-loot/').read_text(encoding='utf-8')
 assert all(v in sale for v in ['$208,000', '+$104,000', '$312,000', 'reference-fence-downtown-south', 'plan2='])
 assert sum(len(c['code'].split('/')) for c in data['codes']) == 22
 assert 'E-0403 / E-0404' in file_for('/error-codes/').read_text(encoding='utf-8')
-output = {'pages': results, 'articleCount': len(data['articles']), 'categoryCount': len(catalog['categories']), 'errorCodes': 22, 'assetUrls': sorted(all_assets), 'internalUrls': sorted(all_links), 'urls': sorted(set(routes) | all_assets | all_links)}
+output = {'pages': results, 'articleCount': len(catalog['articles']), 'categoryCount': len(catalog['categories']), 'errorCodes': 22, 'assetUrls': sorted(all_assets), 'internalUrls': sorted(all_links), 'urls': sorted(set(routes) | all_assets | all_links)}
 print(json.dumps(output, indent=2))

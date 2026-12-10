@@ -1,6 +1,16 @@
 {
   "articles": [
     {
+      "slug": "first-vehicle",
+      "href": "/guides/first-vehicle/",
+      "title": "How to Get Your First Car in ROB RUN",
+      "category": "start",
+      "summary": "Rent a car for free, compare the Longhorn Van and Fukurou Tensa, and budget your first trunk upgrade.",
+      "art": ["garageScene"],
+      "reviewedAt": "2026-12-10",
+      "minutes": 7
+    },
+    {
       "slug": "expensive-safe-vs-portable-safe",
       "href": "/guides/expensive-safe-vs-portable-safe/",
       "title": "Expensive Safe vs Portable Safe: Cargo Sale Prices",

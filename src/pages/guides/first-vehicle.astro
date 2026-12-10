@@ -1,0 +1,192 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import city from '../../../assets/maps/looty-bay.webp';
+import garage from '../../../assets/item-icons/car_garage_1.webp';
+import laptop from '../../../assets/item-icons/laptop_1.webp';
+import researchArt from '../../../assets/game-scenes/shipments-hero.webp';
+import { guideCatalog } from '../../lib/guides';
+import { mapPoints } from '../../lib/map-data';
+import { canonicalUrl } from '../../lib/site-release.mjs';
+import { itemById, toolData } from '../../lib/tool-data';
+import { vehicles } from '../../lib/vehicle-rankings';
+import { exampleVehicle, vehicleTotals } from '../../lib/vehicle-budget.mjs';
+import { createShipmentModel, shipmentPlan } from '../../lib/shipment-model.mjs';
+import shipments from '../../data/shipments.json';
+import '../../styles/first-vehicle.css';
+
+const guide = guideCatalog.find(entry=>entry.slug==='first-vehicle')!;
+const title = 'How to Get Your First Car in ROB RUN | Rent, Buy & Upgrade';
+const description = 'Find a free rental car in ROB RUN, compare the Longhorn Van and Fukurou Tensa, and calculate purchase, research and first upgrade costs.';
+const shareImage = '/vehicle-illustrations/van-garage.webp';
+const parking = '/map/#types=s-parking&tab=points';
+const planner = '/tools/vehicle-calculator/';
+const research = (id:string)=>'/research/?unlock='+id;
+const reviewed = new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(guide.reviewedAt));
+const rentalHelp = 'https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1357-how-do-i-get-a-car/?p=web';
+const ownerHelp = 'https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1358-how-do-i-get-and-upgrade-my-own-car/?p=web';
+const plotHelp = 'https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1361-how-do-i-rent-a-plot-for-my-base/?p=web';
+const currency = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const cash = (n:number|null|undefined)=>n==null?'Check current price':currency.format(n);
+const van = vehicles.find(vehicle=>vehicle.id==='longhorn_van')!;
+const tensa = vehicles.find(vehicle=>vehicle.id==='fukurou_tensa')!;
+const spark = vehicles.find(vehicle=>vehicle.id==='fukurou_spark')!;
+const bag = itemById.get('car_inventory_1')!;
+const rack = itemById.get('car_cargo_1')!;
+const gold = itemById.get('gold_bar_1')!;
+const safe = itemById.get('cargo_safe')!;
+const example = exampleVehicle();
+const stock = {...example,fit:{}};
+const owned = {...example,ownCar:true};
+const withBag = vehicleTotals(example,itemById);
+const stockVan = vehicleTotals(stock,itemById);
+const withBagUrl = planner+'?build='+encodeURIComponent(JSON.stringify(example));
+const ownedUrl = planner+'?build='+encodeURIComponent(JSON.stringify(owned));
+const trunkUrl = '/tools/inventory/?'+new URLSearchParams({mode:'trunk',container:withBag.container,cargoSlots:String(withBag.cargo)});
+const exampleResearch = shipmentPlan({goals:[van.id,bag.id],unlocked:[]},createShipmentModel(shipments.nodes));
+const fullResearch = exampleResearch.unknownCost ? null : exampleResearch.knownCost;
+const total = (purchase:number|null,researchFee:number|null|undefined)=>purchase==null||researchFee==null?null:purchase+researchFee;
+const vanStart = total(van.price,van.unlockCost);
+const bagTotal = total(withBag.total,fullResearch);
+const exampleCash = 200000;
+const shortfall = vanStart===null?null:Math.max(0,vanStart-exampleCash);
+const cheaperVan = van.price!==null&&tensa.price!==null&&van.price<tensa.price;
+const stops = [
+  ['reference-parking-5122ef73','Near Grand Hotel'],
+  ['reference-parking-d0f3d08b','At Looty Bay Art Gallery'],
+  ['reference-parking-2e3dcf9b','Downtown'],
+].map(([id,label],index)=>({point:mapPoints.find(point=>point.id===id)!,label,index:index+1}));
+const choices = [
+  {vehicle:spark, method:'Free rental', note:'For a short trip before you buy a car.', href:parking, action:'Find a terminal'},
+  {vehicle:van, method:'Purchase', note:'For regular loot and cargo runs.', href:planner+'?car='+van.id, action:'Budget this van'},
+  {vehicle:tensa, method:'Purchase', note:'For comparison if you want a compact car.', href:planner+'?car='+tensa.id, action:'Budget this car'},
+];
+const cases = [
+  ['Buy the Van as it comes',cash(van.price),cash(van.unlockCost),cash(total(van.price,van.unlockCost)),planner+'?car='+van.id,'Open stock Van'],
+  ['Buy the Van and fit one basic Trunk Bags module',cash(withBag.total),cash(fullResearch),cash(total(withBag.total,fullResearch)),withBagUrl,'Open Van + bag'],
+  ['Own the Van and have unlocked Trunk Bags',cash(vehicleTotals(owned,itemById).total),cash(0),cash(vehicleTotals(owned,itemById).total),ownedUrl,'Open parts-only build'],
+  ['Buy a stock Fukurou Tensa',cash(tensa.price),cash(tensa.unlockCost),cash(total(tensa.price,tensa.unlockCost)),planner+'?car='+tensa.id,'Open stock Tensa'],
+];
+const canonical=canonicalUrl(guide.href);
+const article = {'@context':'https://schema.org','@type':'Article',headline:guide.title,description,dateModified:guide.reviewedAt,mainEntityOfPage:canonical,image:[new URL(shareImage,canonical).href],inLanguage:'en'};
+const breadcrumbs = {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[['Home','/'],['Guides','/guides/'],['First vehicle',guide.href]].map(([name,path],index)=>({'@type':'ListItem',position:index+1,name,item:canonicalUrl(path)}))};
+---
+<BaseLayout {title} {description} {shareImage} shareImageAlt="Illustration of the Longhorn Van in a garage" pageType="article" fullFooter>
+  <main class="container first-vehicle">
+    <nav class="guide-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true"> / </span><a href="/guides/">Guides</a><span aria-hidden="true"> / </span><span aria-current="page">First vehicle</span></nav>
+    <header class="fv-hero">
+      <div>
+        <h1>How to get your <em>first car</em> in ROB RUN</h1>
+        <p>If you don’t have an active vehicle, rent a car for free at a Parking Terminal. If you make regular loot runs, start by budgeting a Longhorn Van. Its stock trunk holds <strong>{van.cells} item cells and {van.cargo} separate cargo slots</strong>.</p>
+        <div class="fv-actions"><a class="btn" href={parking}>Find a parking terminal →</a><a class="btn btn-dark" href="#budget">See the first-car budget ↓</a></div>
+        <p class="fv-quick-price"><strong>{cash(vanStart)}</strong> for the stock Van with fresh research, before land or building costs.</p>
+        <p class="fv-meta">Game data {toolData.gameVersion} · Build {toolData.build} · Reviewed <time datetime={guide.reviewedAt}>{reviewed}</time></p>
+      </div>
+      <figure><img src={shareImage} alt="White Longhorn Van parked in a garage" width="478" height="188" fetchpriority="high"/><figcaption>Longhorn Van illustration</figcaption></figure>
+    </header>
+    <nav class="fv-jump" aria-label="On this page"><a href="#compare">Compare three cars</a><a href="#rent">Rent a car</a><a href="#buy">Buy a car</a><a href="#budget">Budget examples</a><a href="#upgrades">First upgrade</a><a href="#troubleshooting">If an option is missing</a></nav>
+
+    <section class="fv-section" id="compare">
+      <h2>Which car should I start with?</h2>
+      <div class="fv-cars">{choices.map(({vehicle,method,note,href,action})=><article class="fv-panel">
+        <img src={vehicle.art} alt="" width="238" height="116" loading="lazy"/>
+        <div class="fv-panel-body"><span class="fv-kind">{method}</span><h3>{vehicle.name}</h3><p>{note}</p>
+        <dl class="fv-spec"><div><dt>{vehicle===spark?'Rental cost':'Purchase price'}</dt><dd>{vehicle===spark?'Free':cash(vehicle.price)}</dd></div>
+          <div><dt>Fresh-tree research</dt><dd>{vehicle===spark?'—':cash(vehicle.unlockCost)}</dd></div>
+          <div><dt>Stock item cells</dt><dd>{vehicle.cells}</dd></div><div><dt>Stock cargo slots</dt><dd>{vehicle.cargo}</dd></div></dl>
+        <a href={href}>{action} →</a></div>
+      </article>)}</div>
+      <p><strong>For hauling, start with the Van.</strong> It has {van.cells} item cells and {van.cargo} cargo slots, compared with {tensa.cells} and {tensa.cargo} in the Tensa. {cheaperVan&&<>It also costs {cash(tensa.price!-van.price!)} less to buy. </>}Take the Spark when you need a ride for one trip and your load fits its trunk.</p>
+      <p class="fv-meta">The <a href="/rankings/vehicles/">vehicle rankings</a> cover all 12 recorded models. Seven purchasable cars are supported by the budget planner.</p>
+    </section>
+
+    <section class="fv-section" id="rent">
+      <h2>How to rent a car for free</h2>
+      <div class="fv-panel fv-rental">
+        <figure class="fv-map"><div class="fv-map-image">
+          <Image src={city} alt="Looty Bay map with three sample parking terminals marked" width={660} loading="lazy" />
+          {stops.map(({point,label,index})=><a href={parking+'&point='+point.id} style={{left:point.u*100+'%',top:point.v*100+'%'}} aria-label={'Open parking terminal '+label.toLowerCase()+' on the map'}>{index}</a>)}
+        </div><figcaption>Three recorded terminals in Looty Bay</figcaption></figure>
+        <div class="fv-panel-body">
+          <ol class="fv-steps"><li>Check that you have no active vehicle. Kefir lists that as the condition for a free rental.</li><li>Tap the marker closest to your route, or open all Parking Terminals to find one near your current location. The map opens with the parking layer selected.</li><li>In the game, use that terminal to request the free rental. The Fukurou Spark has {spark.cells} item cells and {spark.cargo} cargo slot. Plan a second trip or a larger trunk if you need to carry more.</li></ol>
+          <ul class="fv-stops" aria-label="Example parking terminals">{stops.map(({point,label,index})=><li><a href={parking+'&point='+point.id}>{index}. {label} →</a></li>)}</ul>
+          <a class="btn" href={parking}>Show all parking terminals →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="fv-section" id="buy">
+      <h2>How to buy and unlock your first car</h2>
+      <ol class="fv-checklist">
+        <li class="fv-panel"><Image src={garage} alt="" width={80} height={80} loading="lazy"/><div><h3>Set up a base that supports vehicle purchases</h3><p>Find a vacant plot in a settlement that has an owner. Pay the rent at the sign beside the plot. For a Tier 2 or 3 district, check the Black Market document requirement before you go. Kefir lists a house or garage on your plot as the vehicle ownership requirement.</p><a href="/base-building/">Check base projects →</a></div></li>
+        <li class="fv-panel"><Image class="fv-research-art" src={researchArt} alt="" width={200} loading="lazy"/><div><h3>Check the model in Shipments</h3><p>Longhorn Van and Fukurou Tensa are Tier 1 starting unlocks in the reference tree. Open your model and check the study fee. If you want an upgrade too, check its unlock before adding it to your budget.</p><a href={research(van.id)}>Open Longhorn Van research →</a></div></li>
+        <li class="fv-panel"><Image src={laptop} alt="Base laptop shown in game" width={100} height={100} loading="lazy"/><div><h3>Buy the car and store its key</h3><p>After unlocking the model, check the purchase option on your base laptop and confirm the price before buying. Keep the vehicle key in your key locker. Check where each module fits on the car before buying parts.</p><a href={planner+'?car='+van.id}>Check the Van purchase budget →</a></div></li>
+      </ol>
+    </section>
+
+    <section class="fv-section" id="budget">
+      <h2>How much should I save for my first car?</h2>
+      <p>The examples below count the vehicle, the selected part and any study fees for the scenario. Land and buildings are separate. The budget tool shows purchases under <strong>Still to spend</strong> and fees under <strong>Research &amp; unlocks</strong>.</p>
+      <div class="fv-budget"><table role="table" aria-label="First-car budget examples">
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Scenario</th><th scope="col" role="columnheader">Vehicle &amp; parts</th><th scope="col" role="columnheader">Research</th><th scope="col" role="columnheader">Total</th><th scope="col" role="columnheader">Try it</th></tr></thead>
+        <tbody role="rowgroup">{cases.map(([scenario,purchases,fee,combined,href,action])=><tr role="row"><th scope="row" role="rowheader">{scenario}</th><td role="cell" data-label="Vehicle & parts">{purchases}</td><td role="cell" data-label="Research">{fee}</td><td role="cell" data-label="Total"><strong>{combined}</strong></td><td role="cell"><a href={href}>{action} →</a></td></tr>)}</tbody>
+      </table></div>
+      {shortfall!==null&&shortfall>0&&<div class="fv-panel fv-answer">
+        <h3>Is {cash(exampleCash)} enough for a Longhorn Van?</h3>
+        <p>From a fresh tree, the stock Van needs <strong>{cash(vanStart)}</strong> for purchase and research. With {cash(exampleCash)} on hand, you’re <strong>{cash(shortfall)} short</strong>, even if your base is ready. If the Van is already researched, the <strong>{cash(van.price)}</strong> purchase is within budget. Buying the Van and adding a basic bag from a fresh tree takes <strong>{cash(bagTotal)}</strong>.</p>
+        <a href={planner+'?car='+van.id}>Check your remaining Van budget →</a>
+      </div>}
+      <div class="fv-panel fv-answer">
+        <h3>Already own the Van? Check the part and its research separately</h3>
+        <p>Open the parts-only build, which ticks <strong>I already own the vehicle</strong> for you. Check <strong>Research &amp; unlocks</strong> even if the purchase budget is just {cash(bag.buyPrice)}. Record completed unlocks in your <a href={research(bag.id)}>Shipment Research Tree</a>. If the bag is already in your inventory, set its <strong>Already owned</strong> quantity to 1 in the shopping list.</p>
+      </div>
+    </section>
+
+    <section class="fv-section" id="upgrades">
+      <h2>What should I upgrade first?</h2>
+      <p>If ordinary loot fills the trunk, try one basic <strong>Trunk Bags</strong> module for <strong>{cash(bag.buyPrice)}</strong> plus any remaining research. The Van gains one row. If you run out of cargo slots first, check a compatible <a href={research('car_cargo_1')}>Cargo Rack and its research path</a> before you buy. More item cells won’t let you carry an extra cargo load.</p>
+      <figure class="fv-panel fv-capacity"><div class="fv-grids">
+        {[stockVan,withBag].map((plan,index)=><div style={{'--grid-rows':withBag.rows}}>
+          <h3>{index?'With one basic trunk bag':'Stock Van'}</h3>
+          <strong>{plan.rows*6} item cells</strong>
+          <div class="fv-trunk" aria-hidden="true">{Array.from({length:plan.rows*6},(_,i)=><i class:list={{'fv-extra':i>=stockVan.rows*6}}></i>)}</div>
+          <p>{plan.cargo} cargo slots</p><div class="fv-cargo" aria-hidden="true">{Array.from({length:plan.cargo},()=> <i></i>)}</div>
+        </div>)}
+      </div><figcaption>The highlighted row is the extra item space. Cargo capacity stays at {withBag.cargo} slots.</figcaption></figure>
+      <div class="fv-panel fv-load-example">
+        <h3>Try a mixed load</h3>
+        <ul>
+          <li>{gold.art&&<img src={gold.art} width="64" height="64" alt="" loading="lazy"/>}<p><strong>{gold.stack} gold bars</strong> fit in one stack in the reference build. That stack uses {gold.width} × {gold.height} ordinary item cells.</p></li>
+          <li>{safe.art&&<img src={safe.art} width="64" height="64" alt="" loading="lazy"/>}<p><strong>One Portable Safe</strong> uses one separate cargo slot. The added row doesn’t change how many safes the van can carry.</p></li>
+        </ul>
+        <p>If the trunk grid still has room and the cargo slots are full, compare the basic Cargo Rack. It adds <strong>one cargo slot</strong> and lists at <strong>{cash(rack.buyPrice)}</strong> before research. Check the <a href={research(rack.id)}>Tier 2 Cargo Rack research path</a> first. The recorded path goes through Longhorn Titan, even if you plan to fit the rack to your Van.</p>
+      </div>
+      <div class="fv-actions"><a class="btn" href={withBagUrl}>Open the exact Van build →</a><a class="btn btn-dark" href={trunkUrl}>Try the {withBag.rows*6}-cell trunk →</a></div>
+    </section>
+
+    <section class="fv-section" id="troubleshooting">
+      <h2>Why can’t I rent, buy or fit the upgrade?</h2>
+      <div class="fv-panel fv-questions">
+        <section><h3>The Parking Terminal doesn’t offer me a free rental</h3><p>First check whether you already have an active vehicle. If the option is still absent, check what your current terminal shows in game. The map points record terminal locations, so they can help you find another one nearby.</p><a href={parking}>Find another parking terminal →</a></section>
+        <section><h3>I have the purchase price but can’t buy the car</h3><p>Confirm your plot has a house or garage, then look up the exact model in Shipments to see whether you’ve unlocked it. On a fresh tree, having {cash(van.price)} covers the Van purchase while the {cash(van.unlockCost)} study fee is still due.</p><a href={research(van.id)}>Check the Van’s study fee →</a></section>
+        <section><h3>I own the part but still can’t use it</h3><p>Check the fitted slot in your build and the part’s research prerequisites. Vehicle modules go in different places on the car. Use the trunk for storage, and check under the hood or the underbody for other modules as appropriate.</p><a href={planner+'?car='+van.id}>Check available Van slots →</a></section>
+      </div>
+    </section>
+
+    <section class="fv-section" id="questions">
+      <h2>First-car questions</h2>
+      <div class="fv-panel fv-questions">
+        <section><h3>Why does the item page show a different price?</h3><p>The item record can show a listed value range. Use the vehicle planner’s purchase price for what you need to buy and its research panel for what you still need to unlock.</p></section>
+        <section><h3>How does the Van reach {van.expandedCells} cells?</h3><p>The stock Van starts with {van.cells} cells. Fit the largest supported bag in each bag slot to reach the item capacity shown on the rankings page. Those bags have their own purchase and research costs.</p><a href={van.fullBuildUrl}>Open the fully expanded Van →</a></section>
+        <section><h3>Why doesn’t the calculator list the Fukurou Spark?</h3><p>The Spark is a rental. The calculator covers seven vehicles you can configure and buy, while the vehicle rankings also include rentals, police vehicles and the helicopter.</p></section>
+      </div>
+    </section>
+    <section class="fv-section fv-sources" id="sources">
+      <h2>Sources &amp; review</h2>
+      <p>Renting and ownership follow Kefir’s transport help. Purchase prices, study fees and capacities use Companion reference build {toolData.build}. The map shows recorded terminal locations. Check your current build for changes before spending in-game cash.</p>
+      <div class="fv-actions"><a href={rentalHelp}>Official rental help ↗</a><a href={ownerHelp}>Official ownership and upgrade help ↗</a><a href={plotHelp}>Official plot rental help ↗</a><a href="/sources/">Data and image notes →</a></div>
+    </section>
+  </main>
+  <script type="application/ld+json" set:html={JSON.stringify(article)}/>
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbs)}/>
+</BaseLayout>

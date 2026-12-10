@@ -15,7 +15,7 @@ const nodes=shipments.nodes.filter(n=>n.branch==='Vehicles');
 <main class="vehicle-page">
 <header class="vb-hero"><Image src={garage} width={1500} alt="" fetchpriority="high"/><div class="container"><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / Vehicles</nav><h1>ROB RUN Vehicle<br/><span>Budget Planner</span></h1>
   <p>Plan purchase and upgrade costs for 7 supported cars. See what you still need to buy and how much trunk space you’ll gain.</p>
-  <div class="vb-vehicle-links"><a class="vb-compare-link" href="/rankings/vehicles/">Compare all 12 vehicles →</a><a href="#compare-vehicles">Compare the 7 supported cars ↓</a></div>
+  <div class="vb-vehicle-links"><a class="vb-compare-link" href="/rankings/vehicles/">Compare all 12 vehicles →</a><a href="#compare-vehicles">Compare the 7 supported cars ↓</a><a href="/guides/first-vehicle/">First-car guide →</a></div>
 </div></header>
 <VehiclePlanner client:load items={items} nodes={nodes}/>
 </main></BaseLayout>
