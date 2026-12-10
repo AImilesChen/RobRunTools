@@ -117,7 +117,7 @@ export default function CraftWorkspace({p,prices,patch,records,imported,onSave,o
   <li><b>Collect materials</b><span>Contraband Cargo</span><strong>{totals.missing} missing</strong></li>
   <li><b>Select site</b>{totals.lines.map(l=><span key={l.recipe.id}>{l.recipe.name} · {l.recipe.region}</span>)}</li>
  </ol><details className="pr-costs"><summary>Station time & sale estimate</summary><label>Active workbench slots <select value={p.lanes} onChange={e=>patch({lanes:+e.target.value})}>{[1,2,3].map(n=><option key={n}>{n}</option>)}</select></label>
- <small>Additional slots require bench upgrades. Times below are per target.</small>{totals.lines.map(l=><Row key={l.recipe.id} name={l.recipe.name}>{l.batches} batches · {time(Math.ceil(l.batches/p.lanes)*l.recipe.minutes)}</Row>)}
+ <small>Additional slots require bench upgrades. Times below are per target.</small>{totals.lines.map(l=><Row key={l.recipe.id} name={l.recipe.name}>{l.batches} {l.batches===1?'batch':'batches'} · {time(Math.ceil(l.batches/p.lanes)*l.recipe.minutes)}</Row>)}
  {saleEntries.length>0&&<a href={listUrl('/tools/sale-calculator/',saleEntries)}>Estimate the sale of this batch →</a>}</details></Panel>}
  <section className="pr-guides" aria-label="Crafting and resource planning guide">
   <article><Pic id={recipes[0].output}/><div><h2>How to plan a crafting batch</h2><p>Set the output you want, then enter what you already have. Your stock is shared across every cargo target in this plan.</p><p className="pr-example"><b>Premium Cargo example</b> 6 needed − 2 owned = <strong>4 to buy</strong></p></div></article>

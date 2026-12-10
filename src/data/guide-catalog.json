@@ -1,6 +1,16 @@
 {
   "articles": [
     {
+      "slug": "first-base",
+      "href": "/guides/first-base/",
+      "title": "How to Build Your First Base in ROB RUN",
+      "category": "start",
+      "summary": "Get a Level 1 Land Plot Title, price your starter base, install a Contraband Workbench, and buy and repack your first crate.",
+      "art": ["basePlanningScene"],
+      "reviewedAt": "2026-12-10",
+      "minutes": 7
+    },
+    {
       "slug": "first-vehicle",
       "href": "/guides/first-vehicle/",
       "title": "How to Get Your First Car in ROB RUN",

@@ -14,6 +14,7 @@ export default function ProductionPlanner({researchRecords,prices}:{researchReco
  const [message,setMessage]=useState(''),[copyText,setCopyText]=useState(''),[saved,setSaved]=useState(false),[dirty,setDirty]=useState(false);
  const [imported,setImported]=useState('');
  const skipBackup=useRef(false), ready=useRef(false);
+ const temporaryExample=useRef(false);
  const snapshot=useRef<Plan|null>(null);
  const yieldInput=useRef<HTMLDivElement>(null);
  useEffect(()=>{
@@ -25,6 +26,11 @@ export default function ProductionPlanner({researchRecords,prices}:{researchReco
   }}
   catch{setMessage('Stored plan could not be read. Saving will keep a backup of the previous record.');skipBackup.current=true}
   const url=new URLSearchParams(location.search);
+  if(url.get('example')==='first-batch'){
+   temporaryExample.current=true;
+   setPlan({...examplePlan(),target:1,targets:[{id:'premium',qty:1}],owned:0,price:null});
+   setDirty(true);ready.current=true;return;
+  }
   const mode=url.get('mode') as Mode;
   if(modes.includes(mode))initial={...initial,mode};
   const r=recipes.find(x=>x.id===url.get('recipe'));if(r)initial={...initial,recipe:r.id,mode:'craft'};
@@ -73,7 +79,7 @@ export default function ProductionPlanner({researchRecords,prices}:{researchReco
   setPlan(initial);ready.current=true;
  },[]);
  useEffect(()=>{
-  if(!ready.current||!saved||!dirty||skipBackup.current)return;
+  if(!ready.current||!saved||!dirty||skipBackup.current||temporaryExample.current)return;
   try{localStorage.setItem(storageKey+'_draft',JSON.stringify(p))}
   catch{setMessage('Draft could not be saved. Copy your plan before leaving.')}
  },[p,saved,dirty]);
@@ -93,11 +99,11 @@ export default function ProductionPlanner({researchRecords,prices}:{researchReco
   try{if(skipBackup.current){const raw=localStorage.getItem(storageKey);if(raw)localStorage.setItem(storageKey+'_backup',raw);
     const draft=localStorage.getItem(storageKey+'_draft');if(draft)localStorage.setItem(storageKey+'_draft_backup',draft);
     skipBackup.current=false}
-   localStorage.setItem(storageKey,JSON.stringify(p));localStorage.removeItem(storageKey+'_draft');snapshot.current=p;setSaved(true);setDirty(false);setMessage('Plan saved on this device.')}
+   localStorage.setItem(storageKey,JSON.stringify(p));localStorage.removeItem(storageKey+'_draft');snapshot.current=p;temporaryExample.current=false;setSaved(true);setDirty(false);setMessage('Plan saved on this device.')}
   catch{setMessage('Storage unavailable. Copy your plan to keep it.')}
   if(snapshot.current===p){
    const url=new URL(location.href);
-   for(const key of ['mode','target','recipe','from','unlocked'])url.searchParams.delete(key);
+   for(const key of ['mode','target','recipe','from','unlocked','example'])url.searchParams.delete(key);
    if(url.href!==location.href)history.replaceState(history.state,'',url);
   }
  }
@@ -114,11 +120,12 @@ export default function ProductionPlanner({researchRecords,prices}:{researchReco
  ].join('\n') :p.mode==='farm'?`Grow Room · ${p.tables.length} tables\n${total('low')}–${total('high')} bags for one harvest on each table. Gross: ${money(total('lowValue'))}–${money(total('highValue'))}.`
  :`Chemical Lab · reactor tier ${p.reactor}\n${p.loads} canisters · reactor time ${time(lab.minutes)}. Observed units: ${lab.units??'Unknown'}. Gross: ${money(lab.gross)}.`;
  async function copy(){try{await navigator.clipboard.writeText(summary);setMessage('Copied to clipboard.')}catch{setCopyText(summary);setMessage('Select and copy the text below.')}}
- const actions=<div className="pr-actions"><button className="pr-primary" onClick={save}>Save plan</button><button className="pr-link" onClick={copy}>{p.mode==='craft'?'Copy materials list':'Copy summary'} ↗</button><button className="pr-link" onClick={clearInputs}>Clear inputs</button>{saved&&dirty&&<button className="pr-link" onClick={restore}>Restore saved version</button>}<small>Saved plans stay on this device.</small></div>;
- const status=saved?(dirty?'Unsaved changes':'Saved plan'):(dirty?'Current plan':'Example plan');
+ const canRestore=saved&&dirty&&!temporaryExample.current;
+ const actions=<div className="pr-actions"><button className="pr-primary" onClick={save}>Save plan</button><button className="pr-link" onClick={copy}>{p.mode==='craft'?'Copy materials list':'Copy summary'} ↗</button><button className="pr-link" onClick={clearInputs}>Clear inputs</button>{canRestore&&<button className="pr-link" onClick={restore}>Restore saved version</button>}<small>Saved plans stay on this device.</small></div>;
+ const status=temporaryExample.current?'First-batch example':saved?(dirty?'Unsaved changes':'Saved plan'):(dirty?'Current plan':'Example plan');
  return <div className={'pr-app pr-'+p.mode}>
- <div className="pr-toolbar"><div className="pr-modes" aria-label="Production modes" role="group">{modes.map(mode=><button key={mode} aria-pressed={mode===p.mode} onClick={()=>switchMode(mode)}>{labels[mode]}</button>)}</div><small>{status} / {labels[p.mode]}</small></div>
- {p.mode==='craft'&&<CraftWorkspace prices={prices} p={p} patch={patch} records={researchRecords} imported={imported} onSave={save} onCopy={copy} onClear={clearInputs} onRestore={saved&&dirty?restore:undefined}/>}
+ <div className="pr-toolbar"><div className="pr-modes" aria-label="Production modes" role="group">{modes.map(mode=><button key={mode} aria-pressed={mode===p.mode} onClick={()=>switchMode(mode)}>{labels[mode]}</button>)}</div><small className={temporaryExample.current?'pr-example-status':undefined}>{status} / {labels[p.mode]}{temporaryExample.current&&<> · <a className="pr-inline" href="/production/">Return to regular planner →</a></>}</small></div>
+ {p.mode==='craft'&&<CraftWorkspace prices={prices} p={p} patch={patch} records={researchRecords} imported={imported} onSave={save} onCopy={copy} onClear={clearInputs} onRestore={canRestore?restore:undefined}/>}
  {p.mode==='farm'&&<div className="pr-special"><Panel title="Grow room"><div className="pr-fields"><label>Table <select value={table} onChange={e=>setTable(+e.target.value)}>{p.tables.map((_,i)=><option key={i} value={i}>Table {i+1}</option>)}</select></label>
  <button disabled={p.tables.length>=6} onClick={()=>{setTable(p.tables.length);patch({tables:[...p.tables,newTable()]})}}>Add table</button>
  <button disabled={p.tables.length===1} onClick={()=>{patch({tables:p.tables.filter((_,i)=>i!==table)});setTable(0)}}>Remove table</button></div>

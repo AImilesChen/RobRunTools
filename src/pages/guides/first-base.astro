@@ -1,0 +1,166 @@
+---
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import settlement from '../../../assets/maps/settlements.svg';
+import motelArt from '../../../assets/maps/motel.webp';
+import { gameScenes } from '../../lib/game-scenes';
+import { guideCatalog } from '../../lib/guides';
+import { projectsById, baseMoney } from '../../lib/base-projects';
+import { bench, productionLink, recipes } from '../../lib/production';
+import { itemById, toolData } from '../../lib/tool-data';
+import { canonicalUrl } from '../../lib/site-release.mjs';
+import '../../styles/first-base.css';
+
+const guide = guideCatalog.find(entry => entry.slug === 'first-base')!;
+const title = 'How to Build Your First Base in ROB RUN | Plot to First Batch';
+const description = 'Build your first ROB RUN base step by step. Get a Level 1 Land Plot Title, budget and install a Contraband Workbench, and buy and repack your first crate.';
+const hero = gameScenes.base;
+const shareImage = (await getImage({ src: hero.image, width: 1080 })).src;
+const reviewed = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(guide.reviewedAt));
+const workbench = projectsById.get(bench)!;
+const trailer = projectsById.get('home_1')!;
+const fence = projectsById.get('wall_1')!;
+const titles = ['plot_sale_1', 'plot_sale_2', 'plot_sale_3'].map(id => projectsById.get(id)!);
+const firstTitle = titles[0];
+const premium = recipes.find(recipe => recipe.id === 'premium')!;
+const input = itemById.get(premium.input)!;
+const output = itemById.get(premium.output)!;
+const research = '/research/?unlock=' + workbench.node;
+const titleResearch = '/research/?unlock=' + firstTitle.node;
+const facility = productionLink(workbench.id)!;
+const example = '/production/?example=first-batch';
+const motelMap = '/map/motel/';
+const lennyMap = motelMap + '#place=motel-lenny';
+const sale = '/tools/sale-calculator/?add=' + encodeURIComponent(output.id) + '&qty=1';
+const total = (left: number | null, right: number | null) => left == null || right == null ? null : left + right;
+const budget = [firstTitle, workbench].map(project => {
+  const study = project.chain.reduce<number | null>((sum, step) => total(sum, step.cost), 0);
+  return { project, study, subtotal: total(study, project.price) };
+});
+const setupTotal = total(budget[0].subtotal, budget[1].subtotal);
+const sections = [
+  ['plot', 'Rent a plot'], ['budget', 'Price your setup'], ['install', 'Place the workbench'],
+  ['materials', 'Buy the first crate'], ['first-batch', 'Run the first batch'], ['questions', 'Troubleshooting'],
+];
+const help = {
+  rent: 'https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1361-how-do-i-rent-a-plot-for-my-base/?p=web',
+  shipments: 'https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1365-how-do-i-unlock-new-goods/?p=web',
+  launch: 'https://store.steampowered.com/news/app/4262460/view/712291399099220569',
+  base: 'https://store.steampowered.com/news/app/4262460/view/717918992460677890',
+};
+const canonical = canonicalUrl(guide.href);
+const article = { '@context': 'https://schema.org', '@type': 'Article', headline: guide.title, description, dateModified: guide.reviewedAt, mainEntityOfPage: canonical, image: [new URL(shareImage, canonical).href], inLanguage: 'en' };
+const breadcrumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Guides', '/guides/'], ['First base', guide.href]].map(([name, path], index) => ({ '@type': 'ListItem', position: index + 1, name, item: canonicalUrl(path) })) };
+---
+<BaseLayout {title} {description} {shareImage} shareImageAlt={hero.alt} pageType="article" fullFooter>
+  <main class="container first-base">
+    <nav class="guide-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true"> / </span><a href="/guides/">Guides</a><span aria-hidden="true"> / </span><span aria-current="page">First base</span></nav>
+    <header class="fb-hero fb-panel">
+      <div>
+        <h1>How to build your <em>first base</em> in ROB RUN</h1>
+        <p>Start with a <strong>Level 1 Land Plot Title</strong> and a vacant plot in an owned settlement. Set up a Contraband Workbench in the Trailer, then repack one crate from Lenny’s Motel. Your first batch is complete when you collect the output from the bench.</p>
+        <div class="fb-actions"><a class="btn" href="#plot">Start with a plot ↓</a><a class="btn btn-dark" href="#budget">Already renting? Price the bench ↓</a></div>
+        <p class="fb-note">Build {toolData.build} · Game data {toolData.gameVersion} · Reviewed <time datetime={guide.reviewedAt}>{reviewed}</time></p>
+      </div>
+      <figure><Image src={hero.image} alt={hero.alt} width={800} loading="eager" fetchpriority="high" /><figcaption>The exterior Plot Plan in ROB RUN. Game image © Kefir.</figcaption></figure>
+    </header>
+    <nav class="fb-jump" aria-label="On this page">{sections.map(([id, label]) => <a href={'#' + id}>{label}</a>)}</nav>
+
+    <section id="plot" class="fb-section">
+      <h2>Find and rent your first plot</h2>
+      <div class="fb-plot fb-panel">
+        <div class="fb-plot-copy">
+          <ol class="fb-steps">
+            <li><h3>Find a vacant plot in a Level 1 district</h3><p>Use the <a href="/map/world/">district map</a> to choose a Level 1 area, then check your State’s in-game map for a settlement with an owner. In the settlement, approach a vacant plot’s red <strong>For Rent</strong> sign. Open <strong>Rent</strong> and read <strong>Conditions</strong>. The recorded Level 1 route asks for <strong>1 Land Plot Title</strong> of the matching level.</p></li>
+            <li><h3>Research and buy the title at Lenny’s</h3><p>At <a href={lennyMap}>Lenny’s Motel</a>, press <kbd>H</kbd> and find <a href={titleResearch}>Land Plot Title in Shipments</a>. Study the Level 1 entry if needed. Use the Trade Laptop’s <strong>Black Market → Construction</strong> tab to buy one title, then check your bag before travelling back. If the title is already in your bag, go straight to the sign.</p></li>
+            <li><h3>Use the title at the sign</h3><p>Return to the vacant plot in the same State. In <strong>Conditions</strong>, check that <strong>Land Plot Title</strong> shows <strong>1/1</strong>, then confirm <strong>Rent</strong>. Look for the starter Trailer and Farm Fence on the plot.</p></li>
+          </ol>
+          <p>For a Level 2 or 3 plot, match the title the sign asks for before you buy. {titles.slice(1).map(plotTitle => <a class="fb-title-link" href={plotTitle.path}>{plotTitle.label} →</a>)}</p>
+        </div>
+        <figure><img src={settlement.src} alt="Settlement layout A with numbered candidate plot footprints" width="1218" height="1218" loading="lazy" /><figcaption>Settlement layout A helps you recognize the layout. Check actual vacancies in your State. <a href="/map/settlements/">Open the settlement map →</a></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="budget" class="fb-section">
+      <h2>What does a starter base cost?</h2>
+      <p>Use this budget if you are starting from a fresh research tree with no title or workbench. The Level 1 example uses the title to rent the plot. Check the sign before spending and add the seller’s price for one crate.</p>
+      <div class="fb-budget fb-panel">
+        <table role="table" aria-label="First base budget from a fresh research tree">
+          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">What you need</th><th scope="col" role="columnheader">Research</th><th scope="col" role="columnheader">Buy one</th><th scope="col" role="columnheader">Subtotal</th></tr></thead>
+          <tbody role="rowgroup">{budget.map(({ project, study, subtotal }) => <tr role="row"><th scope="row" role="rowheader"><a href={project.path}>{project === firstTitle ? 'Level 1 Land Plot Title' : project.name}</a></th><td role="cell" data-label="Research">{baseMoney(study)}</td><td role="cell" data-label="Buy one">{baseMoney(project.price)}</td><td role="cell" data-label="Subtotal"><strong>{baseMoney(subtotal)}</strong></td></tr>)}</tbody>
+        </table>
+      </div>
+      <div class="fb-budget-total"><strong>{baseMoney(setupTotal)}</strong><span>Title and workbench before the first crate · Build {toolData.build} reference</span></div>
+      <p>The starting <a href={trailer.path}>Trailer</a> and <a href={fence.path}>Farm Fence</a> come with the recorded setup. Already rented? Start with the workbench row. Omit completed research fees and purchases for items you already have. If you’re short on cash, follow the <a href="/guides/beginner-guide/">first loot run</a> before buying equipment.</p>
+      <div class="fb-links"><a href={research}>Check the Tier 1 unlock in Shipments →</a><a href={facility}>Open the workbench shopping list →</a></div>
+    </section>
+
+    <section id="install" class="fb-section">
+      <h2>Unlock, buy and install the workbench</h2>
+      <div class="fb-panel fb-install">
+        <ol class="fb-steps">
+          <li><h3>Research the right bench</h3><p>Press <kbd>H</kbd> or open Shipments from the side menu. In Furnishings, select <a href={research}>Contraband Workbench</a>, pay the study fee if needed and confirm it’s unlocked. The similarly named Cargo Workbench opens other cargo.</p></li>
+          <li><h3>Buy one boxed workbench</h3><p>Use the Trade Laptop inside your Trailer to open the Black Market. Check Construction for <strong>Contraband Workbench</strong>, buy one and keep the box in your bag.</p></li>
+          <li><h3>Place the box using the indoor Planning Board</h3><p>Inside the Trailer, use the Planning Board near the laptop. Open the structure plan and choose <strong>Modification</strong>. Move the boxed workbench from your bag into the free <strong>cargo-bench position</strong>. The starter Trailer has one. Close the plan and check that you can interact with the bench.</p></li>
+        </ol>
+        <figure class="fb-install-art">
+          <div class="fb-scene">
+            <Image src={gameScenes.cashRoom.image} alt="ROB RUN base interior with a large plan board to the left and a laptop on the desk to the right" width={800} loading="lazy" />
+            <span class="fb-marker" style={{left: '86.5%', top: '40.5%'}} aria-hidden="true">1</span>
+            <span class="fb-marker" style={{left: '42%', top: '46%'}} aria-hidden="true">2</span>
+          </div>
+          <figcaption><span>1. Trade Laptop</span><span>2. Indoor Planning Board</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="materials" class="fb-section">
+      <h2>Where to buy Contraband Cargo</h2>
+      <div class="fb-panel fb-materials">
+        <div>
+          <ol class="fb-steps">
+            <li><h3>Find the cargo seller by Lenny’s garage</h3><p>Go to Lenny’s Motel and follow the building toward the garage. Look for the cargo seller there. Check the offer for one <strong>Contraband Cargo</strong> crate before paying, then use that quote in the planner.</p></li>
+            <li><h3>Bring one crate back to your Trailer</h3><p>Carry the crate in your hands or load it into one free <strong>cargo slot</strong> in your vehicle’s trunk. Check the trunk before leaving the seller, and unload the crate when you get back to the bench.</p></li>
+          </ol>
+          <div class="fb-links"><a href={motelMap}>Open Lenny’s Motel map →</a><a href="/guides/first-vehicle/">Find a vehicle with a cargo slot →</a></div>
+        </div>
+        <figure><Image src={motelArt} alt="Overhead reference map of Lenny’s Motel" width={720} loading="lazy" /><figcaption>Use the motel map to orient yourself, then look for the cargo seller by the garage in game.</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="first-batch" class="fb-section">
+      <h2>Make your first Premium Cargo</h2>
+      <ol class="fb-recipe fb-panel" aria-label="Premium Cargo recipe">
+        <li>{input.art && <img src={input.art} alt="" width="120" height="94" loading="lazy" />}<small>Bring {premium.inputQty} crate</small><a href={'/items/' + input.id + '/'}>{input.name}</a></li>
+        <li>{workbench.art && <img src={workbench.art} alt="" width="120" height="94" loading="lazy" />}<small>Run for {premium.minutes} minutes</small><strong>{workbench.name}</strong></li>
+        <li>{output.art && <img src={output.art} alt="" width="120" height="94" loading="lazy" />}<small>Collect {premium.yield} crate</small><a href={'/items/' + output.id + '/'}>{premium.name}</a></li>
+      </ol>
+      <ol class="fb-steps fb-batch-steps">
+        <li><h3>Load the empty slot</h3><p>With the crate in hand, interact with the installed Contraband Workbench and put it in the free cargo slot. Check that the crate has been accepted and the timer is running.</p></li>
+        <li><h3>Wait for the repack to finish</h3><p>At a standard site, an unupgraded slot takes about {premium.minutes} minutes for one crate. Use the actual station timer and check the output shown there.</p></li>
+        <li><h3>Pick up the finished crate</h3><p>Return to the same bench when the timer ends and collect the output from its slot. If you’re making the standard recipe, confirm the name reads <strong>Premium Cargo</strong>. Once you’ve picked it up, your first batch is done.</p></li>
+      </ol>
+      <p>To price the batch before travelling, open the one-batch example. In <strong>Materials checklist</strong>, enter the seller’s quote as the unit price or set <strong>On hand</strong> to 1 if you already have the crate. To sell the finished cargo, take it to a <a href="/guides/where-to-sell-loot/">Smuggler cargo exchange</a>.</p>
+      <div class="fb-actions"><a class="btn" href={example}>Try the one-batch example →</a><a class="btn btn-dark" href={sale}>Estimate one crate’s sale →</a></div>
+    </section>
+
+    <section id="questions" class="fb-section">
+      <h2>First base troubleshooting</h2>
+      <div class="fb-panel fb-questions">
+        <article><h3>Why can’t I rent this plot?</h3><p>Confirm that the settlement is owned and the plot is still vacant. If the sign shows 0/1, check that the physical title is in your bag and matches the district level. An unlocked title in Shipments is available to buy from the laptop.</p></article>
+        <article><h3>Why is the workbench missing from the market?</h3><p>Check that the Contraband Workbench study is complete. Look for its exact name in the Black Market’s construction items. The Cargo Workbench is a different station.</p></article>
+        <article><h3>Why won’t the bench fit?</h3><p>Use the structure plan inside the Trailer and check whether its single cargo-bench position is occupied. If you want extra positions later, compare the <a href={projectsById.get('workshop_building_1')!.path}>Workshop</a> before buying more benches.</p></article>
+        <article><h3>Why hasn’t the timer started?</h3><p>Check for a free slot on the installed Contraband Workbench. Use a crate named Contraband Cargo. If the crate is still in the trunk or on the floor, bring it to the bench and load it into the slot.</p></article>
+        <article><h3>Why does my bench show a different output?</h3><p>Check the recipe and location shown at the station. Premium Cargo is the standard-site result. Rarity Cargo depends on a district bonus. Use the output your bench shows to plan the sale.</p></article>
+      </div>
+    </section>
+
+    <section id="sources" class="fb-section fb-sources">
+      <h2>Sources &amp; review</h2>
+      <p>Reviewed <time datetime={guide.reviewedAt}>{reviewed}</time>. Reference prices, station slots and recipe quantities use build {toolData.build}. Check the current sign and station in game before spending. Game imagery © Kefir.</p>
+      <div class="fb-links"><a href={help.rent}>Kefir’s plot rental instructions ↗</a><a href={help.launch}>Kefir’s Level 1 rental update ↗</a><a href={help.shipments}>Kefir’s Shipments instructions ↗</a><a href={help.base}>Kefir’s base management overview ↗</a><a href="/sources/">Data and image notes →</a><a href="/base-building/">Browse all base projects →</a></div>
+    </section>
+  </main>
+  <script type="application/ld+json" set:html={JSON.stringify(article)} is:inline></script>
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbs)} is:inline></script>
+</BaseLayout>

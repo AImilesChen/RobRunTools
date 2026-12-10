@@ -60,7 +60,9 @@ def file_for(path):
     return f / 'index.html' if f.is_dir() else f
 
 
-routes = ['/guides/', '/guides/page/2/', '/guides/page/3/'] + [g['href'] for g in catalog['articles']]
+page_size = int(re.search(r'guidePageSize = (\d+)', (ROOT / 'src/lib/guides.ts').read_text(encoding='utf-8'))[1])
+page_count = (len(catalog['articles']) + page_size - 1) // page_size
+routes = ['/guides/'] + [f'/guides/page/{page}/' for page in range(2, page_count + 1)] + [g['href'] for g in catalog['articles']]
 sitemap = (DIST / 'sitemap.xml').read_text(encoding='utf-8')
 robots = (DIST / 'robots.txt').read_text(encoding='utf-8')
 assert 'Disallow: /\n' not in robots
@@ -107,6 +109,16 @@ for route in routes:
         assert {'compare','rent','buy','budget','upgrades','troubleshooting','questions','sources'} <= set(page.ids)
         assert '/map/#types=s-parking&tab=points' in page.links
         assert all(v in html for v in ('$230,000','$251,200','$250,000','$30,000 short','54 item cells','One Portable Safe'))
+    elif route == '/guides/first-base/':
+        entry = next(g for g in catalog['articles'] if g['href'] == route)
+        schema = next(s for s in page.schemas if s['@type'] == 'Article')
+        assert schema['dateModified'] == entry['reviewedAt']
+        assert all(file_for(urlsplit(image).path).is_file() for image in schema['image'])
+        assert {'plot', 'budget', 'install', 'materials', 'first-batch', 'questions', 'sources'} <= set(page.ids)
+        assert {'/map/settlements/', '/map/motel/', '/research/?unlock=plot_sale_1', '/research/?unlock=cargo_exchange_workbench_1', '/production/?example=first-batch', '/tools/sale-calculator/?add=cargo_alcohol_grade_2&qty=1'} <= set(page.links)
+        assert all(v in html for v in ('$150,000', '$40,000', '$190,000', 'Land Plot Title', '30 minutes'))
+        for parent in ('/guides/', '/guides/beginner-guide/', '/base-building/'):
+            assert route in Page(file_for(parent).read_text(encoding='utf-8')).links, parent
     for link in page.links + page.assets:
         u = urlsplit(link)
         if u.scheme or u.netloc:
