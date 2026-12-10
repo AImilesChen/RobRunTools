@@ -7,7 +7,7 @@ interface VisitTarget {
   id: string;
   label: string;
   floor: string;
-  description: string;
+  description: string | { before: string; itemId: string; linkText: string; after: string };
   tools: string[];
 }
 
@@ -40,7 +40,10 @@ export const interiors = {
     intro: 'Find the jewelry displays, check the warehouse requirements and plan what to carry.',
     targets: [
       {id:'jewelry',label:'Jewelry displays',floor:'upper',description:'Four displays are recorded upstairs. Choose the jewelry you find and enter quantities to estimate its value.',tools:[]},
-      {id:'warehouse',label:'Locked warehouse',floor:'lower',description:'Use the hotel keycard for the warehouse, two Mini Drills for its safes, and a USB Hacking Tool for its computer.',tools:['vip_key_1','mini_drill_1','usb_1_cumulative']},
+      {id:'warehouse',label:'Locked warehouse',floor:'lower',description:{
+        before:'Use the ',itemId:'vip_key_1',linkText:'Grand Hotel Keycard',
+        after:' for the warehouse, two Mini Drills for its safes, and a USB Hacking Tool for its computer.',
+      },tools:['vip_key_1','mini_drill_1','usb_1_cumulative']},
       {id:'showroom',label:'Showroom car',floor:'lower',description:'The showroom car requires a Jammer. The November 13, 2026 reference lists the activity as unavailable. Check its current status in game.',tools:[]},
     ] satisfies VisitTarget[],
     floors: [

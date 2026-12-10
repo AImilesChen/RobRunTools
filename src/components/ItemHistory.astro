@@ -35,7 +35,7 @@ const panels=records.map(record=>{
   return {record,series,observations,columns,latest,previous,changed,lastChange,lines,url,evidence};
 }).filter(panel=>panel.observations.length);
 ---
-{panels.length>0 && <section id="price-history" class="history-item" aria-labelledby="history-title">
+{panels.length>0 && <section id="price-history" class="history-item" aria-labelledby="history-title" tabindex="-1">
 <header class="history-band"><div><h2 id="history-title">Price history</h2><p>{item.name} · per item</p></div><a href="/updates/changes/">Compare catalog snapshots →</a></header>
  {panels.length>1 ? <div class="history-box history-table-scroll"><table><thead><tr><th scope="col">Variant / price type</th><th scope="col">Snapshot</th><th scope="col">Value</th></tr></thead>
 {panels.map(({record,series,columns,url,evidence})=><tbody id={record.id===item.id?undefined:historyAnchor(record)}>

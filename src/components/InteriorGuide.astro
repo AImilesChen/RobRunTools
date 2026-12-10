@@ -19,6 +19,7 @@ const bank=place.slug==='looty-bay-bank';
 const fieldGuides=guideCatalog.articles.filter(g=>profile.guides.includes(g.slug));
 const exitGuide=fieldGuides.find(g=>g.slug==='leave-looty-bay');
 const kit=bank ? ['drill_1','vip_key_5','mini_drill_1','deposit_box_1_cumulative'].map(id=>profile.kit.find(tool=>tool.id===id)!) : profile.kit;
+const itemLinks=new Map(kit.map(({id,item})=>[id,item.url]));
 const districtMap=await getImage({src:city,width:1320,format:'webp'});
 const marker={x:place.u*city.width,y:place.v*city.height};
 const districtView=[marker.x-230,marker.y-155,460,310].join(' ');
@@ -52,15 +53,19 @@ const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maxim
       <div class="drawing"><figure><img src={f.image.src} width={960} height={560} alt={f.name+' horizontal section of the '+place.name+' scene model'}/><span class="north">↑ N</span></figure><div class="caption">Horizontal section of game geometry. Outlines include nearby structures.</div></div>
       <div class="floorinfo"><div class="tag">Scene reference</div><h3>{f.name}</h3><p>{f.description}</p>
         {f.objects.map(([name,count])=><div class="listline"><span>{name}</span><b>{count}</b></div>)}
-        {interior.targets.filter(t=>t.floor===f.key).map(t=><article class="target-detail" id={'target-'+t.id} data-visit-target>
-          <h4>{t.label}</h4><p>{t.description}</p>
+        {interior.targets.filter(t=>t.floor===f.key).map(t=>{
+          const description=t.description;
+          const detailHref=typeof description==='string'?undefined:itemLinks.get(description.itemId);
+          return <article class="target-detail" id={'target-'+t.id} data-visit-target>
+          <h4>{t.label}</h4>
+          <p>{typeof description==='string'?description:<>{description.before}{detailHref?<a class="item-detail-link" href={detailHref}>{description.linkText}</a>:description.linkText}{description.after}</>}</p>
           {t.tools.length>0&&<>
             <ul>{t.tools.map(id=>{const tool=kit.find(k=>k.id===id)!;return <li><a href={'#kit-'+id}>{tool.label} ×{tool.qty}</a></li>;})}</ul>
             <button type="button" data-target-kit={t.tools.join(' ')} data-profile-js hidden>Add to my kit</button>
             <span role="status" class="target-feedback"></span>
           </>}
           {t.id==='jewelry'&&<a href="#qty-ring_6" data-estimate-jewelry>Estimate jewelry values →</a>}
-        </article>)}
+        </article>;})}
         <noscript><a href={f.tool?'#kit-'+f.tool:'#loot'}>{f.action} ↓</a></noscript>
       </div>
     </div>)}
@@ -194,6 +199,8 @@ const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maxim
 .visit-targets a[aria-current=true],.target-detail button{color:var(--ink);background:var(--lime);border-color:var(--lime)}
 .target-detail{border-top:1px solid var(--line);margin:16px 0;padding:16px 0 0}
 .target-detail h4{font:italic 900 26px/1.12 var(--font-display);text-transform:uppercase;margin:0 0 8px}
+.target-detail .item-detail-link{text-decoration:underline;text-underline-offset:.17em}
+.target-detail .item-detail-link:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .target-detail ul{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;margin:10px 0}
 .target-feedback{display:block;color:var(--teal);font-size:15px}
 @media(max-width:760px){.visit-targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.visit-targets a{padding:8px 10px}}
