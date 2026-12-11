@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CollectionCalculator from '../../components/CollectionCalculator';
-import {collections, tiers} from '../../lib/collections';
+import {collections, collectionGuidePath, tiers} from '../../lib/collections';
 import {toolData} from '../../lib/tool-data';
 import scene from '../../../assets/game-scenes/collection-workbench.webp';
 import '../../styles/collections.css';
@@ -17,7 +17,7 @@ const jewelry = collections.find(s => s.id === 'basic-05')!;
     </div></header>
     <CollectionCalculator client:load sets={collections}/>
     <div class="wrap">
-      <section class="about"><div><h2>Collection questions</h2><p>Plan one crate at a time using the set shown on your in-game Collection Table.</p></div>
+      <section class="about"><div><h2>Collection questions</h2><p>Plan one crate at a time using the set shown on your in-game Collection Table. <a href={collectionGuidePath}>Learn which loot to keep and how to pack your first crate →</a></p></div>
       <div class="faq"><div><b>How is the missing budget calculated?</b><p>Each missing unit uses its reference purchase price. Unpriced items stay on the checklist and are excluded from the known subtotal. <a href="?example=jewelry#collection-workbench">Try the jewelry example →</a></p></div>
       <div><b>Does changing sets use up my items?</b><p>Each set keeps its own checklist on this device. Changing a quantity here only updates that set’s plan.</p></div>
       <div><b>Where do the requirements come from?</b><p>Recipes follow community-reported combinations. Check your in-game table before packing. Prices use the build {toolData.build} item reference.</p></div></div></section>

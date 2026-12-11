@@ -1,0 +1,190 @@
+---
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import workbenchScene from '../../../assets/game-scenes/collection-workbench.webp';
+import { gameScenes } from '../../lib/game-scenes';
+import { guideArt } from '../../lib/guide-art';
+import { guideCatalog } from '../../lib/guides';
+import { collections, collectionGuideExamples, collectionGuidePath, collectionPath, tiers } from '../../lib/collections';
+import { collectionTotals } from '../../lib/collection-totals';
+import { baseMoney, projectsById } from '../../lib/base-projects';
+import { mapPoints } from '../../lib/map-data';
+import { itemById, toolData } from '../../lib/tool-data';
+import { vehicleTrunks } from '../../lib/vehicle-budget.mjs';
+import { canonicalUrl } from '../../lib/site-release.mjs';
+import '../../styles/guides.css';
+import '../../styles/collection-guide.css';
+
+const guide = guideCatalog.find(entry => entry.href === collectionGuidePath)!;
+const title = 'ROB RUN Collection Table Guide: Keep, Pack or Sell Loot';
+const description = 'Learn how to unlock the ROB RUN Collection Table, decide which loot to keep, pack your first crate, and sell it to the Smuggler with three worked examples.';
+const canonical = canonicalUrl(guide.href);
+const plot = gameScenes.base;
+const shareImage = (await getImage({ src: plot.image, width: 1080 })).src;
+const reviewed = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(guide.reviewedAt));
+const checklistUrl = (id: string) => `${collectionPath}?set=${id}#collection-workbench`;
+const researchUrl = (id: string) => `/research/?unlock=${id}`;
+const tierRows = ['collection_table', 'collection_upgrade_1', 'collection_upgrade_2', 'collection_upgrade_3'].map((id, index) => {
+  const project = projectsById.get(id)!;
+  const unlock = project.chain.find(node => node.id === project.node)!;
+  const tier = tiers[index];
+  const sets = collections.filter(set => set.tier === tier);
+  return { id, tier, project, unlock, sets, value: sets[0].reward.sale };
+});
+const [table, , special, unique] = tierRows;
+const setupCost = (table.unlock.cost ?? 0) + (table.project.price ?? 0);
+const starter = collections.find(set => set.id === 'basic-06')!;
+const starterTotals = collectionTotals(starter, {});
+const examples = collectionGuideExamples.map(example => {
+  const set = collections.find(record => record.id === example.setId)!;
+  const item = set.parts.find(part => part.id === example.itemId)!;
+  const totals = collectionTotals(set, { [item.id]: item.need });
+  const gain = set.reward.sale === null || totals.loose === null ? null : set.reward.sale - totals.loose;
+  return { ...example, item, set, totals, gain };
+});
+const [perfume] = examples;
+const transport = itemById.get('longhorn_van')!;
+const cargoMapUrl = '/map/#types=s-cargo-exchange&tab=points';
+const exchanges = mapPoints.filter(point => point.mapId === 'looty-bay' && point.type === 's-cargo-exchange');
+const crateSaleUrl = `/tools/sale-calculator/?add=${starter.reward.id}&qty=1`;
+const sectionLinks = [
+  ['unlock', 'Unlock the table'], ['first-crate', 'Pack your first crate'], ['sell-crate', 'Sell your first crate'],
+  ['keep-or-sell', 'Which loot to keep'], ['questions', 'Troubleshooting'],
+];
+const author = { '@type': 'Organization', name: 'ROB RUN Companion', url: canonicalUrl('/') };
+const article = { '@context': 'https://schema.org', '@type': 'Article', headline: guide.title, description, mainEntityOfPage: canonical, image: [new URL(shareImage, canonical).href], dateModified: guide.reviewedAt, author, publisher: author, inLanguage: 'en' };
+const breadcrumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Guides', '/guides/'], ['Collection Table', guide.href]].map(([name, path], index) => ({ '@type': 'ListItem', position: index + 1, name, item: canonicalUrl(path) })) };
+---
+<BaseLayout {title} {description} {shareImage} shareImageAlt={plot.alt} pageType="article" fullFooter>
+  <main class="guide-article guide-tone-money collection-guide">
+    <article class="container">
+      <nav class="guide-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides/">Guides</a><span aria-hidden="true">/</span><span aria-current="page">Collection Table</span></nav>
+      <header class="cg-hero" style={`--cg-scene:url('${workbenchScene.src}')`}>
+        <div>
+          <h1>ROB RUN Collection Table Guide<span>Which loot should you keep?</span></h1>
+          <p>Keep an item when it helps finish a set you can pack soon. Found <strong>LACROCAS Perfume</strong>? Check whether your Special slot offers <strong>Comics &amp; perfume</strong>. If it does, check for the matching comic and the third item before you sell the bottle.</p>
+          <div class="cg-actions"><a class="btn" href="#keep-or-sell">Check your loot ↓</a><a href="#first-crate">Pack your first crate ↓</a></div>
+          <p class="cg-note">Build {toolData.build} · Reviewed <time datetime={guide.reviewedAt}>{reviewed}</time></p>
+        </div>
+        <figure class="cg-hero-art">
+          <div class="cg-art-pair">
+            <div class="cg-art-ingredients"><img src={perfume.item.art} width="150" height="124" alt={perfume.item.name} fetchpriority="high" /><div>{perfume.totals.missing.map(part => <img src={part.art} width="70" height="58" alt={part.name} />)}</div></div>
+            <span aria-hidden="true">→</span>
+            <img src={perfume.set.reward.art} width="222" height="160" alt="" fetchpriority="high" />
+          </div>
+          <figcaption><span>Comics &amp; perfume · 3 ingredients</span><span>{perfume.set.reward.name}</span></figcaption>
+        </figure>
+      </header>
+      <nav class="cg-jump" aria-label="On this page">{sectionLinks.map(([id, label]) => <a href={'#' + id}>{label}</a>)}</nav>
+
+      <section class="cg-section" id="unlock">
+        <h2>How to unlock and place the Collection Table</h2>
+        <p>Start on a rented plot with an open furniture slot. If you still need a plot and a Trailer, follow the <a href="/guides/first-base/#plot">first base guide</a> before buying the table.</p>
+        <div class="cg-panel cg-illustrated">
+          <ol class="cg-steps">
+            <li><h3>Research it under Furnishings</h3><p>Press <kbd>H</kbd> in game and open Shipments. Find <strong>Collection Table</strong> under Furnishings. Allow <strong>{baseMoney(table.unlock.cost)}</strong> for research if it is still locked. <a href={researchUrl(table.id)}>View the unlock in Shipments →</a></p></li>
+            <li><h3>Buy the boxed table</h3><p>On the Trade Laptop, open <strong>Black Market → Construction → Furniture</strong>. Buy the <strong>Collection Table</strong> for the reference price of <strong>{baseMoney(table.project.price)}</strong> and move the box into your bag.</p></li>
+            <li><h3>Install it at your Plot Plan</h3><p>Walk to the blueprint table outside your base. Press <kbd>E</kbd> for <strong>Modification</strong> and drag the boxed table from your bag into a free <strong>Furniture</strong> slot. Then walk up to the installed Collection Table and press <kbd>E</kbd> to choose <strong>Inspect</strong>.</p></li>
+          </ol>
+          <figure class="cg-market">
+            <Image src={plot.image} alt="Exterior Plot Plan blueprint with the E Modification prompt" width={800} loading="lazy" />
+            <figcaption><img src={table.project.art} alt="Boxed Collection Table" width="56" height="52" loading="lazy" /><span>Use the outdoor Plot Plan to install the boxed Collection Table. Game imagery © Kefir.</span></figcaption>
+          </figure>
+        </div>
+        <p><strong>{baseMoney(setupCost)}</strong> gets the Basic slot from a fresh research tree, before land, furniture changes or set ingredients. The following prices are per stage. Higher slots require the preceding unlocks.</p>
+        <div class="cg-table cg-panel">
+          <table role="table" aria-label="Collection Table slots, fees and crate values">
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Slot</th><th scope="col" role="columnheader">District</th><th scope="col" role="columnheader">Research</th><th scope="col" role="columnheader">Buy</th><th scope="col" role="columnheader">Crate base sale</th></tr></thead>
+            <tbody role="rowgroup">{tierRows.map(({tier, project, unlock, sets, value}) => <tr role="row"><th scope="row" role="rowheader"><a href={researchUrl(unlock.id)}>{sets[0].slot} · {tier}</a><small>{sets.length} recorded sets</small></th><td role="cell" data-label="District">Tier {unlock.tier}</td><td role="cell" data-label="Research">{baseMoney(unlock.cost)}</td><td role="cell" data-label="Buy">{baseMoney(project.price)}</td><td role="cell" data-label="Crate base sale"><strong>{baseMoney(value)}</strong></td></tr>)}</tbody>
+          </table>
+        </div>
+        <p>Basic comes with the table. For more slots, buy the upgrade books in order. With the book in your bag, choose <strong>Modification</strong> at the installed Collection Table and use its matching upgrade slot.</p>
+      </section>
+
+      <section class="cg-section" id="first-crate">
+        <h2>How to pack your first Collection Crate</h2>
+        <p>Start with the order on your table. Here is the <strong>Basic 06 · {starter.name}</strong> example. If your slot shows a different order, check that set’s exact requirements before you gather anything.</p>
+        <figure class="cg-panel cg-recipe">
+          <ul class="cg-parts" aria-label="Medical supplies requirements">
+            {starter.parts.map(part => <li><img src={part.art} alt="" width="120" height="88" loading="lazy" /><span>{part.url ? <a href={part.url}>{part.name}</a> : part.name} <strong>×{part.need}</strong></span></li>)}
+          </ul>
+          <div class="cg-recipe-result"><img src={starter.reward.art} alt="" width="140" height="110" loading="lazy" /><div><strong>{starter.reward.name}</strong><span>{baseMoney(starterTotals.loose)} loose → {baseMoney(starter.reward.sale)} packed</span></div></div>
+          <figcaption>Worked example using the game’s item artwork and base sale values.</figcaption>
+        </figure>
+        <ol class="cg-steps cg-reading-steps">
+          <li><h3>Find the items on your active list</h3><p>For this Medical supplies order, start with recorded medicine search points at <a href="/map/#place=pharmacy-downtown">Downtown Pharmacy</a>. Check the loot as you go. The map marks places to search and exact drops vary. Bring all four named items, including <strong>ten</strong> Medications.</p></li>
+          <li><h3>Move the items from your bag and press Pack</h3><p>Back at the table, press <kbd>E</kbd> and choose <strong>Inspect</strong>. Transfer the required items from your bag into the active Basic order. Check that each line is filled before pressing <strong>Pack</strong>. If one is short, check the exact item name and stack count.</p></li>
+          <li><h3>Pick up the crate and load it</h3><p>Take the finished crate from the table and carry it to your vehicle. Open the trunk and use a free <strong>cargo slot</strong> for the crate. You can now take it to a cargo exchange.</p></li>
+        </ol>
+        <div class="cg-actions"><a class="btn" href={checklistUrl(starter.id)}>Medical supplies checklist&nbsp;→</a><a href={`${collectionPath}#collection-workbench`}>Look up a different order →</a></div>
+      </section>
+
+      <section class="cg-section" id="sell-crate">
+        <h2>Where to sell a Collection Crate</h2>
+        <p>Use a free <strong>cargo slot</strong> in your vehicle and deliver the box to the <strong>Smuggler</strong> at a cargo exchange. Loose valuables go to the Fence. Check the buyer’s offer in game and collect the payout before leaving.</p>
+        <div class="cg-panel cg-illustrated cg-delivery">
+          <div>
+            <figure class="cg-transport"><img src={transport.art} width="132" height="92" alt="" loading="lazy" /><figcaption><strong>{transport.name}</strong><span>{vehicleTrunks.longhorn_van.cargo} stock cargo slots. Leave one free for your crate.</span></figcaption></figure>
+            <ol class="cg-steps">
+              <li><h3>Find the Smuggler’s Van</h3><p>Use the map to scout cargo exchanges. In game, look for <strong>Smuggler’s Van</strong> at the green box icon and park close enough to carry the crate over.</p></li>
+              <li><h3>Place the crate at the rear doors</h3><p>Put on your mask for the trade. Take the crate out of your trunk, carry it to the van’s open rear doors and follow the <strong>Place Cargo</strong> prompt.</p></li>
+              <li><h3>Make the deal and collect the cash</h3><p>Check <strong>Total Profit</strong>, choose <strong>Make Deal</strong> and take the cash that appears at the van. The Medical supplies crate has a base payout of <strong>{baseMoney(starter.reward.sale)}</strong>. Use the calculator to preview how your Notoriety changes the sale.</p></li>
+            </ol>
+            <div class="cg-actions"><a class="btn" href={cargoMapUrl}>Open cargo exchange map →</a><a href={crateSaleUrl}>Estimate one crate’s sale →</a><a href="/guides/first-vehicle/">Find a vehicle with cargo space →</a></div>
+          </div>
+          <figure class="cg-map">
+            <div class="cg-map-image"><Image src={guideArt.cityMap} alt="Looty Bay city map with numbered cargo exchange references" width={660} loading="lazy" />
+              {exchanges.map((point, index) => <a href={`/map/#point=${point.id}&types=s-cargo-exchange&tab=points`} style={{ left: `${point.u * 100}%`, top: `${point.v * 100}%` }} aria-label={`Open cargo exchange ${index + 1}: ${point.name || point.district}`}>{index + 1}</a>)}
+            </div>
+            <figcaption>Recorded cargo exchange points in Looty Bay. Select a marker for its map record, then confirm the green box icon in game.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="cg-section" id="keep-or-sell">
+        <h2>Which loot should you keep?</h2>
+        <p>Check the slot and the order before treating a rare drop as part of a crate. If that order is active and you can finish it soon, keep the ingredient. If the tier is still far away and you need cash for your next run, compare the loose offer before committing storage space or buying upgrades.</p>
+        <div class="cg-examples">
+          {examples.map(({ anchor, item, set, totals, gain }, index) => <section class="cg-example cg-panel" id={anchor} aria-labelledby={anchor + '-title'}>
+            <div class="cg-example-intro">
+              <img src={item.art} alt="" width="126" height="106" loading="lazy" />
+              <div><h3 id={anchor + '-title'}>{item.name}</h3><p>{set.tier} {set.code} · {set.name} · Slot {set.slot}</p>{item.url && <a href={item.url}>View the item record →</a>}</div>
+            </div>
+            <p>{index === 0
+              ? `Keep the bottle if your Special slot is open and shows ${set.name}. With the bottle in hand, record one owned and check the two missing pieces below.`
+              : index === 1
+                ? `Keep the card if your Unique slot shows ${set.name} and you are close to finishing it. Match the full player name on the card before adding it.`
+                : `Keep the laptop if your Unique slot shows ${set.name}. Match PD STATION exactly before setting aside a laptop for this order.`}</p>
+            <ul class="cg-parts cg-missing" aria-label={'Remaining ingredients if you own ' + item.name}>
+              {totals.missing.map(part => <li><img src={part.art} alt="" width="90" height="65" loading="lazy" /><span>{part.url ? <a href={part.url}>{part.name}</a> : part.name} <strong>×{part.missing}</strong></span></li>)}
+            </ul>
+            <dl class="cg-prices"><div><dt>Full set sold loose</dt><dd>{baseMoney(totals.loose)}</dd></div><div><dt>Packed crate</dt><dd>{baseMoney(set.reward.sale)}</dd></div><div><dt>Base packing gain</dt><dd>{gain !== null && gain > 0 ? '+' : ''}{baseMoney(gain)}</dd></div></dl>
+            {index === 0 && <p>With the perfume already owned, the two missing items total <strong>{baseMoney(totals.budget)}</strong> at reference purchase prices. Check that you can actually obtain both at the quoted price. If you have only Basic open, check the <a href={researchUrl(special.id)}>Special unlock path</a> before tying up your cash.</p>}
+            {index === 1 && <p>The card alone has a {baseMoney(item.sale)} base sale value. Check the <a href={researchUrl(unique.id)}>Unique unlock path</a> and your district before deciding whether to hold it.</p>}
+            {index === 2 && <p>The laptop alone has a {baseMoney(item.sale)} base sale value. Check the PRIDE Ring’s exact name and the bobblehead before counting those slots as filled.</p>}
+            <div class="cg-actions"><a class="btn" href={checklistUrl(set.id)}>Open {set.name} checklist →</a></div>
+          </section>)}
+        </div>
+        <p>These comparisons use the whole set’s base prices. <strong>Packing gain</strong> is what the box adds over selling all its pieces loose. <strong>Missing budget</strong> is the reference cost of pieces you still need. Use the <a href="/rankings/collections/">collection rankings</a> to compare other recipes in the tiers you can use.</p>
+      </section>
+
+      <section class="cg-section" id="questions">
+        <h2>Collection Table troubleshooting</h2>
+        <div class="cg-panel cg-questions">
+          <section><h3>Why isn’t my set on the table?</h3><p>Check the slot’s tier and its active order. The recipes in the calculator are reference combinations. Use the list on your actual table before buying or moving items.</p></section>
+          <section><h3>Why won’t the table take my item?</h3><p>Match the full name, variant and required count. Inspect both the item and the selected order when two versions look alike. Check how many units you have in the stack.</p></section>
+          <section><h3>Is it worth buying the last piece?</h3><p>Check the seller’s actual quote and what the finished crate is expected to pay. Compare that with what you could get for the pieces you already own. Only spend if you can finish the active order, transport the crate and reach the buyer.</p></section>
+          <section><h3>Why won’t the crate go in my bag?</h3><p>Open a vehicle’s cargo slots and check for an empty one. The regular trunk item grid and the player’s backpack hold loose items.</p></section>
+        </div>
+      </section>
+
+      <footer class="cg-section cg-source" id="sources">
+        <h2>Game data and further reading</h2>
+        <p>Research, purchase references and base sale values use game data {toolData.gameVersion}, build {toolData.build}. Verify the current order at your table and the final offer at the buyer. Game artwork © Kefir.</p>
+        <div class="cg-actions"><a href={collectionPath}>Collection Calculator →</a><a href="/guides/where-to-sell-loot/">Where to sell loot →</a><a href="/sources/">Data and artwork credits →</a></div>
+      </footer>
+    </article>
+  </main>
+  <script type="application/ld+json" set:html={JSON.stringify(article)} is:inline></script>
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbs)} is:inline></script>
+</BaseLayout>

@@ -2,6 +2,12 @@ import recipes from '../data/collection-sets.json';
 import {itemById} from './tool-data';
 
 export const collectionPath = '/tools/collection-calculator/';
+export const collectionGuidePath = '/guides/collection-table/';
+export const collectionGuideExamples = [
+  {itemId: 'perfume_4', setId: 'special-07', anchor: 'lacrocas-perfume'},
+  {itemId: 'baseball_card_1', setId: 'unique-10', anchor: 'eason-mckinley-card'},
+  {itemId: 'laptop_4', setId: 'unique-02', anchor: 'pd-station-laptop'},
+] as const;
 export const tiers = ['Basic', 'Additional', 'Special', 'Unique'] as const;
 const numbers = new Map<string, number>();
 const basicIcons = ['alcohol_1','car_parts_parts_6','equipment_1','weapon_cleaning_1','necklace_5','vial_3','laptop_1'];

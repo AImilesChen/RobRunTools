@@ -1,6 +1,16 @@
 {
   "articles": [
     {
+      "slug": "collection-table",
+      "href": "/guides/collection-table/",
+      "title": "ROB RUN Collection Table Guide: Which Loot Should You Keep?",
+      "category": "money",
+      "summary": "Check whether to keep LACROCAS Perfume, Eason McKinley Card or PD STATION Laptop, then unlock your table, pack a crate and take it to a cargo exchange.",
+      "art": ["collectionTable"],
+      "reviewedAt": "2026-12-10",
+      "minutes": 6
+    },
+    {
       "slug": "first-base",
       "href": "/guides/first-base/",
       "title": "How to Build Your First Base in ROB RUN",
