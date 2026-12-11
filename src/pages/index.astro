@@ -42,7 +42,7 @@ const missions=[
 const announcements=gameUpdates.slice(0,2);
 const payload={items:featured,weapons:previewWeapons,levels:toolData.levels,armor:toolData.armor.filter(a=>['none','vest3_m1'].includes(a.id)),containers:toolData.containers.filter(c=>['no-bag','backpack_2','backpack_3'].includes(c.id)),planContext:{items:toolItems.map(({id,available})=>({id,available})),weapons:toolWeapons.map(({id})=>({id})),containerIds:toolData.containers.map(c=>c.id),armorIds:toolData.armor.map(a=>a.id)}};
 ---
-<BaseLayout title="ROB RUN Item Prices, Maps & Free Planning Tools | ROB RUN Companion" description="Find ROB RUN item prices, explore Looty Bay maps, calculate sale income, compare weapons and pack your bag. Check Steam player counts and your state’s estimated Federal Raid.">
+<BaseLayout title="ROB RUN Companion – Item Prices, Maps & Loot Calculator" description="Look up ROB RUN item prices, explore the interactive Looty Bay map, and use free tools to estimate sale payouts, compare weapons, and plan your inventory.">
  <HomeLiveTicker slot="reference-ribbon" itemCount={items.length} locationCount={locationRecords.length} />
  <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name:'ROB RUN Companion',url:siteUrl})}/>
  <main class="home-page" data-home>
