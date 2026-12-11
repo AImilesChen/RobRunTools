@@ -5,6 +5,7 @@ import searchFiles from './scripts/astro-search-files.mjs';
 import { siteUrl } from './src/lib/site-release.mjs';
 import { homeGameplayEnabled } from './src/lib/home-game-media.mjs';
 import serverApiPlugin from './scripts/server-api-plugin.mjs';
+import { itemRouteAliases } from './src/lib/item-route-aliases.mjs';
 
 const gameplayAssets = {
   name: 'robrun-gameplay-assets',
@@ -40,6 +41,12 @@ export default defineConfig({
   devToolbar: { enabled: false },
   vite: { plugins: [serverApiPlugin()] },
   integrations: [react(), searchFiles(), toolAssets, ...(homeGameplayEnabled ? [gameplayAssets] : [])],
-  redirects: { '/map/looty-bay': '/map/', '/tools/shipment-planner': '/research/' },
+  redirects: {
+    '/map/looty-bay': '/map/',
+    '/tools/shipment-planner': '/research/',
+    ...Object.fromEntries(Object.entries(itemRouteAliases).map(([alias, item]) => [
+      `/items/${alias}`, { status: 301, destination: `/items/${item}/` },
+    ])),
+  },
   site: siteUrl,
 });

@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { canonicalUrl } from '../src/lib/site-release.mjs';
 import { homeGameplayPreview } from '../src/lib/home-game-media.mjs';
+import { itemRouteAliases } from '../src/lib/item-route-aliases.mjs';
 
 function escapeXml(value) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -30,7 +31,14 @@ export default function searchFiles() {
         const robots = homeGameplayPreview
           ? 'User-agent: *\nDisallow: /\n'
           : `User-agent: *\nAllow: /\n\nSitemap: ${new URL('sitemap.xml', canonicalUrl('/')).href}\n`;
+        const redirectsFile = new URL('_redirects', dir);
+        const redirects = await readFile(redirectsFile, 'utf8');
+        const itemRedirects = Object.entries(itemRouteAliases).flatMap(([alias, item]) => [
+          `/items/${alias} /items/${item}/ 301`,
+          `/items/${alias}/ /items/${item}/ 301`,
+        ]);
         await Promise.all([
+          writeFile(redirectsFile, [redirects.trimEnd(), ...itemRedirects, ''].join('\n'), 'utf8'),
           writeFile(new URL('sitemap.xml', dir), sitemap, 'utf8'),
           writeFile(new URL('robots.txt', dir), robots, 'utf8'),
         ]);

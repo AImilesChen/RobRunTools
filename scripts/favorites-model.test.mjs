@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {cleanFavoriteIds,parseFavoriteBackup,favoriteBackup,filterFavorites,favoriteToolPlan,canPackFavorite} from '../src/lib/favorites-model.mjs';
+import {cleanFavoriteIds,normalizeFavoriteDates,parseFavoriteBackup,favoriteBackup,filterFavorites,favoriteToolPlan,canPackFavorite} from '../src/lib/favorites-model.mjs';
+import {cleanHistory} from '../src/lib/recent-history.mjs';
 const data=JSON.parse(fs.readFileSync(new URL('../src/data/tool-game-data.json',import.meta.url))),items=new Map(data.items.map(i=>[i.id,i])),weapons=new Map(data.weapons.map(i=>[i.id,i]));
 const records=new Map(data.items.map(i=>[i.id,{...i,toolId:i.id,weaponId:weapons.has(i.id)?i.id:null}]));
 test('backups accept the old array, merge without losing stale IDs, and reject invalid or oversized records',()=>{
@@ -10,6 +11,13 @@ test('backups accept the old array, merge without losing stale IDs, and reject i
  assert.deepEqual(parseFavoriteBackup('["ring_7"]',[],new Set()).added,['ring_7']);
  for(const text of ['{bad','{"version":2,"kind":"robrun-favorites","ids":[]}','{"version":1,"kind":"other","ids":[]}','[7]','["'+('x'.repeat(161))+'"]',' '.repeat(200001)])assert.throws(()=>parseFavoriteBackup(text));
  assert.throws(()=>cleanFavoriteIds(Array.from({length:2001},(_,i)=>String(i))));
+});
+test('retired reactor URLs keep saved items, dates and recent views on the matching tier',()=>{
+ const old='table_cargo_production_workbench_1', canonical='item_cargo_production_workbench_1';
+ const earlier='2026-12-01T12:00:00Z', later='2026-12-05T12:00:00Z';
+ assert.deepEqual(cleanFavoriteIds([old,canonical,'table_cargo_production_workbench_2','unrelated']),[canonical,'item_cargo_production_workbench_2','unrelated']);
+ assert.deepEqual(normalizeFavoriteDates([[old,later],[canonical,earlier]]),{[canonical]:later});
+ assert.deepEqual(cleanHistory([{kind:'item',id:old,at:20},{kind:'item',id:canonical,at:10}]),[{kind:'item',id:canonical,at:20}]);
 });
 test('filters search the saved full set; missing prices sort last and old dates are not invented',()=>{
  const rows=[{id:'a',name:'Unknown',group:'Gear',rarity:'common',sellBase:null,perCell:null},{id:'b',name:'Gold Bar',group:'Loot',rarity:'legendary',sellBase:52000,perCell:26000},{id:'c',name:'WISH Ring',group:'Loot',rarity:'exotic',sellBase:320616,perCell:320616}];

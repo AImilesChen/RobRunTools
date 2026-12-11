@@ -1,9 +1,9 @@
-import {cleanFavoriteIds} from './favorites-model.mjs';
+import {cleanFavoriteIds,normalizeFavoriteDates} from './favorites-model.mjs';
 import {workspaceStorage} from './dashboard-workspace.mjs';
 export const FAVORITES_EVENT='rr:favorites';
 const KEY = 'rr_favorites';
 export function readFavoritesMeta():Record<string,string>{
- try{const value=JSON.parse(workspaceStorage().getItem('rr_favorites_meta_v1')||'{}');if(!value||Array.isArray(value)||typeof value!=='object')return {};return Object.fromEntries(Object.entries(value).filter((entry):entry is [string,string]=>typeof entry[1]==='string'&&Number.isFinite(Date.parse(entry[1]))));}catch{return {};}
+ try{const value=JSON.parse(workspaceStorage().getItem('rr_favorites_meta_v1')||'{}');if(!value||Array.isArray(value)||typeof value!=='object')return {};return normalizeFavoriteDates(Object.entries(value).filter((entry):entry is [string,string]=>typeof entry[1]==='string'&&Number.isFinite(Date.parse(entry[1]))));}catch{return {};}
 }
 export function writeFavorites(ids:string[]):string[]{
  const clean=cleanFavoriteIds(ids),previous=readFavorites(),meta=readFavoritesMeta();

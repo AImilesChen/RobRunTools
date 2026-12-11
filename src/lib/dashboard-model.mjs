@@ -1,4 +1,4 @@
-import {cleanFavoriteIds} from './favorites-model.mjs';
+import {cleanFavoriteIds,normalizeFavoriteDates} from './favorites-model.mjs';
 import {cleanWorkspace,workspacePaths} from './workspace-state.mjs';
 import {cleanTimers,timerFromOpening,timerFromLifetime,stateId,DAY} from './server-timer.mjs';
 import {validateMapNotes,mapNotesExport,mergeMapNotes} from './map-notes.mjs';
@@ -64,7 +64,7 @@ export function cleanModule(name,raw,ctx){
     case 'favorites':return cleanFavoriteIds(raw);
     case 'favoriteDates':{
       if(!object(raw)||Object.keys(raw).length>2000||Object.entries(raw).some(([id,value])=>!id||id.length>160||typeof value!=='string'||!Number.isFinite(Date.parse(value))))throw Error('Favorite save dates could not be read.');
-      return Object.fromEntries(Object.entries(raw));
+      return normalizeFavoriteDates(Object.entries(raw));
     }
     case 'cycles':return validateCycles(raw);
     case 'servers':{

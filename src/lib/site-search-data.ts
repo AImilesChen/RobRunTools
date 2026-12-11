@@ -1,5 +1,5 @@
 import baseRecords from '../data/base-projects.json';
-import baseItems from '../data/items.json';
+import { publicItemData } from './catalog-items';
 import { variantCatalogItems } from './ranking-variants';
 import { priceRange } from './item-value';
 import { locationRecords, locationRecordUrl } from './location-records';
@@ -9,7 +9,7 @@ import { faqSearchEntries } from './faq-content.mjs';
 import { prepareSearch } from './site-search.mjs';
 import { gameUpdates, updateHref } from './game-updates';
 
-const itemEntries = [...baseItems, ...variantCatalogItems].map(item => ({
+const itemEntries = [...publicItemData, ...variantCatalogItems].map(item => ({
   name: item.name, href: '/items/' + encodeURIComponent(item.slug) + '/',
   detail: item.categoryName, keywords: item.nameRu ?? '', value: priceRange(item.priceMin, item.priceMax),
   vehicle: item.category === 'vehicles',

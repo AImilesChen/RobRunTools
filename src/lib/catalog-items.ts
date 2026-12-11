@@ -4,6 +4,7 @@ import homeMedia from '../../assets/home-gameplay/sources.json';
 import catalogMedia from '../../assets/item-icons/sources.json';
 import supplementalMedia from '../../assets/item-icons/supplemental.json';
 import {variantCatalogItems,variantById} from './ranking-variants';
+import { itemRouteAliases } from './item-route-aliases.mjs';
 
 type CatalogRow = (typeof itemData)[number];
 export type CatalogItem = Omit<CatalogRow,'priceMin'|'priceMax'|'rarity'> & {
@@ -36,7 +37,8 @@ export function compareReferencePrice(a: CatalogItem, b: CatalogItem) {
   return (referencePrice(b) ?? -1) - (referencePrice(a) ?? -1) || a.name.localeCompare(b.name);
 }
 
-export const catalogItems = [...itemData,...variantCatalogItems].sort(compareReferencePrice);
+export const publicItemData = itemData.filter(item => !Object.hasOwn(itemRouteAliases, item.slug));
+export const catalogItems = [...publicItemData,...variantCatalogItems].sort(compareReferencePrice);
 
 const categoryIndex = new Map<string, { slug: string; label: string; count: number }>();
 for (const item of catalogItems) {

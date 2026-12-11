@@ -1,9 +1,18 @@
 import {validQty,saleEstimate} from './tool-engine.mjs';
 import {workspaceUrl} from './workspace-state.mjs';
+import {canonicalItemId} from './item-route-aliases.mjs';
 export const favoriteLimit=2000, backupByteLimit=200000;
 export function cleanFavoriteIds(raw){
  if(!Array.isArray(raw)||raw.length>favoriteLimit||raw.some(id=>typeof id!=='string'||!id||id.length>160))throw new Error('Favorites must contain up to 2,000 item IDs.');
- return [...new Set(raw)];
+ return [...new Set(raw.map(canonicalItemId))];
+}
+export function normalizeFavoriteDates(entries){
+ const dates=new Map();
+ for(const [id,value] of entries){
+  const canonical=canonicalItemId(id),previous=dates.get(canonical);
+  if(!previous||Date.parse(value)>Date.parse(previous))dates.set(canonical,value);
+ }
+ return Object.fromEntries(dates);
 }
 export function parseFavoriteBackup(text,current=[],known=new Set()){
  if(new TextEncoder().encode(text).length>backupByteLimit)throw new Error('Choose a JSON backup smaller than 200 KB.');

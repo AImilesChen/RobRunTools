@@ -19,7 +19,7 @@ import {archive} from '../../lib/verified-history';
 import {hasQuote} from '../../lib/item-history.mjs';
 import ItemHistory from '../../components/ItemHistory.astro';
 import CatalogItemCard from '../../components/CatalogItemCard.astro';
-import { catalogItemArt, catalogItems, itemRarities } from '../../lib/catalog-items';
+import { catalogItemArt, catalogItems, itemRarities, publicItemData } from '../../lib/catalog-items';
 import '../../styles/catalog-items.css';
 import { mapPoints, profilePlaces } from '../../lib/map-data';
 import {variantCatalogItems,variantById} from '../../lib/ranking-variants';
@@ -35,7 +35,7 @@ const rarityColor: Record<string, string> = {
   exotic: '#E91E76',
 };
 export async function getStaticPaths() {
-  return [...items,...variantCatalogItems].map((item) => ({
+  return [...publicItemData,...variantCatalogItems].map((item) => ({
     params: { slug: item.slug },
     props: { item, weapon: weaponByCatalogId.get(item.id) ?? null },
   }));
