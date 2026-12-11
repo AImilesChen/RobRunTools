@@ -37,7 +37,8 @@ const cards = [...grid.querySelectorAll<HTMLElement>('.item-card')].map(element 
   category: element.dataset.category ?? '',
   rarity: element.dataset.rarity ?? '',
   title: element.dataset.name ?? '',
-  names: [normalized(element.dataset.name ?? ''), normalized(element.dataset.nameRu ?? '')].filter(Boolean),
+  names: [element.dataset.name ?? '', element.dataset.nameRu ?? '', ...(element.dataset.searchAliases?.split('|') ?? [])]
+    .map(normalized).filter(Boolean),
   descriptiveTerms: normalized((element.dataset.categoryName ?? '') + ' ' + (element.dataset.category ?? '')),
   price: element.dataset.price ? Number(element.dataset.price) : null,
 }));

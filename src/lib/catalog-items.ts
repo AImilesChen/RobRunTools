@@ -5,6 +5,7 @@ import catalogMedia from '../../assets/item-icons/sources.json';
 import supplementalMedia from '../../assets/item-icons/supplemental.json';
 import {variantCatalogItems,variantById} from './ranking-variants';
 import { itemRouteAliases } from './item-route-aliases.mjs';
+import { primaryPuzzle, puzzleCatalogId } from './puzzle';
 
 type CatalogRow = (typeof itemData)[number];
 export type CatalogItem = Omit<CatalogRow,'priceMin'|'priceMax'|'rarity'> & {
@@ -38,7 +39,9 @@ export function compareReferencePrice(a: CatalogItem, b: CatalogItem) {
 }
 
 export const publicItemData = itemData.filter(item => !Object.hasOwn(itemRouteAliases, item.slug));
-export const catalogItems = [...publicItemData,...variantCatalogItems].sort(compareReferencePrice);
+export const catalogItems = [...publicItemData, ...variantCatalogItems].map(item => item.id === puzzleCatalogId
+  ? { ...item, rarity: primaryPuzzle.rarity, priceMin: primaryPuzzle.sellBase, priceMax: primaryPuzzle.sellBase }
+  : item).sort(compareReferencePrice);
 
 const categoryIndex = new Map<string, { slug: string; label: string; count: number }>();
 for (const item of catalogItems) {
@@ -51,6 +54,7 @@ export const catalogCategories = [...categoryIndex.values()].sort((a, b) => a.la
 
 export function catalogItemArt(item: Pick<CatalogItem, 'id'>, local = false): CatalogArt | null {
   if(item.id==='lottery_ticket') return {src:'/tool-art/lottery_ticket_1.webp',width:124,height:115};
+  if (item.id === puzzleCatalogId) return { src: primaryPuzzle.art, width: primaryPuzzle.artWidth, height: primaryPuzzle.artHeight };
   const variant=variantById.get(item.id);
   if(variant)return {src:variant.art,width:variant.artWidth,height:variant.artHeight};
   const icon = catalogMedia[item.id as keyof typeof catalogMedia];

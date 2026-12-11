@@ -6,6 +6,7 @@ import BaseProject from '../../components/BaseProject.astro';
 import {projectsByPath} from '../../lib/base-projects';
 import {offers as barterOffers, searchableInputs} from '../../lib/barter';
 import TicketLookup from '../../components/TicketLookup.astro';
+import PuzzleItem from '../../components/PuzzleItem.astro';
 import { Image } from 'astro:assets';
 import cityMap from '../../../assets/maps/looty-bay.webp';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -23,6 +24,7 @@ import { catalogItemArt, catalogItems, itemRarities, publicItemData } from '../.
 import '../../styles/catalog-items.css';
 import { mapPoints, profilePlaces } from '../../lib/map-data';
 import {variantCatalogItems,variantById} from '../../lib/ranking-variants';
+import { primaryPuzzle, puzzleCatalogId } from '../../lib/puzzle';
 
 type Item = (typeof items)[number];
 type Weapon = (typeof weaponCatalog)[number];
@@ -46,6 +48,7 @@ const referenceItem=variantById.get(item.id);
 
 const hasHistory=archive.some(s=>s.items.some(r=>r.slug===item.slug && hasQuote(r)));
 const isTicket = item.id === 'lottery_ticket';
+const isPuzzle = item.id === puzzleCatalogId;
 const rarity = isTicket ? itemById.get('lottery_ticket_1')!.rarity : item.rarity;
 const color = rarityColor[rarity ?? ''] ?? '#8A8F98';
 
@@ -98,15 +101,17 @@ const isCargoSafe = ['cargo_safe', 'cargo_safe_legendary'].includes(item.id);
 const unusedTicket = isTicket ? itemById.get('lottery_ticket_1') : undefined;
 const fences = isTicket ? mapPoints.filter(p=>p.mapId==='looty-bay' && p.type==='s-fence') : [];
 const ticketResults = isTicket ? ['low','medium','high','jackpot'].map(tier => itemById.get('lottery_ticket_'+tier+'_1')!) : [];
-const pageTitle = isTicket ? 'ROB RUN Lottery Ticket Guide – How to Check, Sell & Compare Payouts' : `${metadataName} — ROB RUN ${detail}`;
-const pageDescription = isTicket ? 'Found a Lottery Ticket in ROB RUN? Compare the unchecked Fence price with all four prize values, find out where tickets drop and see how to collect your cash.' : weapon
+const pageTitle = isPuzzle ? 'ROB RUN Puzzle Cube Guide – Uses, Sale Price & Variants' : isTicket ? 'ROB RUN Lottery Ticket Guide – How to Check, Sell & Compare Payouts' : `${metadataName} — ROB RUN ${detail}`;
+const pageDescription = isPuzzle
+  ? `Found a Puzzle Cube in ROB RUN? See what it is used for, whether to keep it and which Fence vans buy it. Base sale value ${priceRange(primaryPuzzle.sellBase, primaryPuzzle.sellBase)}.`
+  : isTicket ? 'Found a Lottery Ticket in ROB RUN? Compare the unchecked Fence price with all four prize values, find out where tickets drop and see how to collect your cash.' : weapon
   ? `Check ${metadataName} damage, fire rate, range, magazine and handling in ROB RUN. Compare this weapon, check buy and sell references, or plan its inventory space.`
   : qualifier
     ? `Look up ${metadataName} in the ROB RUN item database. ${hasPrice ? 'See the listed in-game price and source.' : 'See its catalog category and source record.'}`
     : `Look up ${item.name} in ROB RUN. Check its category, ${hasPrice ? 'listed prices' : 'available attributes'} and source.`;
 ---
 
-<BaseLayout title={baseProject ? baseProject.label+' – ROB RUN Base Building Requirements' : pageTitle} description={baseProject ? 'Plan '+baseProject.label+' in ROB RUN. Check its placement, research path, reference price and required equipment.' : pageDescription}>
+<BaseLayout title={baseProject ? baseProject.label+' – ROB RUN Base Building Requirements' : pageTitle} description={baseProject ? 'Plan '+baseProject.label+' in ROB RUN. Check its placement, research path, reference price and required equipment.' : pageDescription} shareImage={isPuzzle ? primaryPuzzle.art : undefined} shareImageAlt={isPuzzle ? 'ROB RUN Puzzle Cube' : undefined}>
   <main data-recent-kind="item" data-recent-id={item.id}>
     {baseProject && <BaseProject p={baseProject} />}
     <div id={baseProject ? "item-record" : undefined} class:list={['container', 'detail', {'ticket-page': isTicket}]}>
@@ -114,6 +119,7 @@ const pageDescription = isTicket ? 'Found a Lottery Ticket in ROB RUN? Compare t
         <a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/items/">Items</a> <span aria-hidden="true">/</span> <a href={categoryUrl}>{item.categoryName}</a> <span aria-hidden="true">/</span> <span class="current" aria-current="page">{item.name}</span>
       </nav>
 
+      {isPuzzle ? <PuzzleItem /> : <>
       <div class:list={['detail-grid', {'ticket-hero':isTicket}]}>
         {isTicket ? <div class="ticket-art"><img src="/tool-art/lottery_ticket_1.webp" alt="Unused Lottery Ticket" width="124" height="115" /></div> : weapon || referenceItem ? <div class="weapon-detail-picture"><img src={(weapon||referenceItem)!.art} alt={item.name} width="300" height="230"/></div> : <ItemPicture item={item} large priority />}
         <div class="detail-info">
@@ -197,6 +203,7 @@ const pageDescription = isTicket ? 'Found a Lottery Ticket in ROB RUN? Compare t
           <p><a class="catalog-readback" href={categoryUrl}>Browse all {item.categoryName.toLowerCase()}</a></p>
         </section>
       )}
+      </>}
     </div>
   </main>
 </BaseLayout>

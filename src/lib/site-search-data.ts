@@ -1,5 +1,5 @@
 import baseRecords from '../data/base-projects.json';
-import { publicItemData } from './catalog-items';
+import { itemRarities, publicItemData } from './catalog-items';
 import { variantCatalogItems } from './ranking-variants';
 import { priceRange } from './item-value';
 import { locationRecords, locationRecordUrl } from './location-records';
@@ -8,10 +8,16 @@ import { tools, guides } from './site-catalog';
 import { faqSearchEntries } from './faq-content.mjs';
 import { prepareSearch } from './site-search.mjs';
 import { gameUpdates, updateHref } from './game-updates';
+import { primaryPuzzle, puzzleCatalogId, puzzleSearchAliases } from './puzzle';
 
 const itemEntries = [...publicItemData, ...variantCatalogItems].map(item => ({
   name: item.name, href: '/items/' + encodeURIComponent(item.slug) + '/',
   detail: item.categoryName, keywords: item.nameRu ?? '', value: priceRange(item.priceMin, item.priceMax),
+  ...(item.id === puzzleCatalogId && {
+    detail: `${item.categoryName} · ${itemRarities[primaryPuzzle.rarity]}`,
+    aliases: puzzleSearchAliases,
+    value: priceRange(primaryPuzzle.sellBase, primaryPuzzle.sellBase),
+  }),
   vehicle: item.category === 'vehicles',
 }));
 

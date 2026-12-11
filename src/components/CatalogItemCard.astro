@@ -2,6 +2,7 @@
 import ItemPicture from './ItemPicture.astro';
 import { itemRarities, referencePrice, type CatalogItem } from '../lib/catalog-items';
 import { priceRange } from '../lib/item-value';
+import { puzzleCatalogId, puzzleSearchAliases } from '../lib/puzzle';
 
 interface Props {
   item: CatalogItem;
@@ -13,7 +14,8 @@ const rarity = item.rarity ?? 'none';
 const price = referencePrice(item);
 ---
 <article class="item-card" data-id={item.id} data-name={item.name} data-name-ru={item.nameRu} data-category={item.category}
-  data-category-name={item.categoryName} data-rarity={rarity} data-price={price ?? ''}>
+  data-category-name={item.categoryName} data-rarity={rarity} data-price={price ?? ''}
+  data-search-aliases={item.id === puzzleCatalogId ? puzzleSearchAliases.join('|') : undefined}>
   <a href={'/items/' + item.slug + '/'} class="item-link">
     <div class="catalog-card-meta">
       <span class:list={['item-price', { 'item-price--unknown': price === null }]}>{priceRange(item.priceMin, item.priceMax)}</span>

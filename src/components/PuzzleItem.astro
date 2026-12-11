@@ -1,0 +1,262 @@
+---
+import { primaryPuzzle, puzzleCatalogId, puzzleVariants } from '../lib/puzzle';
+import { Image } from 'astro:assets';
+import cityMap from '../../assets/maps/looty-bay.webp';
+import { itemById, toolData } from '../lib/tool-data';
+import { formatValue } from '../lib/item-value';
+import { saleEstimate } from '../lib/tool-engine.mjs';
+import { itemRarities } from '../lib/catalog-items';
+import { mapPoints } from '../lib/map-data';
+import { listUrl } from '../lib/workspace-state.mjs';
+
+const saleLink = (id: string) => `/tools/sale-calculator/?add=${id}&qty=1#tool-workspace`;
+const fenceMap = '/map/#types=s-fence&tab=points';
+const saleRows = toolData.levels.map(({ level, goods }) => ({
+  level,
+  bonus: Math.round(goods * 100),
+  value: saleEstimate([{ id: primaryPuzzle.id, qty: 1 }], itemById, level, toolData.levels).total,
+}));
+const baseValue = formatValue(saleRows[0].value);
+const highValue = formatValue(saleRows[saleRows.length - 1].value);
+const wallet = itemById.get('wallet')!;
+const brokenCamera = itemById.get('garbage_2')!;
+const comparison = [itemById.get(primaryPuzzle.id)!, wallet, brokenCamera];
+const compareUrl = listUrl('/tools/sale-calculator/', comparison.map(({ id }) => ({ id, qty: 1 }))) + '#tool-workspace';
+const fences = mapPoints.filter(point => point.mapId === 'looty-bay' && point.type === 's-fence');
+const fenceStopUrl = (id: string) => `/map/#point=${id}&types=s-fence&tab=points`;
+const fenceStopName = (name: string) => name.replace(/^Fence van: /, '').replace(/^south /, 'South ');
+---
+
+<article class="puzzle-item">
+  <header class="puzzle-hero">
+    <figure class="puzzle-art">
+      <img src={primaryPuzzle.art} width={primaryPuzzle.artWidth} height={primaryPuzzle.artHeight}
+        alt="Puzzle cube with colored squares from ROB RUN" fetchpriority="high" />
+    </figure>
+    <div class="puzzle-summary">
+      <h1>Puzzle in ROB RUN</h1>
+      <p>The Puzzle Cube is loot you can sell to the Fence. A single cube can be sold on its own, whichever colors it has.</p>
+      <dl class="puzzle-stats">
+        <div><dt>Fence base value</dt><dd class="puzzle-price">{baseValue}</dd></div>
+        <div><dt>Rarity</dt><dd>{itemRarities[primaryPuzzle.rarity]}</dd></div>
+        <div><dt>Bag space</dt><dd>{primaryPuzzle.width} × {primaryPuzzle.height}</dd></div>
+        <div><dt>Stack limit</dt><dd>{primaryPuzzle.stack}</dd></div>
+      </dl>
+      <div class="puzzle-actions">
+        <a class="btn" href={saleLink(primaryPuzzle.id)}>Estimate sale →</a>
+        <a class="puzzle-jump" href="#puzzle-fence">Find a Fence ↓</a>
+        <button class="detail-fav" data-id={puzzleCatalogId} type="button" aria-pressed="false">☆ Favorite</button>
+      </div>
+      <p id="save-item-feedback" class="puzzle-feedback" role="status" hidden></p>
+    </div>
+  </header>
+
+  <section class="puzzle-variants" aria-labelledby="puzzle-variants-title">
+    <h2 id="puzzle-variants-title">Compare the Puzzle Cube variants</h2>
+    <p>The colors distinguish the variants. They all have the same sale value and take up the same space. Pick a cube to open it in the Sale Calculator.</p>
+    <ul>
+      {puzzleVariants.map((variant, index) => <li>
+        <a href={saleLink(variant.id)} aria-label={`Estimate the sale of Puzzle Cube ${index + 1}, ${variant.id}`}>
+          <img src={variant.art} alt="" width={variant.artWidth} height={variant.artHeight} loading="lazy" />
+          <code>{variant.id}</code>
+        </a>
+      </li>)}
+    </ul>
+  </section>
+
+  <div class="puzzle-reading">
+    <section aria-labelledby="puzzle-use-title">
+      <h2 id="puzzle-use-title">What is the Puzzle used for?</h2>
+      <p>Sell it with the rest of your bag loot when you visit a Fence. If you are deciding what to keep between runs, none of the five Puzzle IDs appears in the reviewed Collection Table recipes, Barter offers or Shipments unlocks.</p>
+      <h3>Can you solve it or collect a full set?</h3>
+      <p>The available game references do not confirm a way to solve the cube or a reward for collecting all five colors. Their verified sale values are identical.</p>
+    </section>
+
+    <section aria-labelledby="puzzle-carry-title">
+      <h2 id="puzzle-carry-title">Should you keep a Puzzle in your bag?</h2>
+      <p>If you have space and are already heading to a Fence, take the cube with the rest of your loot. If you have one cell left, compare what one piece of each item would sell for.</p>
+      <ul class="puzzle-comparison" aria-label="Notoriety 1 sale values for one item in one bag cell">
+        {comparison.map(item => <li>
+          <img src={item.art} width="64" height="58" loading="lazy" alt="" />
+          <div><strong>{item.id !== primaryPuzzle.id && item.url ? <a href={item.url}>{item.name}</a> : item.name}</strong><small>1 bag cell</small></div>
+          <strong class="puzzle-price">{formatValue(item.sellBase!)}</strong>
+        </li>)}
+      </ul>
+      <p>A single Lost Wallet earns {formatValue(wallet.sellBase! - primaryPuzzle.sellBase!)} more than a single Puzzle at Notoriety 1. Two cubes use two separate cells. Use the comparison below to check the prices together at your Notoriety.</p>
+      <p class="puzzle-links"><a href={compareUrl}>Compare these three items in the Sale Calculator →</a></p>
+    </section>
+
+    <section aria-labelledby="puzzle-value-title">
+      <h2 id="puzzle-value-title">How much does a Puzzle Cube sell for?</h2>
+      <p>The Fence estimate rises from {baseValue} at Notoriety 1 to {highValue} at Notoriety {saleRows[saleRows.length - 1].level} for one cube. Check the final offer in game.</p>
+      <ul class="puzzle-rates" aria-label="Fence estimate for one Puzzle by Notoriety level">
+        {saleRows.map(row => <li>
+          <span>Level {row.level}</span>
+          <strong class="puzzle-price">{formatValue(row.value)}</strong>
+          <small>+{row.bonus}% goods bonus</small>
+        </li>)}
+      </ul>
+    </section>
+
+    <section id="puzzle-fence" aria-labelledby="puzzle-fence-title">
+      <h2 id="puzzle-fence-title">Where do I sell the Puzzle?</h2>
+      <ol class="puzzle-sale-steps">
+        <li>Find a dollar-sign van in Looty Bay or at the Sales Center.</li>
+        <li>Open the Fence trade, add the Puzzle from your bag and check the offer before confirming.</li>
+        <li>Pick up the cash from the counter before you leave.</li>
+      </ol>
+      <figure class="puzzle-fence">
+        <div class="puzzle-map-image">
+          <Image src={cityMap} width={660} loading="lazy" alt="Looty Bay map showing four numbered Fence van reference points" />
+          {fences.map((point, index) => <a href={fenceStopUrl(point.id)}
+            aria-label={`Fence stop ${index + 1}, ${fenceStopName(point.name ?? point.district)}`}
+            style={{ left: `${point.u * 100}%`, top: `${point.v * 100}%` }}>{index + 1}</a>)}
+        </div>
+        <figcaption>
+          <strong>Recorded Fence stops in Looty Bay</strong>
+          <ol>{fences.map(point => <li><a href={fenceStopUrl(point.id)}>{fenceStopName(point.name ?? point.district)}</a></li>)}</ol>
+        </figcaption>
+      </figure>
+      <p class="puzzle-links"><a href={fenceMap}>Find a Fence on the map →</a><a href="/guides/where-to-sell-loot/">Selling loot guide →</a></p>
+    </section>
+
+    <section aria-labelledby="puzzle-location-title">
+      <h2 id="puzzle-location-title">Where can I find a Puzzle in ROB RUN?</h2>
+      <p>A fixed building or container that reliably gives a Puzzle has yet to be verified. The map above shows buyers. To identify a cube you have found, look for the item name <strong>Puzzle</strong> in your bag and match the colors to the images above.</p>
+    </section>
+
+    <section aria-labelledby="puzzle-price-note-title">
+      <h2 id="puzzle-price-note-title">Why does the item data show {formatValue(primaryPuzzle.buyPrice!)}?</h2>
+      <p>{formatValue(primaryPuzzle.buyPrice!)} is an item reference value. The per-cube Fence offer starts at {baseValue} at Notoriety 1. There is no confirmed shop listing for the Puzzle in the records used here.</p>
+    </section>
+  </div>
+
+  <footer class="puzzle-source">
+    <p>Item values and inventory sizes use build {toolData.build}. Game artwork © Kefir.</p>
+    <div class="puzzle-links"><a href="/sources/#game-data">Game data notes →</a><a href="/items/category/valuables/">Browse other valuables →</a></div>
+  </footer>
+</article>
+
+<style>
+  .puzzle-item {
+    --puzzle-inset: clamp(16px, 2.8vw, 34px);
+    --puzzle-gold: #ffc875;
+    display: grid;
+    gap: clamp(24px, 3vw, 40px);
+  }
+  .puzzle-item p { max-width: 70ch; margin: 0; font-size: 17px; line-height: 1.6; }
+  .puzzle-item h2 { margin: 0 0 9px; font-size: clamp(25px, 3vw, 37px); line-height: 1.15; }
+  .puzzle-item h3 { margin: 16px 0 4px; font-size: 1.1rem; line-height: 1.4; }
+  .puzzle-hero, .puzzle-variants, .puzzle-reading { border: 1px solid var(--border); background: var(--surface); }
+  .puzzle-hero {
+    display: grid;
+    grid-template-columns: minmax(0, .72fr) minmax(0, 1.45fr);
+    gap: clamp(20px, 4vw, 52px);
+    align-items: stretch;
+    padding: var(--puzzle-inset);
+    border-top: 3px solid var(--puzzle-gold);
+  }
+  .puzzle-art {
+    display: grid;
+    place-items: center;
+    min-height: 224px;
+    margin: 0;
+    border: 1px solid #625039;
+    background: radial-gradient(ellipse at center, #483c2c, #221e1b 76%);
+  }
+  .puzzle-art img { width: min(54%, 192px); height: auto; filter: drop-shadow(0 14px 15px #0008); }
+  .puzzle-summary { align-self: center; min-width: 0; }
+  .puzzle-summary h1 { margin: 0 0 10px; font-size: clamp(37px, 5vw, 65px); line-height: 1; }
+  .puzzle-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+    padding: 14px 0;
+    border-block: 1px solid var(--border);
+  }
+  .puzzle-stats dt { color: var(--muted); font-size: .9rem; }
+  .puzzle-stats dd { margin: 4px 0 0; font-size: clamp(18px, 2vw, 25px); font-weight: 750; line-height: 1.15; }
+  .puzzle-stats .puzzle-price { color: var(--puzzle-gold); font-variant-numeric: tabular-nums; }
+  .puzzle-actions, .puzzle-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+  .puzzle-jump { padding-block: 10px; }
+  .puzzle-actions .detail-fav {
+    min-height: 44px;
+    padding: 9px 15px;
+    border: 1px solid var(--border);
+    background: var(--input);
+    color: var(--text);
+    cursor: pointer;
+    font: inherit;
+  }
+  .puzzle-actions .detail-fav[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+  .puzzle-actions .btn:focus-visible { clip-path: none; }
+  .puzzle-item .puzzle-feedback { margin-top: 10px; color: var(--muted); font-size: .9rem; }
+  .puzzle-variants { padding: var(--puzzle-inset); }
+  .puzzle-variants ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .puzzle-variants li { flex: 1 1 calc((100% - 40px) / 5); min-width: 0; }
+  .puzzle-variants a {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    height: 100%;
+    padding: 10px 4px;
+    border: 1px solid var(--border);
+    background: var(--input);
+    color: var(--text);
+    text-align: center;
+  }
+  .puzzle-variants a:hover { border-color: var(--accent); color: var(--accent); }
+  .puzzle-variants img { width: min(85%, 90px); height: auto; }
+  .puzzle-variants code { color: var(--muted); font-size: .8rem; }
+  .puzzle-reading { padding-inline: var(--puzzle-inset); }
+  .puzzle-reading section { padding-block: clamp(19px, 2.8vw, 33px); }
+  #puzzle-fence { scroll-margin-top: 110px; }
+  .puzzle-reading section + section { border-top: 1px solid var(--border); }
+  .puzzle-reading p { max-width: 96ch; }
+  .puzzle-reading h3 { font-family: var(--font-body); font-style: normal; font-weight: 700; text-transform: none; }
+  .puzzle-reading p + p { margin-top: 10px; }
+  .puzzle-comparison, .puzzle-rates { display: grid; gap: 10px; margin: 15px 0; padding: 0; list-style: none; }
+  .puzzle-comparison { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .puzzle-rates { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .puzzle-comparison li, .puzzle-rates li { min-width: 0; border: 1px solid var(--border); background: var(--input); }
+  .puzzle-comparison li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px clamp(8px, 1.2vw, 16px); }
+  .puzzle-comparison img { width: 52px; height: 46px; object-fit: contain; }
+  .puzzle-comparison small, .puzzle-rates small { display: block; color: var(--muted); }
+  .puzzle-comparison .puzzle-price, .puzzle-rates .puzzle-price { color: var(--puzzle-gold); font-variant-numeric: tabular-nums; }
+  .puzzle-rates li { display: grid; align-content: center; justify-items: center; gap: 3px; padding: 11px 6px; text-align: center; }
+  .puzzle-rates .puzzle-price { font-size: clamp(22px, 2.2vw, 31px); line-height: 1.1; }
+  .puzzle-sale-steps { max-width: 70ch; margin: 0; padding-left: 1.45em; }
+  .puzzle-sale-steps li + li { margin-top: 5px; }
+  .puzzle-fence { display: grid; grid-template-columns: minmax(0, 490px) minmax(0, 1fr); gap: 20px; align-items: center; margin: 18px 0; }
+  .puzzle-map-image { position: relative; }
+  .puzzle-map-image img { display: block; width: 100%; height: auto; border: 1px solid var(--border); }
+  .puzzle-map-image a { position: absolute; display: grid; place-items: center; min-width: 28px; height: 28px; padding-inline: 4px; border: 2px solid var(--accent); border-radius: 50%; background: var(--input); color: var(--text); font-size: .8rem; font-weight: 750; transform: translate(-50%, -50%); }
+  .puzzle-fence figcaption ol { margin: 8px 0 0; padding-left: 22px; }
+  .puzzle-fence figcaption li + li { margin-top: 5px; }
+  .puzzle-comparison a, .puzzle-fence figcaption a, .puzzle-links a, .puzzle-jump { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
+  .puzzle-source { display: grid; gap: 7px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .puzzle-source p { color: var(--muted); font-size: .9rem; }
+  @media (max-width: 790px) {
+    .puzzle-comparison, .puzzle-rates { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .puzzle-rates li { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.45fr); gap: 8px; align-items: center; padding: 9px 10px; text-align: left; }
+    .puzzle-rates li > span { justify-self: start; }
+    .puzzle-rates small { justify-self: end; text-align: right; }
+  }
+  @media (max-width: 680px) {
+    .puzzle-hero { grid-template-columns: minmax(0, 1fr); }
+    .puzzle-art { min-height: 158px; }
+    .puzzle-art img { width: 114px; }
+    .puzzle-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .puzzle-variants li { flex: 0 0 calc((100% - 20px) / 3); }
+    .puzzle-fence { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  }
+</style>
