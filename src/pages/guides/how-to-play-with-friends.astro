@@ -1,0 +1,215 @@
+---
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { guideCatalog } from '../../lib/guides';
+import { gameScenes } from '../../lib/game-scenes';
+import { canonicalUrl } from '../../lib/site-release.mjs';
+import { fixes, questions } from '../../lib/friends-guide';
+import friends from '../../../assets/friends-guide/party-friends.webp';
+import joined from '../../../assets/friends-guide/party-joined.webp';
+import uid from '../../../assets/friends-guide/party-id-error.webp';
+import city from '../../../assets/maps/looty-bay.webp';
+import '../../styles/shipments-guide.css';
+import '../../styles/friends-guide.css';
+
+const guide = guideCatalog.find(g=>g.slug==='how-to-play-with-friends')!;
+const title = 'How to Join Friends in ROB RUN – Same State & Party Guide';
+const description = 'Learn how to play ROB RUN with friends, match State IDs, invite players through Steam or UID, switch servers and fix common party problems.';
+const canonical = canonicalUrl(guide.href);
+const hero = gameScenes.garage;
+const shareImage = (await getImage({src:hero.image,width:1200})).src;
+const article = {'@context':'https://schema.org','@type':'Article',headline:guide.title,description,dateModified:guide.reviewedAt,mainEntityOfPage:canonical,image:[new URL(shareImage,canonical).href],inLanguage:'en'};
+const crumbs = {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[['Home','/'],['Guides','/guides/'],['Play with friends',guide.href]].map(([name,path],i)=>({'@type':'ListItem',name,position:i+1,item:canonicalUrl(path)}))};
+const steps = [
+  ['state','Match States','Compare the full code','M4 3h16v7H4zM4 14h16v7H4zM7 6.5h2M7 17.5h2'],
+  ['invite','Open Party','Steam Friends or UID','M15 21v-2a6 6 0 0 0-12 0v2M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M19 6v8M15 10h8'],
+  ['joined','Accept invite','Check both names','M21 11v1a9 9 0 1 1-7-8.8M9 11l3 3 9-10'],
+  ['city','Enter together','One location request','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15']
+];
+const inviteSteps = [
+  {id:'steam',name:'Invite a Steam friend',pic:friends,alt:'Party Management at the motel with the Steam Friends tab selected and a friend listed',caption:'Steam Friends shows the people you can look up. The action is on the right of the name.',copy:[
+    'Open Steam Friends in Party Management. Look for your friend’s Steam name in the list. In the picture the tab is lime green and the player appears on the first row.',
+    'Select the invite action beside their name. Tell your friend to look for the request inside ROB RUN. If the row is missing, try the UID method below.']},
+  {id:'uid',name:'Invite by player UID',pic:uid,alt:'Party search showing a six-digit entry and a warning that at least eight digits are required',caption:'Example of a failed search. Six digits are too short for this player ID field.',copy:[
+    'Ask your friend to press Esc and copy the UID under their character name. If they open Party Management instead, look for My ID along the bottom. Share that number privately.',
+    'On your screen, select Party next to Steam Friends. Paste their digits into Search, press the magnifying glass and check the name before inviting. If you get a length warning, ask for the complete UID.']},
+  {id:'joined',name:'Accept and verify the party',pic:joined,alt:'The joined notification and a two-player roster with a crown next to the leader',caption:'A second name has appeared. The crown marks the leader and the location is under the teammate’s name.',copy:[
+    'If you’re the invited player, check who sent the request and accept it in game. If the request has disappeared, ask for a fresh one while you’re watching the screen.',
+    'Both players should see the same names in the party list. A message that the invite was sent only confirms the first step. Once both names appear, you can enter together.']}
+];
+const related = [
+  ['Your first hour','Finish the introduction and plan a short visit.','/guides/beginner-guide/',gameScenes.motel.image],
+  ['Pack your bag','Try a loadout before you leave.','/tools/inventory/',gameScenes.blackMarket.image],
+  ['Sell your loot','Find a buyer and collect the cash.','/guides/where-to-sell-loot/',gameScenes.cashRoom.image]
+] as const;
+---
+<BaseLayout {title} {description} {shareImage} shareImageAlt={hero.alt} pageType="article" fullFooter>
+  <script type="application/ld+json" set:html={JSON.stringify(article)} />
+  <script type="application/ld+json" set:html={JSON.stringify(crumbs)} />
+  <main class="container sg friends">
+    <nav class="guide-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / <span aria-current="page">Play with friends</span></nav>
+    <article>
+      <header class="sg-hero">
+        <Image src={hero.image} alt="" width={1550} fetchpriority="high"/>
+        <div>
+          <small>Getting started &nbsp; / &nbsp; Multiplayer</small>
+          <h1>How to join friends <em>in ROB RUN</em></h1>
+          <p>Choose the <strong>same State</strong>, then open <strong>Party</strong> and invite up to two friends through Steam or by player UID. Once everyone joins, have the leader start a single trip to Looty Bay.</p>
+          <div class="sg-actions"><a class="btn" href="#setup">Start party setup ↓</a><a class="btn btn-dark" href="#fix">Fix an invite ↓</a></div>
+          <span>Reviewed <time datetime={guide.reviewedAt}>Dec 11, 2026</time> · PC / Steam · {guide.minutes} min read</span>
+        </div>
+      </header>
+      <nav id="setup" aria-label="Party setup steps" class="fr-route">
+        {steps.map(([id,label,detail,path],i)=><a href={'#'+id}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path}/></svg>
+          <div><strong>{label}</strong><span>{detail}</span></div><b>0{i+1}</b>
+        </a>)}
+      </nav>
+      <nav class="fr-shortcuts" aria-label="Choose your situation">
+        <a href="#invite">Same State →</a><a href="#change">Different States →</a><a href="#fix">Invite failed →</a>
+      </nav>
+      <section id="state">
+        <h2>Are you on the same server?</h2>
+        <div class="sg-panel sg-lesson">
+          <figure>
+            <a class="fr-zoom" href={gameScenes.world.image.src}><Image src={gameScenes.world.image} width={840} alt={gameScenes.world.alt} loading="lazy"/><span class="fr-example">State EU-0 6288 · Example</span></a>
+            <figcaption>Global Map with an example State label. Check the upper left of your own map for the actual code.</figcaption>
+          </figure>
+          <div>
+            <h3>Read the whole State ID</h3>
+            <p>ROB RUN calls each server a State. Open the <strong>Global Map</strong> and read the region and number aloud. If the label is hard to see, look along the bottom of Settings.</p>
+            <p>“Europe” only tells your friend the region. “EU-0 6288” tells them which server to look for. Your <a href="#uid">player UID</a> identifies you and belongs in a different search box.</p>
+          </div>
+        </div>
+        <div class="sg-panel fr-match">
+          <h3>Compare your State IDs</h3>
+          <p>Enter both full labels, including EU or US. This checks the codes on your device. It cannot join a server or check live capacity.</p>
+          <form id="fr-check" hidden autocomplete="off" data-clarity-mask="true">
+            <label>Your State<input name="mine" maxlength="24" placeholder="EU-0 6288" required spellcheck="false"/></label>
+            <label>Friend’s State<input name="theirs" maxlength="24" placeholder="EU-0 6290" required spellcheck="false"/></label>
+            <button class="btn" type="submit">Compare IDs</button>
+          </form>
+          <div role="status" aria-live="polite" id="fr-result"></div>
+          <div class="fr-samples">
+            <div><strong>EU-0 6288 &amp; EU-0 6288</strong><span>Match · Invite now</span></div>
+            <div><strong>EU-0 6288 &amp; EU-0 6290</strong><span>Different numbers</span></div>
+            <div><strong>EU-0 6288 &amp; US-0 6288</strong><span>Different regions</span></div>
+          </div>
+        </div>
+        <p><strong>Both starting fresh?</strong> When the first player reaches State Selection, wait there. Send the full code to the other player and check that both can select that row before confirming. If one player is already in a State, have that player stay there and send the code to the newcomer.</p>
+        <div class="sg-actions"><a href="/servers/#find-server">Look up a State’s reset time →</a><a href="#change">Already in different States? →</a></div>
+      </section>
+
+      <section id="invite">
+        <h2>How to invite friends in ROB RUN</h2>
+        <p>Back on the Global Map, choose one person to invite the others. On PC, press <kbd>Esc</kbd> and select <strong>Party</strong> in the side menu, just above Clan. If it’s greyed out in prison, finish the introduction and enter your State first.</p>
+        <nav aria-label="Invitation methods in Party Management" class="fr-path">
+          <strong>Party Management</strong>
+          <a href="#steam">Steam Friends <span>Find by name ↓</span></a>
+          <a href="#uid">Party → Search <span>Find by UID ↓</span></a>
+        </nav>
+        {inviteSteps.map((item,i)=><section id={item.id} class="sg-panel sg-lesson">
+          <figure>
+            <a href={item.pic.src} class="fr-zoom"><Image src={item.pic} alt={item.alt} loading="lazy" /></a>
+            <figcaption>{item.caption}</figcaption>
+          </figure>
+          <div><div class="fr-tag">{['Method 1 · Steam','Method 2 · Player ID','Both methods · Confirmation'][i]}</div><h3>{item.name}</h3>
+            {item.copy.map(p=><p>{p}</p>)}
+            {i===2&&<p><a href="#city">Both names visible? Enter Looty Bay →</a></p>}
+          </div>
+        </section>)}
+      </section>
+
+      <section id="change">
+        <h2>How to change servers to join a friend</h2>
+        <aside class="fr-warning">
+          <h3>Before you choose Surrender to Feds</h3>
+          <p><strong>Ordinary surrender costs you your belongings in the current State.</strong> If the State IDs already match, stop here and <a href="#fix">check the invite</a>. Otherwise agree on the destination and read the in-game warning. The State selection screen comes after surrender, so don’t use this option to browse servers.</p>
+        </aside>
+        <p>Suppose Mia has a base and Lee is choosing a State for the first time. Lee can look up Mia’s ID in State Selection. Mia can keep her base and neither player needs to surrender. If both have assets, compare what each would give up and consider waiting for a <a href="/guides/server-lifetime-and-wipe/">Federal Raid</a>.</p>
+        <div class="sg-panel sg-lesson">
+          <figure><a class="fr-zoom" href="/maps/prison-exits.svg"><img src="/maps/prison-exits.svg" width="640" height="540" alt="Prison diagram with the Tattoo Artist at T and escape points E1 and E2" loading="lazy"/></a><figcaption>Prison reference map. T marks the Tattoo Artist. E1 and E2 mark the recorded exits.</figcaption></figure>
+          <div>
+            <h3>Only the player moving needs these steps</h3>
+            <ol>
+              <li>Ask your friend for the full State ID. Check the region and any entry requirements first. Pick a destination both accounts can access.</li>
+              <li>On the Global Map, select <strong>Prison → Surrender to Feds</strong>. Cancel if you’re unsure about the loss shown. If you are already in prison, skip this step.</li>
+              <li>Finish any introduction with the Tattoo Artist. Find an exit, look for the <strong>Escape</strong> prompt at the poster and open State Selection.</li>
+              <li>Search for the State ID. Compare the entire code on the highlighted row before confirming. A recommended server can differ from your friend’s.</li>
+              <li>Once loaded, read the State on the Global Map again. Send a <a href="#invite">fresh party invite</a> when both codes match.</li>
+            </ol>
+            <a href="/map/prison/#prison-exits">Open the prison exit map →</a>
+          </div>
+        </div>
+        <div class="sg-panel fr-selection">
+          <h3>Which row should I choose?</h3>
+          <p>Example only. A friend in <strong>EU-0 6288</strong> sends you the name Pine Mirador. Check the ID even if the recommended row has that name.</p>
+          <div><span>EU-0 6290</span><span>Pine Mirador</span><strong>Different State</strong></div>
+          <div><span>EU-0 6288</span><span>Pine Mirador</span><strong>Full code matches</strong></div>
+        </div>
+        <p><strong>Can’t select the row?</strong> Check what the game says about access. A restricted server can be available to a returning player and locked for a newcomer. Don’t keep surrendering to solve an access restriction.</p>
+      </section>
+      <section id="city">
+        <h2>How to enter Looty Bay together</h2>
+        <div class="sg-panel sg-lesson">
+          <figure><a class="fr-zoom" href={gameScenes.loot.image.src}><Image src={gameScenes.loot.image} alt="Three party members in the same store with names in the lower left" loading="lazy"/></a><figcaption>Once inside, check the party list in the lower left and agree on a nearby landmark.</figcaption></figure>
+          <div>
+            <h3>Watch for a second request</h3>
+            <p>The first request adds a person to the party. The next one brings the group into a location. If a friend is already in the city, wait until they leave normally and everyone is back on the Global Map.</p>
+            <p><strong>Leader</strong> — Select Looty Bay for the party. If the game offers Solo and Mixed, choose <strong>Mixed</strong>. The December 10 Solo test excludes groups.</p>
+            <p><strong>Other players</strong> — Accept the location request when it appears. Wait for the group to load instead of launching separate visits. Check that everyone can see the same meeting point.</p>
+          </div>
+        </div>
+      </section>
+      <section id="size">
+        <h2>How many players can join a party?</h2>
+        <div class="fr-size">
+          {['Solo','Duo','Trio','Four friends'].map((label,i)=><div><div aria-hidden="true">{[0,1,2,3].map(j=><i class:list={{active:j<=i,extra:j===3}}></i>)}</div><h3>{label}</h3><p>{['One player. Pick Mixed if you plan to regroup later.','You and one friend. One place remains open.','You and two friends. All three places are taken.','Try two duos. They may land in separate sessions.'][i]}</p></div>)}
+        </div>
+        <p>A Clan can help more friends coordinate on a State. The party cap still applies when you enter a location together.</p>
+      </section>
+
+      <section id="fix">
+        <h2>Why can’t I join my friends?</h2>
+        <p>Choose what you see on screen. Start with the first check and stop as soon as the problem clears.</p>
+        <div class="sg-panel fr-help">
+          <div class="fr-options" role="group" aria-label="Choose a party problem" hidden>
+            {fixes.map((issue,i)=><button aria-controls={'issue-'+i} aria-pressed={i===0?'true':'false'} type="button">{issue.label}</button>)}
+          </div>
+          <div aria-live="polite" class="fr-results">
+            {fixes.map(({title,steps,href,action},i)=><section id={'issue-'+i}>
+              <h3>{title}</h3><ol>{steps.map(step=><li>{step}</li>)}</ol><a href={href}>{action} →</a>
+            </section>)}
+          </div>
+        </div>
+      </section>
+
+      <section id="run">
+        <h2>Your first run with friends</h2>
+        <div class="sg-panel sg-lesson">
+          <figure><a href={city.src} class="fr-zoom"><Image src={city} width={760} loading="lazy" alt="Looty Bay islands and the road bridges between them"/></a><figcaption>Pick a landmark and which end of the bridge to meet at. <a href="/map/">Open the city map →</a></figcaption></figure>
+          <div>
+            <h3>Make the first trip easy to finish</h3>
+            <p>Try one short visit as Civilians. Before leaving, each player should <a href="/tools/inventory/">check bag space</a> and choose a meeting point and an exit. “West end of the bridge” works better than “somewhere by the water.”</p>
+            <p>In a duo, let one person read the map while the other keeps track of space. In a trio, have the third player check the <a href="/guides/where-to-sell-loot/">buyer for your haul</a>. When a bag fills up, regroup before making another stop.</p>
+            <p>If someone disconnects, pause the plan. Agree whether to meet at the landmark or <a href="/guides/leave-looty-bay/">leave the city</a> and meet on the Global Map. Check the roster again after reconnecting.</p>
+          </div>
+        </div>
+      </section>
+      <section id="faq">
+        <h2>Playing with friends FAQ</h2>
+        <div class="sg-panel sg-answers">{questions.map(([q,a])=><div><h3>{q}</h3><p>{a}</p></div>)}</div>
+      </section>
+      <section id="related">
+        <h2>Plan your next trip</h2>
+        <div class="sg-related">{related.map(([name,note,href,pic])=><a href={href}><Image src={pic} width={520} alt="" loading="lazy"/><div><h3>{name} →</h3><p>{note}</p></div></a>)}</div>
+      </section>
+      <footer class="sg-credit">
+        <p>Game imagery © Kefir. Reviewed December 11, 2026. The Solo test and State access rules can change. Check the current in-game prompt before switching.</p>
+        <div class="sg-actions"><a href="https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1382-how-to-invite-a-friend-to-a-party-if-it-says-they-are-on-another-server/">Kefir server instructions ↗</a><a href="https://store.steampowered.com/news/app/4262460/view/717924069889016062">December 10 update ↗</a><a href="/sources/">Image &amp; data credits →</a></div>
+      </footer>
+    </article>
+    <dialog aria-label="Enlarged guide image"><form method="dialog"><button type="submit" autofocus>Close ×</button></form><div></div><p></p></dialog>
+  </main>
+  <script>import '../../lib/friends-guide-client';</script>
+</BaseLayout>

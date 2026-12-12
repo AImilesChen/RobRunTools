@@ -1,6 +1,20 @@
 {
   "articles": [
     {
+      "slug": "how-to-play-with-friends",
+      "href": "/guides/how-to-play-with-friends/",
+      "title": "How to Join Friends in ROB RUN",
+      "category": "start",
+      "also": "servers",
+      "summary": "Match State IDs, invite a Steam friend or search by UID, then enter Looty Bay together. Fix party invites and check the cost of switching servers.",
+      "keywords": "play with friends co-op coop multiplayer join team party size cross server different servers invite not working change server State ID Steam player UID",
+      "art": [
+        "partyScene"
+      ],
+      "reviewedAt": "2026-12-11",
+      "minutes": 9
+    },
+    {
       "slug": "shipments",
       "href": "/guides/shipments/",
       "title": "ROB RUN Shipments Guide: What to Unlock First",

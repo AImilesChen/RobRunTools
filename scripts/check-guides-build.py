@@ -101,6 +101,16 @@ for route in routes:
             assert section['id'] in page.ids
         words = len(re.sub('<[^>]+>', ' ', ' '.join(s['body'] for s in guide['sections'])).split())
         assert words >= 100, (route, words)
+    elif route == '/guides/how-to-play-with-friends/':
+        entry = next(g for g in catalog['articles'] if g['href'] == route)
+        schema = next(s for s in page.schemas if s['@type'] == 'Article')
+        assert schema['dateModified'] == entry['reviewedAt']
+        assert all(file_for(urlsplit(image).path).is_file() for image in schema['image'])
+        assert {'setup','state','invite','steam','uid','joined','change','city','size','fix','run','faq','related','fr-check'} <= set(page.ids)
+        assert all('issue-' + str(i) in page.ids for i in range(10))
+        assert {'/map/prison/#prison-exits', '/servers/#find-server', '/tools/inventory/', '/map/', '/guides/server-lifetime-and-wipe/'} <= set(page.links)
+        for parent in ('/guides/', '/servers/', '/map/prison/', '/guides/beginner-guide/', '/guides/server-lifetime-and-wipe/', '/faq/'):
+            assert any(urlsplit(link).path == route for link in Page(file_for(parent).read_text(encoding='utf-8')).links), parent
     elif route == '/guides/shipments/':
         entry = next(g for g in catalog['articles'] if g['href'] == route)
         schema = next(s for s in page.schemas if s['@type'] == 'Article')

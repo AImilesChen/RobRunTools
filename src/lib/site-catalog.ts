@@ -16,7 +16,7 @@ export const tools = [
 ];
 
 export const guides = [
-  ...guideCatalog.articles.map(guide => ({href: guide.href, name: guide.title, text: guide.summary, tag: guideCatalog.categories.find(c=>c.id===guide.category)!.label.toUpperCase(), keywords: guide.slug.replaceAll('-',' ') + ' ' + guide.category + (guide.slug==='error-codes'?' E0403 E-0403 EAC Steam':'')})),
+  ...guideCatalog.articles.map(guide => ({href: guide.href, name: guide.title, text: guide.summary, tag: guideCatalog.categories.find(c=>c.id===guide.category)!.label.toUpperCase(), keywords: guide.slug.replaceAll('-',' ') + ' ' + guide.category + ' ' + (guide.keywords ?? '') + (guide.slug==='error-codes'?' E0403 E-0403 EAC Steam':'')})),
   { href: '/faq', name: 'Frequently Asked Questions', text: 'Find answers about the game, site and available data.', tag: 'BASICS', keywords: 'faq help common questions' },
   { href: '/glossary', name: 'Glossary', text: 'Look up terms you may see in the game or its guides.', tag: 'REFERENCE', keywords: 'definitions terminology fence federal raid notoriety' },
 ];

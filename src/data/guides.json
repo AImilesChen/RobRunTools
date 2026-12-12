@@ -747,7 +747,7 @@
         {
           "id": "calculate-the-remainder",
           "title": "Calculate the remainder",
-          "body": "<p>Under the current seven-day rule, subtract elapsed lifetime from seven days. For example, 5 days 6 hours 30 minutes elapsed leaves 1 day 17 hours 30 minutes at the reading time.</p><p>Source lists can be delayed. If the public estimate differs from the game, use the more recent in-game reading. Our timer stops when the estimated date arrives rather than automatically starting a new week.</p>"
+          "body": "<p>Under the current seven-day rule, subtract elapsed lifetime from seven days. For example, 5 days 6 hours 30 minutes elapsed leaves 1 day 17 hours 30 minutes at the reading time.</p><p>Source lists can be delayed. If the public estimate differs from the game, use the more recent in-game reading. Our timer stops when the estimated date arrives rather than automatically starting a new week.</p><p>Starting again with a friend? <a href=\"/guides/how-to-play-with-friends/#state\">Choose the same State before either player confirms</a>.</p>"
         },
         {
           "id": "know-the-reset",

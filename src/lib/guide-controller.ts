@@ -14,7 +14,7 @@ if (hub) {
   const normal = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   function render() {
     const terms = normal(input.value).split(/\s+/).filter(Boolean);
-    const matches = rows.filter(row => (category === 'all' || row.dataset.guideCategory === category) && terms.every(term => normal(row.dataset.guideSearch || '').includes(term)));
+    const matches = rows.filter(row => (category === 'all' || row.dataset.guideCategory?.split(' ').includes(category)) && terms.every(term => normal(row.dataset.guideSearch || '').includes(term)));
     matches.sort((a,b) => sort.value === 'title' ? a.querySelector('h3')!.textContent!.localeCompare(b.querySelector('h3')!.textContent!) : (sort.value === 'recent' ? (b.dataset.guideUpdated || '').localeCompare(a.dataset.guideUpdated || '') : 0) || Number(a.dataset.guideOrder) - Number(b.dataset.guideOrder));
     const pages = Math.ceil(matches.length / 6);
     page = Math.min(page, Math.max(1, pages));

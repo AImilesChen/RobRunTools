@@ -1,0 +1,19 @@
+{
+  "checked": "2026-12-11",
+  "copyright": "Game imagery © Kefir",
+  "sourcePage": "https://rob-run.pro/guides/play-with-friends/",
+  "captures": [
+    {
+      "file": "party-friends.webp",
+      "source": "https://rob-run.pro/media/gameplay/party-friends.webp"
+    },
+    {
+      "file": "party-joined.webp",
+      "source": "https://rob-run.pro/media/gameplay/party-joined.webp"
+    },
+    {
+      "file": "party-id-error.webp",
+      "source": "https://rob-run.pro/media/gameplay/party-id-error.webp"
+    }
+  ]
+}

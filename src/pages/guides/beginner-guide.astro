@@ -200,7 +200,7 @@ const stepNumber = (index: number) => String(index + 1).padStart(2, '0');
                   <span class="beginner-step-number" aria-hidden="true">{stepNumber(index)}</span>
                   <div class="beginner-step-copy">
                     <h3 id={`${step.id}-title`}>{step.title}</h3>
-                    {index === 0 && <p>Follow the tutorial and learn the controls. The diagram shows the <a href={step.supportHref}>Tattoo Artist</a> (T) and the two recorded exits (E1 and E2).</p>}
+                    {index === 0 && <p>Follow the tutorial and learn the controls. The diagram shows the <a href={step.supportHref}>Tattoo Artist</a> (T) and the two recorded exits (E1 and E2). Playing with a friend? <a href="/guides/how-to-play-with-friends/#state">Compare State IDs before you leave</a>.</p>}
                     {index === 1 && <p>Explore the city as a Civilian. Learn how the districts connect and find a <a href={step.supportHref}>Parking Terminal</a> before your first run.</p>}
                     {index === 2 && <p>Pick one <a href={step.supportHref}>location</a>, check its recorded points and choose an exit. Check whether your gear and expected loot fit in your bag.</p>}
                     {index === 3 && <><p>Take valuables to a Fence and cargo to a cargo buyer. You can <a href={step.supportHref}>estimate your sale</a> before you go.</p><p class="beginner-caution">Take the cash from the counter before leaving.</p></>}
