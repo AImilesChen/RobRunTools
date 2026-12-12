@@ -101,6 +101,17 @@ for route in routes:
             assert section['id'] in page.ids
         words = len(re.sub('<[^>]+>', ' ', ' '.join(s['body'] for s in guide['sections'])).split())
         assert words >= 100, (route, words)
+    elif route == '/guides/shipments/':
+        entry = next(g for g in catalog['articles'] if g['href'] == route)
+        schema = next(s for s in page.schemas if s['@type'] == 'Article')
+        assert schema['dateModified'] == entry['reviewedAt']
+        assert all(file_for(urlsplit(image).path).is_file() for image in schema['image'])
+        assert {'first','how','budget','routes','solo','van','base','cost','later','locked','planner','faq','related'} <= set(page.ids)
+        assert all('/research/?route=' + key in page.links for key in ('solo','van','bench','table'))
+        assert all('/research/?unlock=' + key in page.links for key in ('backpack_2','plot_sale_1','longhorn_van','collection_table','cargo_exchange_workbench_1'))
+        assert all(v in html for v in ('$251,200','$190,000','$170,000','48 → 54 item cells'))
+        for parent in ('/guides/', '/research/', '/guides/first-vehicle/', '/guides/collection-table/', '/guides/first-base/'):
+            assert any(urlsplit(link).path == route for link in Page(file_for(parent).read_text(encoding='utf-8')).links), parent
     elif route == '/guides/first-vehicle/':
         entry = next(g for g in catalog['articles'] if g['href'] == route)
         schema = next(s for s in page.schemas if s['@type'] == 'Article')

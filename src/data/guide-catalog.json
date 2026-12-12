@@ -1,6 +1,16 @@
 {
   "articles": [
     {
+      "slug": "shipments",
+      "href": "/guides/shipments/",
+      "title": "ROB RUN Shipments Guide: What to Unlock First",
+      "category": "start",
+      "summary": "Pick your first Tier 1 unlock, budget for research and purchases, and load a solo, vehicle or base route into the research tree.",
+      "art": ["researchScene"],
+      "reviewedAt": "2026-12-11",
+      "minutes": 11
+    },
+    {
       "slug": "collection-table",
       "href": "/guides/collection-table/",
       "title": "ROB RUN Collection Table Guide: Which Loot Should You Keep?",

@@ -5,6 +5,7 @@ import {
   layoutShipmentGraph, readShipmentPlan, shipmentClosure, shipmentPlan, shipmentStorageKey,
 } from '../lib/shipment-model.mjs';
 import { productionLink } from '../lib/production';
+import { shipmentRoutes } from '../lib/shipment-routes';
 import type { ShipmentNode } from '../lib/shipments';
 
 type Selection = { goals: string[]; unlocked: string[] };
@@ -262,6 +263,7 @@ export default function ShipmentPlanner({ nodes, branches }: { nodes: ShipmentNo
   const model = useMemo(() => createShipmentModel(nodes), [nodes]);
   const [state, setState] = useState<State>({ version: 1, draft: example, saved: null });
   const [isExample, setIsExample] = useState(true);
+  const [guideRoute, setGuideRoute] = useState('');
   const [branch, setBranch] = useState(branches.find(item => item.id === 'production')?.name ?? branches[0].name);
   const [view, setView] = useState<'tree' | 'list' | null>(null);
   const [mobile, setMobile] = useState(false);
@@ -309,11 +311,32 @@ export default function ShipmentPlanner({ nodes, branches }: { nodes: ShipmentNo
   }, [model]);
 
   useEffect(() => {
-    const requested = new URLSearchParams(location.search).get('unlock');
-    const target = requested && model.byId.get(requested);
-    if (target) {
+    const params = new URLSearchParams(location.search);
+    const route = shipmentRoutes.find(item => item.slug === params.get('route'));
+    if (route && route.goals.every(id => model.byId.has(id))) {
+      // Preview in memory. Never write to storage on navigation, or mix in demo goals.
+      setState(current => {
+        const draft = current.draft === example ? emptyShipmentSelection() : current.draft;
+        return {...current, draft:{...draft, goals:[...new Set([...draft.goals, ...route.goals])]}};
+      });
+      setIsExample(false);
+      setGuideRoute(route.name);
+      const target = model.byId.get(route.goals[route.goals.length - 1]);
       setBranch(target.branch);
       setSelected(target.id);
+      setActiveMobileNode(target.id);
+      setOnlyPlan(true);
+      return;
+    }
+    const requested = params.get('unlock');
+    const target = requested && model.byId.get(requested);
+    if (target) {
+      // A linked item should not inherit the sample production costs.
+      setState(current => current.draft === example ? {...current, draft:emptyShipmentSelection()} : current);
+      setIsExample(false);
+      setBranch(target.branch);
+      setSelected(target.id);
+      setActiveMobileNode(target.id);
       setOnlyPlan(false);
     }
   }, [model]);
@@ -340,6 +363,12 @@ export default function ShipmentPlanner({ nodes, branches }: { nodes: ShipmentNo
   }, [selected, branch, effectiveView]);
 
   function store(next: State, label = '', persist = !isExample) {
+    if (guideRoute) {
+      setGuideRoute('');
+      const url = new URL(location.href);
+      url.searchParams.delete('route');
+      history.replaceState(history.state, '', url);
+    }
     setState(next);
     setClipboardFallback('');
     if (!persist) { setFeedback(label); return; }
@@ -438,6 +467,10 @@ export default function ShipmentPlanner({ nodes, branches }: { nodes: ShipmentNo
   const activeBranch = branches.find(item => item.name === branch);
 
   return <>
+    {guideRoute && <div className="shipment-guide-route" role="status">
+      <strong>{guideRoute}</strong> · Preview with your current goals. Edits update your draft. Choose Save plan to replace your saved plan.
+      {' '}<a href="/research/">Exit preview</a>
+    </div>}
     <div id="research-workspace" className="shipment-workspace" ref={workspace}>
       <aside className="shipment-navigation" aria-label="Find shipments">
         <h2 className="shipment-heading">Find an unlock</h2>

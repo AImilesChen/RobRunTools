@@ -1,0 +1,260 @@
+---
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { guideCatalog } from '../../lib/guides';
+import { gameScenes } from '../../lib/game-scenes';
+import { canonicalUrl } from '../../lib/site-release.mjs';
+import { shipmentSnapshot, shipmentTree } from '../../lib/shipments';
+import { shipmentPlan } from '../../lib/shipment-model.mjs';
+import { shipmentRoutes } from '../../lib/shipment-routes';
+import { toolData, itemById } from '../../lib/tool-data';
+import { exampleVehicle, vehicleTotals, vehicleTrunks } from '../../lib/vehicle-budget.mjs';
+import { recipes } from '../../lib/production';
+import hero from '../../../assets/game-scenes/shipments-hero.webp';
+import nodeShot from '../../../assets/shipments-guide/node.webp';
+import treeShot from '../../../assets/shipments-guide/tree.webp';
+import planShot from '../../../assets/shipments-guide/plan.webp';
+import workshop from '../../../assets/game-scenes/production-workshop.webp';
+import tableScene from '../../../assets/item-icons/collection_table.webp';
+import '../../styles/shipments-guide.css';
+
+const guide = guideCatalog.find(g=>g.slug==='shipments')!;
+const title = guide.title;
+const description = 'Learn what to unlock first in ROB RUN Shipments. Compare early research costs, plan Tier 1 upgrades and pick a path for solo runs, vehicles or a base.';
+const canonical = canonicalUrl(guide.href);
+const shareImage = (await getImage({src:hero,width:1200})).src;
+const article = {'@context':'https://schema.org','@type':'Article',headline:title,description,dateModified:guide.reviewedAt,mainEntityOfPage:canonical,image:[new URL(shareImage,canonical).href],inLanguage:'en'};
+const crumbs = {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[['Home','/'],['Guides','/guides/'],['Shipments',guide.href]].map(([name,path],i)=>({'@type':'ListItem',name,position:i+1,item:canonicalUrl(path)}))};
+const cash = (n:number)=>'$'+n.toLocaleString('en-US');
+const nodeUrl = (id:string)=>'/research/?unlock='+id;
+function entry(id:string){
+  const item = itemById.get(id);
+  const node = shipmentTree.byId.get(id);
+  if(!item?.art || item.buyPrice==null || !node || node.cost==null) throw new Error('Missing guide data for '+id);
+  return {id, name:node.name, art:item.art, price:item.buyPrice, fee:node.cost as number, tier:node.tier, years:node.years, parents:node.prerequisites as string[],url:nodeUrl(id)};
+}
+type PickItem = ReturnType<typeof entry>;
+function budget(...items:PickItem[]){
+  const plan=shipmentPlan({goals:items.map(i=>i.id),unlocked:[]},shipmentTree);
+  if(plan.unknownCost) throw new Error('Incomplete research budget');
+  const buy=items.reduce((n,i)=>n+i.price,0);
+  return {study:plan.knownCost,buy,total:buy+plan.knownCost};
+}
+const [bag,epic,plot,table,bench,van,trunk,large,spacious,alarm]=['backpack_2','backpack_3','plot_sale_1','collection_table','cargo_exchange_workbench_1','longhorn_van','car_inventory_1','car_inventory_2','car_inventory_3','location_alarm_1'].map(entry);
+const premium=recipes.find(r=>r.id==='premium')!;
+const rows=itemById.get(bag.id)!.inventoryLines;
+const build=exampleVehicle();
+const fitted=vehicleTotals(build,itemById);
+const stock=vehicleTrunks.longhorn_van;
+const buildUrl='/tools/vehicle-calculator/?build='+encodeURIComponent(JSON.stringify(build));
+const vanBudget=budget(van,trunk);
+const route=(slug:typeof shipmentRoutes[number]['slug'])=>'/research/?route='+slug;
+const picks=[
+  {item:bag,id:'solo',tag:'Solo looting',why:'You keep leaving valuables behind because your inventory fills up. Start with two extra rows.'},
+  {item:van,id:'van',tag:'Vehicle & cargo',why:'You have an eligible plot and need room for more crates than a rental can carry.'},
+  {item:bench,id:'base',tag:'Base production',why:'You have a free cargo-bench slot and a source of Contraband Cargo. Set aside cash for a crate.'},
+];
+const budgets=[
+  {items:[bag],label:'Sports Bag',note:'Uncommon · two extra rows',href:bag.url},
+  {items:[table],label:'Collection Table',note:'Existing base · free furniture slot',href:table.url},
+  {items:[bench],label:'Contraband Workbench',note:'Existing base · crate extra',href:bench.url},
+  {items:[plot],label:'Level 1 Land Plot Title',note:'Check the rental sign first',href:plot.url},
+  {items:[plot,table],label:'Title + Collection Table',note:'New plot · bring your own loot',href:route('table')},
+  {items:[plot,bench],label:'Title + Contraband Workbench',note:'New plot · crate extra',href:route('bench')},
+  {items:[van],label:'Stock Longhorn Van',note:'House or garage already in place',href:van.url},
+  {items:[van,trunk],label:'Van + Trunk Bags',note:'One basic module · property extra',href:route('van')},
+].map(row=>({...row,...budget(...row.items)})).sort((a,b)=>a.total-b.total);
+const paths=[
+  {id:'solo',heading:'Solo runs with a full bag',steps:[bag,plot,table]},
+  {id:'van',heading:'A van for regular cargo runs',steps:[van,trunk,large,spacious]},
+  {id:'base',heading:'Your first production setup',steps:[plot,bench]},
+];
+const later=[
+  [epic,'A bigger Sports Bag','Move up when you can access Tier '+epic.tier+' and routinely leave valuable items behind. The extra space won’t help if you run out of time with half a bag empty.'],
+  [large,'Higher trunk upgrades','Try a basic module first. If you regularly fill all the cargo slots while ordinary cells sit empty, check Cargo Rack compatibility before buying another bag.'],
+  [entry('storage_1'),'A Small Safe','Check what you actually bring home. Clear items you intend to sell and measure what still needs space before researching furniture.'],
+  [entry('cargo_exchange_workbench_speedup_upgrade_1'),'A Label Printer','Time a batch on your existing bench. If the slot sits empty while you look for inputs, faster processing won’t solve the delay.'],
+  [entry('collection_upgrade_1'),'Additional Collection','Finish a Basic order and sell its crate first. Extra orders pay off only if you can gather the required items and transport the finished crates.']
+] as const;
+const faq=[
+  ['What should I unlock first in ROB RUN?', 'For a first solo run with limited space, pick the Uncommon Sports Bag. Already wearing a good bag? Keep the cash until you can name the next thing you need to carry, store or process.'],
+  ['How do I open Shipments?', 'Press H or use the side menu in the desert, at Lenny’s Motel or in Looty Bay. If you see prices and a shopping basket, you’re looking at the market. Return to Shipments to check the study fee.'],
+  ['Which Tier 1 Shipments are worth it?', 'The Collection Table suits a player bringing home set items. The Contraband Workbench suits someone with access to crates. The Longhorn Van makes sense once the rental limits your hauls and you have a suitable property. Choose one of those jobs first.'],
+  ['Do I need a base for every unlock?', 'No. The Uncommon Sports Bag has no district requirement in the reference tree. For items with a district requirement, check the level of the settlement where you have a base. Purchasing and placing a facility can have additional requirements.'],
+  ['Does research put an item in my bag?', 'No. Once the study is complete, open the appropriate shop and buy a copy. A replacement costs its purchase price again. Check the unlocked state before budgeting a second study fee.'],
+  ['How much does it cost to unlock the Longhorn Van?', 'Research alone costs '+cash(van.fee)+'. Buying one adds '+cash(van.price)+', for '+cash(budget(van).total)+' before property and upgrades. If you have already researched it, budget only for the purchase.'],
+  ['Should I unlock a vehicle or a base first?', 'If you have no property, work toward a qualifying plot first. For a single trip, use a Parking Terminal to rent a car for free when you have no active vehicle. Save up for ownership while you use the rental.'],
+  ['Why is a Shipment locked when I have enough money?', 'Check each earlier node, the district level and any jail-time requirement. Two entries with the same name can have different rarities. Select the exact node and follow its incoming line back to the first unmet condition.'],
+  ['Do Shipments reset after a Federal Raid?', 'Players report that researched unlocks return to their starting state. Kefir confirms that accumulated jail time carries over and that property and cash reset every seven days. Its wipe FAQ does not list individual research nodes. Recheck Shipments in your new State before reusing a saved plan.'],
+  ['What if I only play solo for a few hours?', 'Pick something you can buy and use this session. If your State is near its Federal Raid, compare the time left with the trip to the seller, the processing time and the trip to the buyer. Skip a new facility if you cannot finish that loop.']
+];
+const related=[
+  ['Shipment Research Tree','Check prerequisites and remaining fees.','/research/',gameScenes.research.image],
+  ['First Vehicle Guide','Find a rental or buy your first van.','/guides/first-vehicle/',gameScenes.garage.image],
+  ['First Base Guide','Rent a plot and place your first bench.','/guides/first-base/',gameScenes.base.image],
+  ['Collection Table Guide','Pack a complete order and sell the crate.','/guides/collection-table/',tableScene],
+  ['Vehicle Calculator','Price a van with one basic module.',buildUrl,'/vehicle-illustrations/van-detail.webp'],
+  ['Production Planner','Check materials for the first batch.','/production/?example=first-batch',workshop]
+] as const;
+---
+<BaseLayout {title} {description} {shareImage} shareImageAlt="Blueprints on a workshop bench" pageType="article" fullFooter>
+  <script type="application/ld+json" set:html={JSON.stringify(article)} />
+  <script type="application/ld+json" set:html={JSON.stringify(crumbs)} />
+  <main class="container sg">
+    <nav class="guide-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / <span aria-current="page">Shipments</span></nav>
+    <article>
+      <header class="sg-hero">
+        <Image src={hero} alt="" width={1550} fetchpriority="high"/>
+        <div>
+          <small>Beginner guide &nbsp; / &nbsp; Tier 1 progression</small>
+          <h1>ROB RUN Shipments Guide <em>What to unlock first</em></h1>
+          <p>Keep leaving loot behind? Start with the <strong>Uncommon Sports Bag</strong>. Allow {cash(bag.fee)} to research it and {cash(bag.price)} to buy one. If you already have room, save for a plot or a vehicle.</p>
+          <div class="sg-actions"><a class="btn" href="#how">First unlock ↓</a><a class="btn btn-dark" href="#routes">Compare routes ↓</a><a href="/research/">Open research tree →</a></div>
+          <span>Reviewed <time datetime={guide.reviewedAt}>Dec 11, 2026</time> · Build {toolData.build} prices · {guide.minutes} min read</span>
+        </div>
+      </header>
+      <nav class="sg-nav" aria-label="On this page">{[['first','First picks'],['how','How to unlock'],['budget','Budget'],['routes','Routes'],['cost','Van costs'],['later','What to skip'],['locked','Locked items'],['planner','Planner'],['faq','FAQ']].map(([id,label])=><a href={'#'+id}>{label}</a>)}</nav>
+      <section id="first">
+        <h2>What should you unlock first?</h2>
+        <div class="sg-picks">{picks.map(({item,id,tag,why})=><a class={'sg-pick sg-'+id} href={'#'+id}>
+          <small>{tag} <b>↘</b></small>
+          <img src={id==='van'?'/vehicle-illustrations/longhorn_van.webp':item.art} alt="" width="260" height="130"/>
+          <h3>{item.name}</h3><p>{why}</p>
+          <dl><div><dt>Research</dt><dd>{cash(item.fee)}</dd></div><div><dt>Buy one</dt><dd>{cash(item.price)}</dd></div></dl>
+          <div class="sg-sum"><strong>{cash(budget(item).total)}</strong><span>View route →</span></div>
+        </a>)}</div>
+        <p>Choose the problem you had on your last trip. If the van still had room when you left, hold off on trunk upgrades. If you got home with parts of three different sets, see whether you have a complete order before buying a Collection Table.</p>
+      </section>
+      <section id="how">
+        <h2>How to unlock your first Sports Bag</h2>
+        <p>Start at <a href="/map/motel/">Lenny’s Motel</a> after the introduction. You can do this without a plot. Bring <strong>{cash(budget(bag).total)} in game cash</strong> for the study and one bag at the reference price. If you only have {cash(bag.fee)}, you can finish the research now and <a href="/guides/where-to-sell-loot/">sell loot</a> to pay for the bag later.</p>
+        <div class="sg-panel sg-lesson">
+          <figure><a href={gameScenes.research.image.src}><Image src={gameScenes.research.image} alt={gameScenes.research.alt} width={900} loading="lazy"/></a><figcaption>Game research overview · Follow a branch to the item you want. Select the image to enlarge.</figcaption></figure>
+          <div><h3>01 &nbsp; Open Shipments in the game</h3><p>Press <kbd>H</kbd> on PC or choose <strong>Shipments</strong> from the side menu. You can also open it in the desert or Looty Bay. If you see a shopping cart, leave the market and open Shipments first.</p>
+          <h3>02 &nbsp; Select Gear → Sports Bag</h3><p>Choose the <strong>Uncommon</strong> entry with {rows} extra rows. It has no earlier study, district or jail-time requirement. If the panel asks for another bag first, follow the line back to the starting bag. If it’s already unlocked, skip to step 4.</p></div>
+        </div>
+        <div class="sg-panel sg-lesson">
+          <figure><a href={gameScenes.blackMarket.image.src}><Image src={gameScenes.blackMarket.image} alt={gameScenes.blackMarket.alt} width={900} loading="lazy"/></a><figcaption>Black Market · The shop is on the left. Check your bag and equipped items on the right.</figcaption></figure>
+          <div><h3>03 &nbsp; Confirm the {cash(bag.fee)} study</h3><p>Check the name and fee on the selected node, then confirm the research in game. Reopen the same node and check that it shows as unlocked. An empty bag slot is normal at this point. The fee gives you access to the shop item.</p>
+          <h3>04 &nbsp; Buy and equip one copy</h3><p>In the motel saloon, talk to <strong>Lenny</strong> and choose <strong>Black Market → Gear</strong>. If you already have a base, you can use its Trade Laptop. Match the rarity, check the offer and buy one bag. Open your inventory and equip it in the bag slot.</p></div>
+        </div>
+        <div class="sg-panel sg-choice">
+          <img src={bag.art} width="120" height="92" alt="Uncommon Sports Bag" loading="lazy"/>
+          <div><h4>Did it work?</h4><p>Starting with no bag equipped, you should now see <strong>{rows} more rows ({rows*6} extra cells)</strong>. If the bag is still in the grid, move it into the equipment slot. If the shop entry stays locked, <a href="#locked">check the node requirements</a>.</p>
+          <p>To record your progress here, open the solo plan and choose <strong>Mark unlocked</strong>. This updates your checklist only. You still need to do the research in the game.</p>
+          <div class="sg-actions"><a class="btn" href={route('solo')}>Open solo plan →</a><a href="#planner">How to save progress ↓</a></div></div>
+        </div>
+        <nav class="sg-branches" aria-label="Browse research branches">{shipmentSnapshot.branches.map(b=><a href={'/research/#shipment-'+b.id}><span style={'mask-image:url(/research-art/'+b.id+'.png)'}></span>{b.name}</a>)}</nav>
+      </section>
+      <section id="budget">
+        <h2>Best early Shipments by budget</h2>
+        <p>Each row starts with no completed research and buys one of each item named. Pick a single row. If you have a plot already, use a facility-only row so you don’t pay for a title twice. The shop column uses reference purchase prices. Check the offer at your own vendor before paying.</p>
+        <div class="sg-panel">
+          <table aria-label="Research fees, purchases and total cash for independent starter setups">
+            <thead><tr><th>Goal</th><th>Research</th><th>Buy</th><th>Cash needed</th></tr></thead>
+            <tbody>{budgets.map(row=><tr><th scope="row"><a href={row.href}><img loading="lazy" src={row.items.at(-1)!.art} alt="" width="68" height="54"/><span>{row.label} ↗<small>{row.note}</small></span></a></th><td data-label="Research">{cash(row.study)}</td><td data-label="Buy">{cash(row.buy)}</td><td data-label="Total">{cash(row.total)}</td></tr>)}</tbody>
+          </table>
+          <aside><strong>Have {cash(van.fee)} in cash?</strong> You can study the Van, but you’ll still need {cash(van.price)} for the keys. With a ready base, the same cash covers a Contraband Workbench and leaves {cash(van.fee-budget(bench).total)}. Ask the cargo seller for a quote before assuming that covers your first crate.</aside>
+        </div>
+      </section>
+      <section id="routes">
+        <h2>Choose your Shipment progression path</h2>
+        <p>Read each route from its first item. A solid line means the next study requires the previous one. A dotted line marks a suggested purchase order. The amounts along each path are individual research fees.</p>
+        <div class="sg-key"><span>Required research</span><span>Suggested next step</span></div>
+        {paths.map(({id,heading,steps},index)=><section id={id} class={'sg-path sg-panel sg-'+id}>
+          <h3><em>0{index+1}</em> {heading}</h3>
+          <ol class="sg-steps">{steps.map((s,i)=><li class:list={{'sg-required':i>0&&s.parents.includes(steps[i-1].id)}}>
+            <a href={s.url}><img loading="lazy" src={s.art} width="100" height="80" alt=""/><div><strong>{s.name}</strong><small>{s.tier?'District '+s.tier:'No district gate'} · {cash(s.fee)}</small></div></a>
+          </li>)}</ol>
+          {id==='solo'&&<>
+            <p><strong>Buy space first if you can fill it.</strong> The Uncommon Sports Bag adds {rows} rows of six cells each. That’s {rows*6} extra cells for ordinary items. Check a shape in the <a href="/tools/inventory/">inventory planner</a> before counting on all of that space. A long item can still be awkward to fit if the free cells are scattered.</p>
+            <p>On the next trip, notice what you left behind. If a crate was the problem, even a larger backpack won’t give you a vehicle cargo slot. If you keep bringing home set pieces and have nowhere to store them, look at the <a href="/guides/first-base/#plot">Level 1 plot route</a>. Once you have a base, a Collection Table can turn matching items into a crate.</p>
+            <p><strong>Stop after the bag</strong> if you mostly sell loose loot. The plot and table are optional. The solo plan below loads only the first bag, so your research total stays at {cash(bag.fee)}.</p>
+            <div class="sg-actions"><a class="btn" href={route('solo')}>Load solo plan →</a><a href="/guides/gear-and-bags/">Choose gear for your next trip →</a></div>
+          </>}
+          {id==='van'&&<>
+            <p><strong>Check the property first.</strong> You need a plot with a house or garage to buy a personal vehicle. If you have no active vehicle and just need a ride, request a free rental at a <a href="/map/#types=s-parking&tab=points">Parking Terminal</a>. Try one trip and count what didn’t fit.</p>
+            <p>Under Vehicles, research the Longhorn Van and buy it from your base laptop. Check the trunk before buying parts. The stock Van holds {stock.rows*6} ordinary item cells and {stock.cargo} separate cargo slots. A basic Trunk Bags module takes the grid to {fitted.rows*6} cells. It leaves the cargo count at {fitted.cargo}.</p>
+            <p>At Tier 1, stop at the basic bag. The next two studies require districts {large.tier} and {spacious.tier}. If you need an extra crate slot, look at the <a href={nodeUrl('car_cargo_1')}>Cargo Rack path</a>. That branch goes through the Longhorn Titan, even when you want a rack for the Van.</p>
+            <div class="sg-actions"><a class="btn" href={route('van')}>Load Van + basic bag →</a><a href="#cost">See the full purchase cost ↓</a></div>
+          </>}
+          {id==='base'&&<>
+            <p><strong>Start at the rental sign.</strong> Look for a vacant plot in a settlement with an owner. Open Rent and read Conditions. If the sign asks for a Level 1 Land Plot Title, research that entry in Documents. At Lenny’s Motel, buy the title under Black Market → Construction. Return with the document and confirm the sign reads <strong>1/1</strong> before renting.</p>
+            <p>Once you have a Trailer, pick the facility that matches what you bring home. Both are in the Furnishings branch of the planner. The title pays for access to your plot in this example. Neither facility has it as a required earlier research node.</p>
+            <div class="sg-choice">
+              <img src={bench.art} loading="lazy" alt="" width="125" height="105"/>
+              <div><h4>Buying crates · Contraband Workbench</h4><p>Buy the boxed bench under Construction. Inside the Trailer, open the Planning Board, choose Modification and put the box in a cargo-bench position. Take a quote from the cargo seller near Lenny’s garage. A standard batch uses one Contraband Cargo crate and takes about {premium.minutes} minutes to produce one Premium Cargo. Leave enough time to pick it up.</p>
+              <div class="sg-actions"><a class="btn" href={route('bench')}>Load title + workbench →</a><a href="/guides/first-base/#first-batch">Finish your first batch →</a></div></div>
+            </div>
+            <div class="sg-choice">
+              <img src={table.art} loading="lazy" alt="" width="125" height="105"/>
+              <div><h4>Keeping set pieces · Collection Table</h4><p>Buy the table under Construction → Furniture. At the outdoor Plot Plan, place it in an open Furniture slot. Inspect your first Basic order and compare the exact names and quantities against your bag before you commit items. Once the order is complete, pack the crate and take it to a Smuggler.</p>
+              <div class="sg-actions"><a class="btn" href={route('table')}>Load title + table →</a><a href="/guides/collection-table/#first-crate">Follow a complete order →</a></div></div>
+            </div>
+          </>}
+        </section>)}
+      </section>
+      <section id="cost">
+        <h2>Research cost vs purchase price</h2>
+        <p>Suppose you have an eligible property and want a Longhorn Van with one basic Trunk Bags module. Start with a fresh tree. On the research screen, selecting the bag brings in the Van as its prerequisite. Count that study once, then add the two purchases.</p>
+        <div class="sg-example sg-panel">
+          <figure><img src="/vehicle-illustrations/van-garage.webp" loading="lazy" width="960" height="540" alt="Illustration of the Longhorn Van inside a garage"/>
+            <figcaption><strong>{stock.rows*6} → {fitted.rows*6} item cells</strong> · {fitted.cargo} cargo slots before and after</figcaption>
+          </figure>
+          <div><h3>Van + one basic module</h3>
+            <dl>{[[van.name+' research',van.fee],[trunk.name+' research',trunk.fee],['Buy the Van',van.price],['Buy one module',trunk.price]].map(([label,value])=><div><dt>{label}</dt><dd>{cash(Number(value))}</dd></div>)}</dl>
+            <div class="sg-sum"><span>Cash needed</span><strong>{cash(vanBudget.total)}</strong></div>
+            <div class="sg-actions"><a class="btn" href={buildUrl}>Price this build →</a><a href={route('van')}>Check research →</a></div>
+          </div>
+        </div>
+        <p><strong>Already studied the Van?</strong> Remove {cash(van.fee)} from the example and keep its purchase price if you still need to buy it. You need {cash(vanBudget.total-van.fee)}. If you also own the Van, that drops to {cash(trunk.fee+trunk.price)}. With both studies complete and the Van in your garage, only the {cash(trunk.price)} module remains.</p>
+      </section>
+      <section id="later">
+        <h2>What should you skip early?</h2>
+        <div class="sg-panel">{later.map(([item,name,reason])=><div class="sg-row"><img width="88" height="72" src={item.art} alt="" loading="lazy"/><div><h4><a href={item.url}>{name} →</a></h4><p>{reason}</p></div></div>)}</div>
+      </section>
+      <section id="locked">
+        <h2>Why can’t I unlock this Shipment?</h2>
+        <div class="sg-panel sg-fixes">
+          <figure><Image src={nodeShot} alt="Selected Trunk Bags in the Companion planner, showing the fee, Longhorn Van prerequisite and district tier" loading="lazy" width={750}/><figcaption>Companion planner · Read the selected node from top to bottom.</figcaption></figure>
+          <div>
+            <h3>Check the previous study</h3><p>Open <a href={trunk.url}>Trunk Bags</a>. The fee beside the bag is {cash(trunk.fee)}, but the Requires line names the Longhorn Van. If both are locked, allow {cash(vanBudget.study)} for research. Having enough for the last node alone won’t open the path.</p>
+            <h3>Check your district</h3><p>The <a href={epic.url}>Epic Sports Bag</a> needs the Uncommon study and a Tier {epic.tier} district. Check the settlement where your base is located. Visiting a higher-level area won’t move your base there.</p>
+          </div>
+        </div>
+        <div class="sg-panel sg-answers">
+          <div><h4>My district is high enough. Why is it still locked?</h4><p>Look for a jail-time requirement next to the study. The <a href={alarm.url}>location Alarm System</a>, for example, lists {alarm.years} jail years and an earlier Electronic Fuse study. Compare the required years with the total on your character. Saving extra cash alone won’t clear that condition.</p></div>
+          <div><h4>The item says unlocked, but I can’t find it</h4><p>Check the shop category and the exact name. The Cargo Workbench and Contraband Workbench have different jobs. To make Premium Cargo, look for the one with <strong>Contraband</strong> in its name. Check your bag for a boxed copy after purchase.</p></div>
+          <div><h4>I bought it. Why won’t it fit?</h4><p>Match the box to the slot. The Collection Table uses a Furniture position. The Contraband Workbench needs a cargo-bench position. If the right slot is already occupied, inspect the layout in <a href="/base-building/">Base Building</a> before buying a second copy.</p></div>
+        </div>
+      </section>
+      <section id="planner">
+        <h2>How to use the Shipment Research Tree</h2>
+        <p>Try the Van example below. A route link opens a preview alongside your existing goals. Your saved plan stays intact unless you choose <strong>Save plan</strong>. To leave without changing your draft, choose <strong>Exit preview</strong> before editing.</p>
+        <div class="sg-panel sg-walk">
+          <figure><Image src={treeShot} width={650} loading="lazy" alt="Vehicles path from Longhorn Van to the selected Trunk Bags goal"/></figure>
+          <figure><Image src={planShot} width={345} loading="lazy" alt="My plan shows one goal, two studies and their combined research fees"/></figure>
+          <ol>
+            <li><h4>Find a goal</h4><p><a href={route('van')}>Load the Van example</a> to start with Trunk Bags selected. For a manual plan, open the tree and choose Start my plan if the sample is showing. Search for Trunk Bags, select the basic entry and choose Add to plan.</p></li>
+            <li><h4>Read the unlock order</h4><p>Open My plan on a phone. The Van appears before the bag even if the bag is your only goal. On an empty plan you should see {cash(vanBudget.study)} for the two studies. Other goals can raise that total.</p></li>
+            <li><h4>Subtract completed research</h4><p>Select Longhorn Van and choose Mark unlocked if you studied it in game. That leaves {cash(trunk.fee)} for the bag alone. If you marked the wrong item, select it again and choose Unmark unlocked.</p></li>
+            <li><h4>Save it on this device</h4><p>Edits update your working draft. Save plan keeps a copy in this browser. Use Copy summary to take the list with you. The planner has no connection to your game account, so update your checks when you change State.</p></li>
+          </ol>
+        </div>
+      </section>
+      <section id="faq">
+        <h2>ROB RUN Shipments FAQ</h2>
+        <div class="sg-panel sg-answers">{faq.map(([q,a])=><div><h3>{q}</h3><p>{a}</p></div>)}</div>
+        <p>Check your <a href="/servers/">State’s estimated Federal Raid time</a> before starting a long project. For the reset rules, see the <a href="/guides/server-lifetime-and-wipe/">server lifetime guide</a>.</p>
+      </section>
+      <section id="related">
+        <h2>Related guides & tools</h2>
+        <div class="sg-related">{related.map(([name,note,href,pic])=><a href={href}>{typeof pic==='string' ? <img src={pic} alt="" loading="lazy" width="540" height="235"/> : <Image src={pic} alt="" width={540} loading="lazy"/>}<div><h3>{name} →</h3><p>{note}</p></div></a>)}</div>
+      </section>
+      <footer class="sg-credit">
+        <p>Game imagery © Kefir. Research records checked {shipmentSnapshot.reviewedOn} · Purchase references from build {toolData.build}. Route choices are editorial recommendations. Confirm current fees and availability in game.</p>
+        <div class="sg-actions"><a href="https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1365-how-do-i-unlock-new-goods/?p=web">Kefir · Unlocking goods ↗</a><a href="https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1358-how-do-i-get-and-upgrade-my-own-car/?p=web">Vehicle requirements ↗</a><a href="https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1346-what-is-the-federal-raid-wipe/">Federal Raid ↗</a><a href="/sources/">Data & image credits →</a></div>
+      </footer>
+    </article>
+  </main>
+</BaseLayout>

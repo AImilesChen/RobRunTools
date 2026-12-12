@@ -28,6 +28,7 @@ Map pins come from recorded locations and data snapshots. The World map is a 2D 
 ## Guides and sources
 
 - [Beginner guide for your first run](https://robrun.win/guides/beginner-guide/)
+- [Shipments guide for first unlocks, budgets and Tier 1 research routes](https://robrun.win/guides/shipments/)
 - [Guide directory](https://robrun.win/guides/)
 - [Frequently asked questions](https://robrun.win/faq/)
 - [Data sources, map references, and image credits](https://robrun.win/sources/)
