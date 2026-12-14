@@ -99,6 +99,7 @@ const active = (href: string) => path === href || path.startsWith(href + '/') ||
     <div id="page-content" tabindex="-1"><slot /></div>
 
     <footer class:list={['site-footer', { 'site-footer--home': isHome }]}>
+      <slot name="footer-content">
       <div class:list={['container', 'footer-inner', { 'footer-inner--home': fullFooter }]}>
         <div>
           <p class="foot-brand">{isHome ? <a href="/">ROB RUN COMPANION</a> : 'ROB RUN COMPANION'}</p>
@@ -128,6 +129,7 @@ const active = (href: string) => path === href || path.startsWith(href + '/') ||
           </nav>
         </div>
       </div>
+      </slot>
     </footer>
 
     {!homeGameplayPreview && <AnalyticsPreferences indexable={!noindex} />}

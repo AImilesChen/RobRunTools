@@ -101,6 +101,22 @@ for route in routes:
             assert section['id'] in page.ids
         words = len(re.sub('<[^>]+>', ' ', ' '.join(s['body'] for s in guide['sections'])).split())
         assert words >= 100, (route, words)
+    elif route == '/guides/usb-hacking-tool/':
+        assert any(s['@type'] == 'Article' for s in page.schemas)
+        assert {'versions', 'get', 'run', 'locations', 'trade', 'faq'} <= set(page.ids)
+        assert {'/items/usb_1_cumulative/', '/items/usb_1_full/',
+                '/research/?unlock=usb_1_cumulative', '/barter/?want=drill_1#exchange',
+                '/tools/sale-calculator/?add=usb_1_full&qty=1#tool-workspace'} <= set(page.links)
+        assert all('/tool-art/' + name + '.webp' in page.assets for name in
+                   ['usb_1_full', 'usb_1_cumulative', 'action_camera_2_full',
+                    'vip_key_1', 'vip_key_3', 'vip_key_4', 'vip_key_6'] +
+                   [f'room_key_{i}' for i in range(1, 14)])
+        points = json.loads((ROOT / 'src/data/map-points.json').read_text(encoding='utf-8'))
+        places = json.loads((ROOT / 'src/data/map-places.json').read_text(encoding='utf-8'))
+        assert html.count('class="row" data-area=') == sum(p['name'] == 'Computer · USB hack' for p in points)
+        assert html.count('class="pin p') == sum('Computer · USB hack' in p['aliases'] for p in places)
+        for parent in ('/guides/', '/items/usb_1_cumulative/', '/items/usb_1_full/'):
+            assert route in Page(file_for(parent).read_text(encoding='utf-8')).links, parent
     elif route == '/guides/how-to-play-with-friends/':
         entry = next(g for g in catalog['articles'] if g['href'] == route)
         schema = next(s for s in page.schemas if s['@type'] == 'Article')

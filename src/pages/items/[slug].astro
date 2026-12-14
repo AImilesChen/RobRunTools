@@ -140,6 +140,7 @@ const pageDescription = isPuzzle
           {weapon && <p class="weapon-sale-base">Fence base · {weapon.sellBase===null?'Unknown':'$'+weapon.sellBase.toLocaleString('en-US')} before Notoriety. <a href={`/tools/sale-calculator/?add=${weapon.id}&qty=1`}>Estimate sale ↗</a></p>}
           <div class="detail-actions">
             {isCargoSafe && <a class="btn" href="/guides/expensive-safe-vs-portable-safe/">Compare safe prices →</a>}
+            {['usb_1_cumulative', 'usb_1_full'].includes(item.slug) && <a class="btn" href="/guides/usb-hacking-tool/">USB guide &amp; locations →</a>}
             {isTicket ? <a class="btn" href="#ticket-values">See ticket values ↓</a> : hasHistory && <a class="btn btn-dark" href="#price-history">Price history ↓</a>}
             {(weapon || hasPrice) && <a class="btn" href={lootUrl}>Estimate loot value</a>}
             <button class="detail-fav" data-id={item.id} type="button" aria-pressed="false">☆ Favorite</button>

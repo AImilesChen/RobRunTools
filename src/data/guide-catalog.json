@@ -1,6 +1,18 @@
 {
   "articles": [
     {
+      "slug": "usb-hacking-tool",
+      "href": "/guides/usb-hacking-tool/",
+      "title": "ROB RUN USB Hacking Tool Guide",
+      "category": "money",
+      "also": "maps",
+      "summary": "Tell the two USBs apart, pack the right keys and find 17 Secured Computers. Follow a three-stop route to fill your first USB for a sale or the Drill trade.",
+      "keywords": "how to get USB hacking tool not full locations keycard secured computers 5 points Lenny motel bank drill barter",
+      "art": ["usb", "fullUsb"],
+      "reviewedAt": "2026-12-13",
+      "minutes": 6
+    },
+    {
       "slug": "how-to-play-with-friends",
       "href": "/guides/how-to-play-with-friends/",
       "title": "How to Join Friends in ROB RUN",

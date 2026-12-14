@@ -1,0 +1,382 @@
+.usb-guide { --bg: #10171c; --surface: #19232a; --edge: #374850; --dim: #aec0cc; --ink: #f3f6f7; --mint: #32e3c7; --gold: #ffcb72; --lime: #d4fb44; --display: italic 900 1em/1 var(--font-display); }
+.usb-guide { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 var(--font-body); }
+.usb-guide a { color: var(--mint); text-decoration: none; font-weight: 600; }
+.usb-guide a:hover { text-decoration: underline; }
+.usb-guide p { margin: 0 0 16px; color: #dae4eb; }
+.usb-guide b { color: var(--ink); }
+.usb-guide img { display: block; max-width: 100%; }
+.usb-guide strong { color: var(--gold); }
+.usb-guide { width: min(1248px,92%); margin: auto; }
+.usb-guide h1, .usb-guide h2, .usb-guide h3, .usb-guide h4 { margin: 0; letter-spacing: normal; }
+.usb-guide h1, .usb-guide h2, .usb-guide h3, .usb-guide .cta, .usb-guide .line, .usb-guide .related a, .usb-guide .stats strong { font: var(--display); text-transform: uppercase; }
+.usb-guide h1 { font-size: clamp(64px,6.1vw,94px); line-height: .94; margin: 15px 0 19px; }
+.usb-guide em { color: var(--mint); }
+.usb-guide h2 { font-size: 42px; margin: 0 0 14px; line-height: 1.08; }
+.usb-guide h2 i { color: var(--mint); margin-right: 16px; }
+.usb-guide h3 { font-size: 31px; line-height: 1.06; margin-bottom: 12px; }
+.usb-guide h4 { font-size: 21px; line-height: 1.4; margin: 0 0 7px; }
+.usb-guide .flex, .usb-guide .buttons, .usb-guide .jump, .usb-guide .key, .usb-guide .credits, .usb-guide .filters { display: flex; align-items: center; gap: 14px; }
+.usb-guide .flex, .usb-guide .credits { justify-content: space-between; }
+.usb-guide .panel, .usb-guide .version, .usb-guide .stats, .usb-guide .related a { border: 1px solid var(--edge); background: var(--surface); }
+.usb-guide section[id] { margin: 50px 0; scroll-margin-top: 94px; }
+.usb-guide section>p { margin-bottom: 22px; font-size: 18px; }
+.usb-guide button, .usb-guide input { font: inherit; color: inherit; }
+.usb-guide button { background: none; cursor: pointer; border: 0; }
+.usb-guide button:focus-visible, .usb-guide a:focus-visible, .usb-guide input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.usb-guide .kicker, .usb-guide .eyebrow, .usb-guide .jump span, .usb-guide .columns, .usb-guide .scene span, .usb-guide .diagram span { font: 700 16px/1.25 var(--font-display); text-transform: uppercase; letter-spacing: .065em; color: var(--mint); }
+.usb-guide .crumb { display: flex; gap: 11px; font-size: 14px; padding: 19px 0; }
+.usb-guide .hero { position: relative; isolation: isolate; overflow: hidden; border: 1px solid #42525b; border-left: 4px solid var(--mint); background: linear-gradient(90deg,#10191f 5%,rgba(16,25,31,.97) 34%,rgba(14,23,29,.38) 69%,rgba(14,22,28,.06)),url('../../assets/game-scenes/cash-room.webp') right 46%/77% auto no-repeat; }
+.usb-guide .hero:after { content: ""; position: absolute; right: 2%; width: 40%; top: 0; bottom: 0; background: radial-gradient(ellipse,#091213a6,transparent 68%); z-index: -1; }
+.usb-guide .hero-copy { padding: 42px 40px; max-width: 64%; }
+.usb-guide .hero-copy p { font-size: 19px; max-width: 545px; margin-bottom: 26px; }
+.usb-guide .hero-copy:after { content: ""; position: absolute; right: 5%; top: 7%; height: 85%; width: 35%; z-index: 0; pointer-events: none; background: url('../../assets/item-icons/usb_1_cumulative.webp') center/contain no-repeat; filter: drop-shadow(7px 20px 14px #050a0ce0); transform: rotate(-9deg); }
+.usb-guide .eyebrow:before { content: '// '; color: var(--mint); }
+.usb-guide .cta, .usb-guide .line { display: inline-flex; justify-content: center; align-items: center; padding: 0 25px; height: 49px; background: var(--mint); color: #071c21; font-size: 19px; clip-path: polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%); }
+.usb-guide .line { background: #142027; color: white; border: 1px solid #647c86; clip-path: none; }
+.usb-guide .cta:hover, .usb-guide .line:hover { background: var(--lime); color: #111; text-decoration: none; }
+.usb-guide .stats, .usb-guide .pack, .usb-guide .chain, .usb-guide .recipe, .usb-guide .related { display: grid; grid-template-columns: repeat(4,1fr); }
+.usb-guide .stats { border-top: 0; padding: 20px 0; }
+.usb-guide .stats div { padding: 0 24px; text-align: center; color: #c9d6df; font-size: 16px; }
+.usb-guide .stats div+div { border-left: 1px solid var(--edge); }
+.usb-guide .stats strong { font-size: 36px; display: block; margin-bottom: 4px; }
+.usb-guide .stats div:nth-child(2) strong, .usb-guide .stats div:nth-child(3) strong { color: var(--mint); }
+.usb-guide .jump { font-size: 16px; justify-content: space-between; border-bottom: 1px solid var(--edge); padding: 17px 0; }
+.usb-guide .jump span, .usb-guide .columns { color: var(--dim); }
+.usb-guide .jump a { color: #e6f0f3; }
+.usb-guide .pair, .usb-guide .decision, .usb-guide .market, .usb-guide .how, .usb-guide .directory { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+.usb-guide .version { --accent: var(--mint); display: grid; grid-template-columns: 36% auto; gap: 20px 25px; padding: 26px; border-top: 3px solid var(--accent); }
+.usb-guide .version.full { --accent: var(--gold); }
+.usb-guide .version em, .usb-guide .version .kicker { color: var(--accent); }
+.usb-guide .art { background: radial-gradient(ellipse,color-mix(in srgb,var(--accent) 15%,#0d1419),transparent 76%),repeating-linear-gradient(-45deg,#10171c,#10171c 5px,#141d22 5px,#141d22 6px); display: grid; place-items: center; border: 1px solid #37464b; }
+.usb-guide .art img { width: 88%; }
+.usb-guide .version h3, .usb-guide .market h3, .usb-guide .stop h3, .usb-guide .deal h3 { margin: 7px 0 10px; }
+.usb-guide .version p { margin-bottom: 10px; }
+.usb-guide .foot { border-top: 1px solid var(--edge); padding-top: 15px; grid-column: 1/-1; display: flex; align-items: center; justify-content: space-between; color: #d3e0e7; }
+.usb-guide .foot strong { font-size: 24px; line-height: 1; }
+.usb-guide .chain { grid-template-columns: repeat(3,1fr); padding: 22px 0; margin-bottom: 16px; }
+.usb-guide .chain div { display: flex; align-items: center; gap: 20px; position: relative; padding-left: 10%; }
+.usb-guide .chain div+div { border-left: 1px solid var(--edge); }
+.usb-guide .chain div+div:before { content: '›'; color: var(--mint); background: var(--surface); font-size: 38px; line-height: 1; position: absolute; left: 0; transform: translateX(-50%); font-weight: bold; }
+.usb-guide .chain img { width: 28%; max-width: 100px; }
+.usb-guide .chain b, .usb-guide .chain strong { display: block; font-size: 20px; line-height: 1.5; }
+.usb-guide .market, .usb-guide .how { gap: 0; grid-template-columns: 40% 1fr; overflow: hidden; }
+.usb-guide .market>img, .usb-guide .diagram>img { width: 100%; height: 100%; object-fit: cover; }
+.usb-guide .market>img { object-fit: contain; background: #282828; }
+.usb-guide .market div, .usb-guide .how>div:last-child { padding: 26px 30px; align-self: center; }
+.usb-guide .kit { padding: 24px; margin-bottom: 17px; }
+.usb-guide .kit h3, .usb-guide .atlas h3 { margin: 0; }
+.usb-guide .kit .flex, .usb-guide .atlas .flex { margin-bottom: 18px; }
+.usb-guide #packed { color: var(--mint); font-weight: 700; }
+.usb-guide .pack { gap: 10px; }
+.usb-guide .pack label { background: #101a20; border: 1px solid var(--edge); display: flex; align-items: center; cursor: pointer; padding: 16px 10px; gap: 9px; font-size: 16px; line-height: 1.35; font-weight: bold; }
+.usb-guide .pack input { margin: 0; width: 19px; height: 19px; accent-color: var(--mint); color-scheme: dark; flex-shrink: 0; }
+.usb-guide .pack label:has(:checked) { border-color: var(--mint); background: #12332f; }
+.usb-guide .pack img, .usb-guide .two { width: 52px; flex-shrink: 0; }
+.usb-guide .two { display: flex; align-items: center; }
+.usb-guide .two img { width: 35px; }
+.usb-guide .two img+img { margin-left: -18px; margin-top: 18px; }
+.usb-guide .quiet, .usb-guide small { color: #bdced9; font-size: 15px; font-weight: 400; }
+.usb-guide small { display: block; margin-top: 3px; }
+.usb-guide .kit p { margin: 16px 0 0; }
+.usb-guide .stops { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin-bottom: 16px; }
+.usb-guide .stop { display: flex; flex-direction: column; }
+.usb-guide .scene, .usb-guide .diagram { position: relative; overflow: hidden; }
+.usb-guide .scene { aspect-ratio: 2.05; }
+.usb-guide .scene>img, .usb-guide .crop { width: 100%; height: 100%; object-fit: cover; }
+.usb-guide .scene span, .usb-guide .diagram span { position: absolute; left: 15px; bottom: 13px; background: #0b151cf5; padding: 6px 11px; color: white; font-size: 15px; }
+.usb-guide .crop img { position: absolute; width: 310%; max-width: none; top: 50%; left: 50%; transform: translate(-69.7%,-56.47%); }
+.usb-guide .crop b { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 20px; height: 20px; background: var(--gold); border: 4px solid #10171c; border-radius: 50%; box-shadow: 0 0 0 7px #ffad344d; }
+.usb-guide .stopbody { padding: 20px 23px; flex: 1; display: flex; flex-direction: column; }
+.usb-guide .stopbody a { margin-top: auto; }
+.usb-guide .meter { margin: 0 23px 20px; display: flex; align-items: center; gap: 20px; }
+.usb-guide .meter div { display: flex; flex: 1; gap: 5px; }
+.usb-guide .meter span { height: 9px; flex: 1; background: #384850; }
+.usb-guide .meter .on { background: var(--mint); }
+.usb-guide .meter b { font-size: 21px; color: var(--mint); }
+.usb-guide .meter[data-p="5"] .on { background: var(--lime); }
+.usb-guide .meter[data-p="5"] b { color: var(--lime); }
+.usb-guide .diagram { background: #0c2225; }
+.usb-guide .diagram img { object-fit: contain; }
+.usb-guide .diagram span { color: #cde0e2; }
+.usb-guide .how ol { padding-left: 23px; margin: 0; }
+.usb-guide .how li { padding-left: 6px; }
+.usb-guide .how li+li { margin-top: 9px; }
+.usb-guide .how li::marker { color: var(--mint); font-weight: bold; }
+.usb-guide .filters { gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+.usb-guide .filters button { border: 1px solid #51636e; background: #121c23; padding: 9px 20px; min-height: 44px; font-weight: 600; font-size: 16px; }
+.usb-guide .filters button[aria-pressed=true] { color: #0e181d; background: var(--mint); border-color: var(--mint); }
+.usb-guide .directory { padding: 24px; grid-template-columns: 44% 1fr; align-items: start; gap: 27px; }
+.usb-guide .map { position: relative; }
+.usb-guide .map img { width: 100%; }
+.usb-guide .pin { position: absolute; width: 0; height: 0; }
+.usb-guide .badge, .usb-guide .key b { display: grid; place-items: center; border-radius: 50%; height: 25px; min-width: 25px; width: 25px; font: 700 14px/1 Roboto; color: white; background: #193138; border: 1px solid #82a1aa; }
+.usb-guide .pin .badge { position: absolute; transform: translate(-50%,-50%); border: 2px solid white; box-shadow: 0 2px 4px #0005; }
+.usb-guide .badge.hot, .usb-guide .key span:first-child b { background: var(--gold); color: #091820; border-color: #111a20; }
+.usb-guide .pin.p8 .badge { top: -12px; }
+.usb-guide .pin.p10 .badge { left: 10px; top: 6px; }
+.usb-guide .pin.p9 .badge { top: 6px; left: -3px; }
+.usb-guide .key { gap: 24px; font-size: 15px; margin: 13px 0; }
+.usb-guide .key span { display: flex; align-items: center; gap: 7px; }
+.usb-guide .notice { padding: 17px 21px; background: #111a20; border-left: 3px solid var(--gold); margin-bottom: 20px; }
+.usb-guide .notice p { margin: 6px 0 0; }
+.usb-guide .atlas .line { width: 100%; }
+.usb-guide .columns, .usb-guide .row { display: grid; grid-template-columns: 1.33fr 1fr 35px; align-items: center; gap: 9px; }
+.usb-guide .columns { background: #111a20; padding: 10px 12px; font-size: 15px; }
+.usb-guide .row { padding: 9px 12px; font-size: 16px; line-height: 1.24; font-weight: 600; border-bottom: 1px solid var(--edge); }
+.usb-guide .row>div { display: flex; align-items: center; gap: 12px; }
+.usb-guide .row img { width: 41px; }
+.usb-guide .row small { font-size: 14px; }
+.usb-guide .row strong, .usb-guide .columns span:last-child { text-align: right; }
+.usb-guide .row strong { font-size: 19px; color: var(--mint); }
+.usb-guide .row:last-child { border: 0; }
+.usb-guide .decision { grid-template-columns: 34% 1fr; }
+.usb-guide .sale, .usb-guide .deal { padding: 26px; }
+.usb-guide .sale { background: linear-gradient(120deg,#222928,#192326); border-top: 3px solid var(--gold); }
+.usb-guide .sale .kicker, .usb-guide .sale h3 { color: var(--gold); }
+.usb-guide .sale h3 { font-size: 57px; margin: 14px 0 7px; }
+.usb-guide .sale p { margin: 12px 0 20px; }
+.usb-guide .deal { border-top: 3px solid var(--mint); }
+.usb-guide .recipe { gap: 18px; text-align: center; margin: 15px 0; }
+.usb-guide .recipe div { padding: 5px 0 12px; position: relative; background: #10191f; font-size: 16px; line-height: 1.3; }
+.usb-guide .recipe img { width: 76px; margin: auto; }
+.usb-guide .recipe div+div:before { content: '+'; position: absolute; left: -9px; top: 50%; transform: translate(-50%,-50%); font-weight: 700; color: var(--mint); }
+.usb-guide .recipe div:last-child { background: #123633; }
+.usb-guide .recipe div:last-child:before { content: '→'; }
+.usb-guide .faq { padding: 0 30px; }
+.usb-guide .faq article { padding: 23px 0; }
+.usb-guide .faq article+article { border-top: 1px solid var(--edge); }
+.usb-guide .faq p { margin: 0; }
+.usb-guide .credits { color: var(--dim); font-size: 15px; margin-top: -30px; }
+.usb-guide .next { padding: 35px 0 46px; }
+.usb-guide .next h2 { font-size: 32px; }
+.usb-guide .related { grid-template-columns: repeat(3,1fr); gap: 14px; }
+.usb-guide .related a { display: flex; align-items: center; gap: 17px; padding: 12px 18px; font-size: 23px; color: var(--ink); }
+.usb-guide .related img { width: 58px; }
+.usb-guide .related b { color: var(--mint); margin-left: auto; }
+.usb-guide .related a:hover { border-color: var(--mint); }
+
+@media(max-width:1150px) {
+.usb-guide .hero-copy { padding: 32px 26px; }
+.usb-guide .hero { background-size: cover; }
+.usb-guide .pack { grid-template-columns: repeat(2,1fr); }
+.usb-guide .directory { grid-template-columns: 39% 1fr; padding: 16px; gap: 16px; }
+.usb-guide .row { padding-inline: 3px; }
+.usb-guide .row>div { gap: 7px; }
+.usb-guide .atlas .flex { align-items: start; flex-direction: column; gap: 6px; }
+.usb-guide .pin .badge { height: 20px; min-width: 20px; width: 20px; font-size: 11px; }
+.usb-guide .version { padding: 16px; gap: 14px; grid-template-columns: 32% auto; }
+.usb-guide .chain div { padding-left: 6%; gap: 10px; }
+.usb-guide .jump { gap: 8px; flex-wrap: wrap; }
+.usb-guide .recipe div { font-size: 14px; }
+}
+
+
+
+@media(max-width:930px) {
+.usb-guide .pair, .usb-guide .decision, .usb-guide .directory, .usb-guide .market, .usb-guide .how, .usb-guide .related, .usb-guide .stops { grid-template-columns: 1fr; }
+.usb-guide .atlas .flex { flex-direction: row; align-items: center; }
+.usb-guide .market>img, .usb-guide .diagram>img { height: auto; }
+.usb-guide .diagram img { max-height: 340px; }
+.usb-guide .version { grid-template-columns: minmax(120px,32%) 1fr; }
+.usb-guide .chain img { width: 23%; }
+.usb-guide .chain b, .usb-guide .chain strong { font-size: 17px; }
+.usb-guide .hero-copy { max-width: 70%; }
+.usb-guide .hero-copy:after { width: 30%; right: 2%; }
+.usb-guide .hero { background-image: linear-gradient(90deg,#10191f 0%,rgba(16,25,31,.94) 44%,#10191f33),url('../../assets/game-scenes/cash-room.webp'); }
+.usb-guide .hero-copy p { font-size: 17px; }
+.usb-guide .jump span { display: none; }
+.usb-guide .stats div { padding: 0 8px; }
+.usb-guide .stats strong { font-size: 28px; }
+.usb-guide .cta, .usb-guide .line { font-size: 17px; padding: 0 16px; }
+.usb-guide .scene { aspect-ratio: 2.4; }
+.usb-guide .row { padding: 10px 12px; }
+.usb-guide .next h2, .usb-guide h2 { font-size: 35px; }
+}
+
+@media(max-width:700px) {
+.usb-guide { width: calc(100% - 32px); }
+.usb-guide { font-size: 16px; line-height: 1.55; }
+.usb-guide .crumb { gap: 7px; font-size: 13px; padding: 15px 0; }
+.usb-guide .hero { background: linear-gradient(0deg,#10191f 48%,transparent 91%),url('../../assets/game-scenes/cash-room.webp') top center/100% auto no-repeat; border-left-width: 2px; }
+.usb-guide .hero-copy:after { right: 4%; top: 2%; width: 43%; height: 34%; transform: rotate(-6deg); }
+.usb-guide .hero-copy { padding: clamp(118px,34vw,210px) 16px 20px; max-width: none; }
+.usb-guide .eyebrow { font-size: 14px; text-shadow: 0 1px 3px black; }
+.usb-guide .hero-copy p { font-size: 16px; margin-bottom: 18px; line-height: 1.52; }
+.usb-guide h1 { font-size: clamp(33px,10.6vw,63px); margin: 10px 0 13px; line-height: .99; }
+.usb-guide .buttons { gap: 7px; }
+.usb-guide .buttons a { flex: 1; padding: 0 2px; font-size: 16px; height: 46px; }
+.usb-guide .stats { grid-template-columns: 1fr 1fr; padding: 0; }
+.usb-guide .stats div { padding: 13px 3px; font-size: 14px; }
+.usb-guide .stats div:nth-child(3) { border-left: 0; }
+.usb-guide .stats div:nth-child(n+3) { border-top: 1px solid var(--edge); }
+.usb-guide .stats strong { font-size: 28px; margin-bottom: 3px; }
+.usb-guide .jump { display: grid; grid-template-columns: 1fr 1fr; padding: 9px 0; gap: 0; font-size: 15px; }
+.usb-guide .jump a { padding: 9px 0; color: var(--mint); }
+.usb-guide section[id] { margin: 34px 0; }
+.usb-guide h2, .usb-guide .next h2 { font-size: 31px; }
+.usb-guide h2 { display: flex; align-items: baseline; }
+.usb-guide h2 i { margin-right: 10px; }
+.usb-guide h3 { font-size: 26px; }
+.usb-guide h4 { font-size: 19px; }
+.usb-guide section>p { font-size: 16px; margin-bottom: 16px; }
+.usb-guide .pair, .usb-guide .stops, .usb-guide .decision { gap: 13px; }
+.usb-guide .version { padding: 15px; grid-template-columns: 32% 1fr; gap: 12px; align-items: center; }
+.usb-guide .version>div:nth-child(2) { display: contents; }
+.usb-guide .version .art { grid-row: 1/3; aspect-ratio: 1; width: 100%; }
+.usb-guide .version h3 { font-size: 23px; margin: -7px 0 0; align-self: start; }
+.usb-guide .version .kicker { font-size: 14px; align-self: end; }
+.usb-guide .version p, .usb-guide .version a { grid-column: 1/-1; margin: 0; }
+.usb-guide .foot { font-size: 15px; padding-top: 12px; }
+.usb-guide .foot strong { font-size: 21px; }
+.usb-guide .chain { grid-template-columns: 1fr; padding: 0 13px; }
+.usb-guide .chain div { padding: 13px 0; gap: 12px; }
+.usb-guide .chain div+div { border: 0; border-top: 1px solid var(--edge); }
+.usb-guide .chain div+div:before { display: none; }
+.usb-guide .chain img { width: 54px; }
+.usb-guide .chain span { display: grid; grid-template-columns: 1fr auto; align-items: center; flex: 1; }
+.usb-guide .chain .kicker { grid-column: 1/-1; }
+.usb-guide .chain b, .usb-guide .chain strong { font-size: 16px; }
+.usb-guide .market div, .usb-guide .how>div:last-child, .usb-guide .sale, .usb-guide .deal, .usb-guide .kit, .usb-guide .stopbody { padding: 17px; }
+.usb-guide .market h3 { font-size: 25px; }
+.usb-guide .kit h3 { font-size: 23px; }
+.usb-guide #packed { font-size: 14px; white-space: nowrap; }
+.usb-guide .pack { grid-template-columns: 1fr; gap: 7px; }
+.usb-guide .pack label { padding: 9px 10px; gap: 12px; }
+.usb-guide .pack img, .usb-guide .two { width: 45px; }
+.usb-guide .two img { width: 31px; }
+.usb-guide .scene { aspect-ratio: 2.15; }
+.usb-guide .diagram img { padding-bottom: 24px; }
+.usb-guide .diagram span { font-size: 13px; left: 9px; bottom: 8px; }
+.usb-guide .meter { margin: 0 17px 17px; }
+.usb-guide .filters { gap: 6px; }
+.usb-guide .filters button { font-size: 14px; padding: 7px 11px; }
+.usb-guide .directory { padding: 12px; gap: 16px; }
+.usb-guide .key { font-size: 14px; gap: 10px; }
+.usb-guide .atlas .flex { margin-bottom: 12px; }
+.usb-guide .atlas h3 { font-size: 23px; }
+.usb-guide .atlas #count { font-size: 14px; letter-spacing: .025em; }
+.usb-guide .notice { padding: 13px 14px; }
+.usb-guide .row, .usb-guide .columns { grid-template-columns: 1.2fr 1fr 24px; gap: 6px; }
+.usb-guide .row { padding: 11px 0; font-size: 14px; }
+.usb-guide .row small { font-size: 13px; }
+.usb-guide .row .badge { min-width: 19px; width: 19px; height: 19px; font-size: 12px; }
+.usb-guide .row img { width: 31px; }
+.usb-guide .row>div { gap: 5px; }
+.usb-guide .columns { padding: 9px 0; font-size: 13px; }
+.usb-guide .row strong { font-size: 16px; }
+.usb-guide .pin .badge { height: 18px; width: 18px; min-width: 18px; font-size: 11px; border-width: 1px; }
+.usb-guide .pin.p8 .badge { top: -8px; }
+.usb-guide .pin.p10 .badge { left: 8px; top: 3px; }
+.usb-guide .pin.p9 .badge { left: -3px; top: 5px; }
+.usb-guide .pin.p11 .badge { left: 0; }
+.usb-guide .sale h3 { font-size: 47px; }
+.usb-guide .recipe { grid-template-columns: repeat(2,1fr); gap: 18px; }
+.usb-guide .recipe div { font-size: 15px; }
+.usb-guide .recipe div:nth-child(3):before { top: -9px; left: 50%; }
+.usb-guide .faq { padding: 0 17px; }
+.usb-guide .faq article { padding: 17px 0; }
+.usb-guide .credits { flex-direction: column; align-items: flex-start; gap: 5px; font-size: 14px; margin-top: -18px; }
+.usb-guide .next { padding: 28px 0; }
+.usb-guide .related { gap: 9px; }
+.usb-guide .related a { font-size: 21px; padding: 8px 14px; }
+.usb-guide .related img { width: 48px; }
+}
+
+@media(min-width:701px) {
+.usb-guide .hero-copy:after, .usb-guide .hero:after { display: none; }
+.usb-guide .hero { background-image: linear-gradient(90deg,#10191f 6%,rgba(16,25,31,.97) 34%,rgba(14,23,29,.16) 76%,rgba(14,22,28,.02)),url('../../assets/game-scenes/cash-room.webp'); background-position: center,right 45%; }
+.usb-guide .hero-pair { position: absolute; right: 3%; bottom: 9%; display: flex; align-items: center; gap: 12px; background: #0b151bec; border: 1px solid #637470; border-bottom: 3px solid var(--mint); padding: 10px 22px 12px; box-shadow: 0 9px 25px #0004; }
+.usb-guide .hero-pair span { display: grid; justify-items: center; font: 700 16px/1.3 var(--font-display); text-transform: uppercase; letter-spacing: .04em; color: white; }
+.usb-guide .hero-pair img { width: clamp(72px,8vw,114px); }
+.usb-guide .hero-pair b { text-align: center; color: var(--mint); font: italic 900 24px/1.2 var(--font-display); text-transform: uppercase; }
+.usb-guide .hero-pair b:after { content: ""; display: block; margin-top: 7px; height: 6px; width: 80px; background: repeating-linear-gradient(90deg,var(--mint) 0 14px,transparent 14px 16px); }
+.usb-guide .hero-pair:hover { text-decoration: none; border-color: var(--mint); }
+}
+
+@media(max-width:930px) and (min-width:701px) {
+.usb-guide .hero-pair { gap: 5px; padding: 7px 10px; right: 1.6%; }
+.usb-guide .hero-pair b { font-size: 18px; }
+.usb-guide .hero-pair b:after { width: 48px; }
+.usb-guide .hero-pair img { width: 65px; }
+.usb-guide .hero-pair span { font-size: 13px; }
+.usb-guide .hero-copy { max-width: 66%; padding-left: 19px; padding-right: 16px; }
+.usb-guide h1 { font-size: 6.9vw; }
+.usb-guide .hero { background-position: center,66% 50%; }
+}
+
+@media(max-width:700px) {
+.usb-guide .hero-pair { display: none; }
+.usb-guide .filters { display: grid; grid-template-columns: repeat(6,1fr); }
+.usb-guide .filters button { grid-column: span 2; padding-inline: 0; }
+.usb-guide .filters button:nth-child(n+4) { grid-column: span 3; }
+.usb-guide .hero-copy:after { height: 29%; top: 3%; }
+.usb-guide .row>div span { overflow-wrap: anywhere; }
+}
+.usb-guide .gas-keys { padding: 17px 21px; background: #111a20; margin-bottom: 18px; border-left: 3px solid var(--mint); }
+.usb-guide .gas-keys div { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.usb-guide .gas-keys img { width: 46px; }
+.usb-guide .gas-keys strong { margin-left: auto; color: var(--mint); }
+.usb-guide .gas-keys span { line-height: 1.3; }
+.usb-guide .gas-keys small { display: inline; color: #bdced9; }
+
+@media(max-width:930px) {
+.usb-guide .gas-keys { display: none; }
+}
+
+@media(max-width:1150px) and (min-width:931px) {
+.usb-guide .gas-keys, .usb-guide .notice { padding: 12px; }
+.usb-guide .gas-keys small { display: block; }
+}
+
+
+
+
+
+/* Keep the shared controls while matching the compact guide masthead. */
+body:has(.usb-guide) { background: #10171c; }
+.usb-guide [hidden] { display:none !important; }
+.usb-guide .row .badge { flex-shrink:0; }
+.usb-guide .hero-pair img { aspect-ratio:1; object-fit:contain; }
+.usb-guide .market > img { aspect-ratio:16/9; }
+.usb-guide .map > img { aspect-ratio:1320/1020; }
+.usb-guide .diagram > img { aspect-ratio:960/560; box-sizing:content-box; }
+body:has(.usb-guide) .site-header { background:#1a2028; border-color:#374850; }
+body:has(.usb-guide) .header-inner { width:min(1248px,92%); padding:0; }
+body:has(.usb-guide) .header-inner { min-height:76px; gap:14px; }
+body:has(.usb-guide) .header-inner .logo img { width:44px; height:44px; }
+body:has(.usb-guide) .header-search { max-width:395px; }
+body:has(.usb-guide) .nav a { font-weight:900; letter-spacing:0; }
+body:has(.usb-guide) .site-footer { background:#1a2028; padding:32px 0; border-bottom:1px solid #374850; }
+body:has(.usb-guide) #page-content { scroll-margin-top:80px; }
+.usb-footer { display:flex; align-items:center; gap:25px; flex-wrap:wrap; color:#aec0cc; width:min(1248px,92%); margin:auto; font-size:15px; }
+.usb-footer > span { margin-right:auto; }
+.usb-footer a, .usb-footer button { color:#d7e4ec; font:inherit; font-weight:600; }
+.usb-footer button { border:0; padding:0; background:none; cursor:pointer; }
+.usb-footer a:hover, .usb-footer button:hover { color:var(--accent); text-decoration:underline; }
+.usb-footer .usb-brand { display:flex; align-items:center; gap:9px; color:white; font:italic 900 24px/1 var(--font-display); }
+.usb-brand small { display:block; margin-top:3px; color:#d4fb44; font-size:17px; letter-spacing:.08em; }
+@media(max-width:1150px) {
+  .usb-footer { gap:14px; }
+  .usb-footer > span { flex-basis:70%; }
+}
+@media(max-width:700px) {
+  .usb-guide .row > div:nth-child(2) { gap:4px; }
+  body:has(.usb-guide) .header-inner, .usb-footer { width:calc(100% - 32px); }
+  body:has(.usb-guide) .header-inner { min-height:62px; gap:10px; }
+  body:has(.usb-guide) .header-inner .logo img { width:36px; height:36px; }
+  body:has(.usb-guide) .header-inner .logo { gap:6px; }
+  body:has(.usb-guide) .header-inner .menu-button { font-size:16px; }
+  body:has(.usb-guide) .header-search-link { color:#32e3c7; }
+  body:has(.usb-guide) .feedback-launch { font-size:0; gap:0; width:44px; padding:0; justify-content:center; right:6px; }
+  .usb-footer { gap:12px 9px; font-size:14px; line-height:1.55; }
+  .usb-footer .usb-brand { font-size:20px; gap:6px; order:-2; margin-right:auto; }
+  .usb-footer button { order:-1; }
+  .usb-footer a[href="/terms/"] { order:-1; }
+  .usb-brand small { font-size:14px; }
+  .usb-brand img { width:36px; height:36px; }
+  .usb-footer > span { flex-basis:100%; }
+  .usb-footer a:last-child { margin-left:auto; margin-right:39px; }
+}
+@media(max-width:380px) {
+  .usb-footer a[href="/terms/"] { order:0; }
+}

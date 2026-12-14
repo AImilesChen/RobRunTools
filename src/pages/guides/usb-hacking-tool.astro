@@ -1,0 +1,227 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { guideCatalog } from '../../lib/guides';
+import { gameScenes } from '../../lib/game-scenes';
+import { canonicalUrl } from '../../lib/site-release.mjs';
+import { homeGameplayPreview } from '../../lib/home-game-media.mjs';
+import { itemById, toolData } from '../../lib/tool-data';
+import { areas, buildings, computers } from '../../lib/usb-guide';
+import city from '../../../assets/maps/looty-bay.webp';
+import floor from '../../../assets/locations/floors/grand-hotel-lower.png';
+import hotel from '../../../assets/locations/hotel.webp';
+import gallery from '../../../assets/locations/gallery.webp';
+import '../../styles/usb-guide.css';
+
+const guide = guideCatalog.find(g=>g.slug==='usb-hacking-tool')!;
+const title = 'ROB RUN USB Hacking Tool Guide | Locations, Keys & Drill';
+const description = 'Compare the two USB Hacking Tool icons in ROB RUN, find 17 Secured Computers in Looty Bay, pack the right keys and fill a USB for the Drill trade.';
+const canonical = canonicalUrl(guide.href);
+const hero = gameScenes.cashRoom;
+const article = {
+  '@context':'https://schema.org', '@type':'Article', headline:guide.title, description,
+  dateModified:guide.reviewedAt, mainEntityOfPage:canonical, inLanguage:'en',
+  image:[new URL(hero.image.src, canonical).href]
+};
+const crumbs = {
+  '@context':'https://schema.org', '@type':'BreadcrumbList',
+  itemListElement:[['Home','/'],['Guides','/guides/'],['USB Hacking Tool',guide.href]].map(([name,path],i)=>
+    ({'@type':'ListItem',name,position:i+1,item:canonicalUrl(path)}))
+};
+
+// The production build copies these files to /tool-art/. Use source URLs during Astro dev.
+const devIcons = import.meta.env.DEV ? import.meta.glob<string>(
+  '../../../assets/{item-icons,tool-icons}/*.webp', {eager:true,query:'?url',import:'default'}
+) : {};
+function localIcon(url:string) {
+  const name = url.split('/').pop();
+  return devIcons['../../../assets/item-icons/'+name] ?? devIcons['../../../assets/tool-icons/'+name] ?? url;
+}
+function icon(id:string) {
+  const art = itemById.get(id)?.art;
+  if (!art) throw new Error('Missing USB guide icon ' + id);
+  return localIcon(art);
+}
+---
+<BaseLayout {title} {description} shareImage={hero.image.src} shareImageAlt={hero.alt} pageType="article">
+  <Fragment slot="reference-ribbon" />
+  <script type="application/ld+json" set:html={JSON.stringify(article)} />
+  <script type="application/ld+json" set:html={JSON.stringify(crumbs)} />
+<div class="usb-guide wrap">
+<div class="crumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / USB Hacking Tool</div>
+<main>
+<article>
+<section class="hero">
+<a class="hero-pair" href="#versions"><span><img src={icon('usb_1_cumulative')} alt="" />Not full</span><b>5 points</b><span><img src={icon('usb_1_full')} alt="" />Full</span></a>
+<div class="hero-copy"><div class="eyebrow">Looty Bay &nbsp; / &nbsp; Gadgets</div>
+<h1>USB Hacking Tool<br/> <em>Guide</em></h1>
+<p>Carry one unfinished USB into a locked room. Use the Secured Computer and check your bag. At <b>5 points</b> you can sell the tool or keep it for the bank Drill.</p>
+<div class="buttons"><a class="cta" href="#run">Plan my first run ↓</a><a class="line" href="#locations">Find computers ↓</a></div></div>
+</section>
+<div class="stats"><div><strong>$50,000</strong>Trade Laptop price</div><div><strong>1–2 pts</strong>Per computer</div><div><strong>5 pts</strong>Full USB</div><div><strong>$200,000</strong>Full base sale</div></div>
+<div class="jump" role="navigation" aria-label="On this page"><span>On this page</span><a href="#versions">01 Identify</a><a href="#get">02 Get one</a><a href="#run">03 First run</a><a href="#locations">04 Locations</a><a href="#trade">05 Sell or trade</a><a href="#faq">06 FAQ</a></div>
+
+<section id="versions"><h2><i>01</i> Which USB do you have?</h2>
+<p>Both are Legendary and take one bag cell each. Look at the chip, then hover over the item in your inventory to confirm its progress.</p>
+<div class="pair">
+<article class="version"><div class="art"><img src={icon('usb_1_cumulative')} alt="USB board with an exposed black chip" /></div>
+<div><span class="kicker">Still collecting</span><h3>USB Hacking Tool<br/><em>Not full</em></h3><p>Flat black chip on a green board. Keep this one in your bag for computers.</p><a href="/items/usb_1_cumulative/">View unfinished USB →</a></div><div class="foot"><span>Base sale value</span><strong>$5,000</strong></div></article>
+<article class="version full"><div class="art"><img src={icon('usb_1_full')} alt="Full USB with a raised silver module" /></div>
+<div><span class="kicker">Ready to sell or trade</span><h3>USB Hacking Tool<br/><em>Full</em></h3><p>Raised silver module over the chip. Put it aside if you want to trade for a Drill.</p><a href="/items/usb_1_full/">View full USB →</a></div><div class="foot"><span>Base sale value</span><strong>$200,000</strong></div></article>
+</div>
+</section>
+<section id="get"><h2><i>02</i> How to get a USB Hacking Tool</h2>
+<p>Open <b>Shipments → Gadgets</b>. Research these three unlocks in order. Skip any you already have. You only need to buy the USB itself.</p>
+<div class="chain panel">
+<div><img src={icon('action_camera_1_cumulative')} alt="" /><span><span class="kicker">01 &nbsp; Starter</span><b>Action Camera</b><strong>$5,000</strong></span></div>
+<div><img src={icon('tablet_1_cumulative')} alt="" /><span><span class="kicker">02 &nbsp; Tier 2</span><b>Code Tablet</b><strong>$25,000</strong></span></div>
+<div><img src={icon('usb_1_cumulative')} alt="" /><span><span class="kicker">03 &nbsp; Tier 2</span><b>USB Hacking Tool</b><strong>$50,000</strong></span></div>
+</div>
+<div class="market panel"><img loading="lazy" src={gameScenes.blackMarket.image.src} alt="ROB RUN Black Market interface in a Steam screenshot" />
+<div><span class="kicker">First purchase · Starting from scratch</span><h3>$80,000 research + $50,000 purchase</h3>
+<p>You need a tier 2 settlement for the tablet and USB. At the Trade Laptop, open the Black Market and buy the unfinished tool. Budget <b>$130,000</b> before room keys and settlement costs.</p>
+<p>Already unlocked it? Each replacement costs <b>$50,000</b>. As a citizen, check the city electronics dealer for a <b>$150,000</b> alternative. Confirm stock before travelling.</p>
+<a href="/research/?unlock=usb_1_cumulative">Check my unlocks in the research tree →</a></div></div>
+</section>
+<section id="run"><h2><i>03</i> Your first full USB in three stops</h2>
+<p>Start at the Grand Hotel if you have its keycard. This example assumes all three rooms are available. You can visit them in any order or substitute a room from the <a href="#locations">location list</a>.</p>
+<div class="kit panel">
+<div class="flex"><h3>Pack for this route</h3><span id="packed" role="status">0 / 4 packed</span></div>
+<div class="pack">
+<label><input type="checkbox" /><img src={icon('usb_1_cumulative')} alt="" /><span>Unfinished USB<small>One tool for all stops</small></span></label>
+<label><input type="checkbox" /><img src={icon('vip_key_1')} alt="" /><span>Grand Hotel Keycard<small>Secret warehouse</small></span></label>
+<label><input type="checkbox" /><img src={icon('vip_key_6')} alt="" /><span>Art Gallery Keycard<small>Rear vault</small></span></label>
+<label><input type="checkbox" /><span class="two"><img src={icon('room_key_5')} alt="" /><img src={icon('room_key_6')} alt="" /></span><span>Gas Station Room Key<small>Left or right · bring one</small></span></label>
+</div><p class="quiet">Read the location in each key’s description. A Safe Key opens a safe. It won’t get you through a room door.</p>
+</div>
+<div class="stops">
+<article class="stop panel"><div class="scene"><img loading="lazy" src={hotel.src} alt="Grand Hotel exterior and entrance canopy" /><span>Sunny Beach</span></div><div class="stopbody">
+<span class="kicker">Stop 01 &nbsp; / &nbsp; +2 points</span><h3>Grand Hotel</h3><p>Enter on the ground floor. Use the hotel keycard at the back rooms leading to the secret warehouse. Look for the computer near the two large safes.</p>
+<a href="/locations/grand-hotel/">See the hotel floor guide →</a></div><div class="meter" data-p="2">
+  <div aria-hidden="true">{[1,2,3,4,5].map(n => <span class:list={{on:n <= 2}} />)}</div>
+  <b>2 / 5</b>
+</div></article>
+<article class="stop panel"><div class="scene"><img loading="lazy" src={gallery.src} alt="Art Gallery exterior" /><span>Parkside</span></div><div class="stopbody">
+<span class="kicker">Stop 02 &nbsp; / &nbsp; +2 points</span><h3>Art Gallery</h3><p>Stay on the ground floor. Head to the rear vault and use the gallery keycard. Interact with the computer inside. The Glass Cutter is for the exhibit.</p>
+<a href="/locations/art-gallery/">See the gallery guide →</a></div><div class="meter" data-p="4">
+  <div aria-hidden="true">{[1,2,3,4,5].map(n => <span class:list={{on:n <= 4}} />)}</div>
+  <b>4 / 5</b>
+</div></article>
+<article class="stop panel"><div class="scene gas"><div class="crop"><img loading="lazy" src={city.src} alt="Downtown section of the Looty Bay map" /><b></b></div><span>Downtown · Map</span></div><div class="stopbody">
+<span class="kicker">Stop 03 &nbsp; / &nbsp; +1 point</span><h3>Gas Station</h3><p>Take the stairs below the shop. Match your key to the left or right door. Each room has one computer worth one point. At 4/5, either room finishes your USB.</p>
+<a href="#locations">Locate the gas station →</a></div><div class="meter" data-p="5">
+  <div aria-hidden="true">{[1,2,3,4,5].map(n => <span class:list={{on:n <= 5}} />)}</div>
+  <b>5 / 5</b>
+</div></article>
+</div>
+<div class="how panel"><div class="diagram"><img loading="lazy" src={floor.src} alt="Grand Hotel lower floor geometry from the game model" /><span>Grand Hotel &nbsp; / &nbsp; Lower floor reference</span></div>
+<div><h3>At the Secured Computer</h3><ol>
+<li>Check that the unfinished USB is in your bag. Note its current points.</li>
+<li>Approach the computer until the <b>Secured Computer</b> prompt appears. Use the action shown and let it finish, usually about three seconds.</li>
+<li>Open your inventory and hover over the USB. From zero, the hotel computer should take you to <b>2/5</b>. Check again after each stop.</li>
+<li>Once the silver module appears, keep the full USB safe. Start a second unfinished tool if you want the Drill.</li></ol>
+</div></div>
+</section>
+<section id="locations"><h2><i>04</i> Where to find Secured Computers</h2>
+<p>Pick a district to narrow the list. Match the building and room name on your key before you leave. Each row represents one computer.</p>
+<div class="filters" role="group" aria-label="District" hidden>
+  {['All',...areas].map(area => <button type="button" data-filter={area} aria-pressed={area==='All'}>{area}</button>)}
+</div>
+<div class="directory panel">
+<div class="atlas">
+<div class="flex"><h3>Looty Bay</h3><span class="kicker" id="count" role="status">{buildings.length} buildings · {computers.length} computers</span></div>
+<div class="map"><img loading="lazy" src={city.src} alt="Looty Bay city map with building markers" /><div id="pins" aria-hidden="true">
+  {buildings.map(place => (
+    <span class={'pin p'+place.number} data-area={place.district} title={place.name}
+      style={{left:place.u*100+'%', top:place.v*100+'%'}}>
+      <b class:list={['badge',{hot:place.number<=3}]}>{place.number}</b>
+    </span>
+  ))}
+</div></div>
+<div class="key"><span><b>1</b> First run</span><span><b>4</b> Other buildings</span></div>
+<p class="quiet">Markers show buildings, not exact door positions. Both Gas Station rooms share marker 3.</p>
+<div class="gas-keys"><b>Gas Station · Basement doors</b><div><img src={icon('room_key_5')} alt="" /><span>Left door <small>· Epic</small></span><strong>+1</strong></div><div><img src={icon('room_key_6')} alt="" /><span>Right door <small>· Legendary</small></span><strong>+1</strong></div></div>
+<div class="notice"><b>At the Police Station</b><p>Scene records put the computer inside the basement armory. Bring the Police Armory ID Card. The ordinary Police Station Keycard is a different item. Check the door prompt.</p></div>
+<a href="/map/#q=USB&view=2d&tab=places" class="line">Open interactive map →</a>
+</div>
+<div class="list"><div class="columns"><span>Building</span><span>Access item</span><span>Pts</span></div><div id="rows">
+  {computers.map(({place,name,access,art,rarity,points})=>(
+    <div class="row" data-area={place.district}>
+      <div><b class:list={['badge',{hot:place.number<=3}]}>{place.number}</b>
+        <span>{name}<small>{place.district}</small></span>
+      </div>
+      <div><img src={localIcon(art)} alt="" loading="lazy" /><span>{access}<small>{rarity}</small></span></div>
+      <strong>+{points}</strong>
+    </div>
+  ))}
+</div></div>
+</div></section>
+<section id="trade"><h2><i>05</i> Sell your USB or save it for a Drill?</h2>
+<p>For cash, check the offer at a Fence. For the main bank vault, keep your first full USB and fill a second one. The Drill exchange requires both at once.</p>
+<div class="decision">
+<article class="sale panel"><span class="kicker">Sell at the Fence</span><h3>$200,000</h3><b>Base value for one full USB</b><p>At base value you keep $150,000 after replacing the USB, or $70,000 if you also paid all $80,000 in research. Both figures exclude keys and settlement costs. Notoriety can change the offer.</p><a href="/tools/sale-calculator/?add=usb_1_full&qty=1#tool-workspace">Estimate my sale →</a></article>
+<article class="deal panel"><span class="kicker">Trade at Lenny’s Motel</span><h3>Bank Drill</h3>
+<div class="recipe"><div><img src={icon('usb_1_full')} alt="" /><b>2× Full USB</b><small>Legendary</small></div><div><img src={icon('action_camera_2_full')} alt="" /><b>1× Full camera</b><small>Epic · Level 2</small></div><div><img src={icon('cash_1')} alt="" /><b>$50,000</b><small>Cash</small></div><div><img src={icon('drill_1')} alt="" /><b>1× Drill</b><small>Bank vault</small></div></div>
+<p>In the saloon, look for the Suspicious Door near the bar. Choose Barter and check the Drill offer. Use a full Epic Action Camera, not the starter camera.</p>
+<a href="/barter/?want=drill_1#exchange">Check the Drill trade →</a> &nbsp; <a href="/map/motel/">Motel map →</a></article>
+</div>
+</section>
+<section id="faq"><h2><i>06</i> USB Hacking Tool FAQ</h2>
+<div class="faq panel">
+<article><h4>Where do I get the right key?</h4><p>Check keys and cards you find as loot. Read the item description for the matching location and room. For the police armory, check the <a href="/barter/?want=vip_key_4#exchange">20 Evidence trade</a> at Lenny’s Motel.</p></article>
+<article><h4>Why didn’t my USB gain any points?</h4><p>Check for the unfinished item in your bag and the Secured Computer prompt. Ordinary desks won’t work. Let the action finish and inspect that same USB. If the prompt is unavailable, try another listed room.</p></article>
+<article><h4>Do I need two tools for a two-point computer?</h4><p>One unfinished tool collects both points. Keep using it across rooms until it reaches five. A Mini Drill only helps with a large safe and adds no USB progress.</p></article>
+<article><h4>What if my tool is already at 4/5?</h4><p>Use any available one-point computer you can reach with a key you own. A single Gas Station room is enough. Don’t plan on extra points carrying over to another USB.</p></article>
+<article><h4>Can I lose the USB on the way out?</h4><p>Yes. In Looty Bay, criminals lose their inventory on death. In the desert, death costs you all your loot. Store the first full USB before starting another run. <a href="/guides/death-and-arrest/">Check what you keep →</a></p></article>
+<article><h4>Why won’t the Drill trade accept my items?</h4><p>Inspect both USBs separately. Each must be full. Check the camera’s purple Epic rarity and full status, then confirm you have $50,000 in cash. A Code Tablet belongs to a different exchange.</p></article>
+</div>
+</section>
+<div class="credits"><span>Item values · Build {toolData.build} &nbsp; / &nbsp; Game imagery © Kefir</span><a href="/sources/">Data &amp; image credits →</a></div>
+<section class="next"><h2>Plan your next run</h2><div class="related">
+<a href="/guides/shipments/"><img src={icon('tablet_1_cumulative')} alt="" />Shipments guide <b>→</b></a>
+<a href="/guides/where-to-sell-loot/"><img src={icon('cash_1')} alt="" />Where to sell loot <b>→</b></a>
+<a href="/locations/looty-bay-bank/"><img src={icon('drill_1')} alt="" />Looty Bay Bank <b>→</b></a>
+</div></section>
+</article>
+</main></div>
+  <div slot="footer-content" class="usb-footer">
+    <a class="usb-brand" href="/"><img src="/brand/rr-emblem.webp" alt="" width="44" height="44" />
+      <span>ROB RUN<small>COMPANION</small></span>
+    </a>
+    <span>Independent fan guide. Not affiliated with Kefir.</span>
+    <a href="/about/">About</a>
+    <a href="/sources/">Sources</a>
+    <a href="/privacy/">Privacy</a>
+    <a href="/terms/">Terms</a>
+    <a href="/contact/">Contact</a>
+    {!homeGameplayPreview && <button type="button" data-analytics-preferences aria-expanded="false" hidden>Analytics preferences</button>}
+    <a href="#page-content">Back to top ↑</a>
+  </div>
+</BaseLayout>
+<script>
+  const root = document.querySelector<HTMLElement>('.usb-guide')!;
+  const pack = root.querySelector('.pack')!;
+  const boxes = [...pack.querySelectorAll('input')];
+  const packed = root.querySelector('#packed')!;
+  function updatePack() {
+    const n = boxes.filter(box=>box.checked).length;
+    packed.textContent = n + ' / ' + boxes.length + (n===boxes.length ? ' · Ready' : ' packed');
+  }
+  pack.addEventListener('change',updatePack);
+  window.addEventListener('pageshow',updatePack);
+  updatePack();
+
+  const filters = root.querySelector<HTMLElement>('.filters')!;
+  const buttons = filters.querySelectorAll('button');
+  const rows = [...root.querySelectorAll<HTMLElement>('#rows .row')];
+  const pins = [...root.querySelectorAll<HTMLElement>('#pins .pin')];
+  const count = root.querySelector('#count')!;
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    const district = button.dataset.filter;
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    for (const el of [...rows,...pins]) {
+      el.hidden = district!=='All' && el.dataset.area!==district;
+    }
+    count.textContent = pins.filter(p=>!p.hidden).length + ' buildings · ' + rows.filter(r=>!r.hidden).length + ' computers';
+  }));
+  filters.hidden = false;
+</script>
