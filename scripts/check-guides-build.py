@@ -101,6 +101,23 @@ for route in routes:
             assert section['id'] in page.ids
         words = len(re.sub('<[^>]+>', ' ', ' '.join(s['body'] for s in guide['sections'])).split())
         assert words >= 100, (route, words)
+    elif route == '/guides/how-to-heal/':
+        entry = next(g for g in catalog['articles'] if g['href'] == route)
+        schema = next(s for s in page.schemas if s['@type'] == 'Article')
+        assert schema['dateModified'] == entry['reviewedAt']
+        assert all(file_for(urlsplit(image).path).is_file() for image in schema['image'])
+        sections = {'use', 'compare', 'find', 'unlock', 'cabinet', 'kits', 'regen', 'faq'}
+        assert sections | {'slider', 'hp', 'suggest', 'explain'} <= set(page.ids)
+        assert all('#' + section in page.links for section in sections)
+        assert html.count('class="shot"') == 6 and html.count('class="medbody"') == 5
+        assert len({url for url in page.links if url.startswith('/tools/inventory/?')}) == 3
+        assert len({url for url in page.links if url.startswith('/map/#place=') and 'types=s-medicine' in url}) == 3
+        for item in ('painkiller_1', 'painkiller_2', 'afak_1', 'injector_1', 'injector_2'):
+            assert '/research/?unlock=' + item in page.links, item
+        for parent in ('/guides/', '/guides/beginner-guide/', '/guides/first-base/', '/guides/gear-and-bags/',
+                       '/items/painkiller_1/', '/items/afak_1/', '/items/injector_1/',
+                       '/items/pharma_pack_1/', '/items/first_aid_cabinet_1/', '/items/builder_first_aid_cabinet/'):
+            assert any(urlsplit(link).path == route for link in Page(file_for(parent).read_text(encoding='utf-8')).links), parent
     elif route == '/guides/usb-hacking-tool/':
         assert any(s['@type'] == 'Article' for s in page.schemas)
         assert {'versions', 'get', 'run', 'locations', 'trade', 'faq'} <= set(page.ids)

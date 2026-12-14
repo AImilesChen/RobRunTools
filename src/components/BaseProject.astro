@@ -34,6 +34,7 @@ const furniture=[['storage_1','Storage positions','storageSlotsCollection'],['sh
   :<Section title="Use at your base"><div class="panel"><h3>{p.name}</h3><p>{p.use}.</p>{parking&&<p>{parking} vehicle parking {parking===1?'position':'positions'}.</p>}
     {slots.length>0&&<dl class="base-slots">{slots.map(([key,count])=><div><dt>{slotLabels[key]}</dt><dd>{count}</dd></div>)}</dl>}
     {p.id==='collection_table'&&<a href="/tools/collection-calculator/">Plan your collection sets →</a>}
+    {p.id==='first_aid_cabinet_1'&&<a href="/guides/how-to-heal/#cabinet">Install and use the First Aid Cabinet →</a>}
     {p.purpose==='Land access'&&<p>Check the title requested at the vacant plot before buying. <a href={baseDirectory+'#first-base'}>Getting your first base →</a></p>}</div></Section>}
   {(warehouse||bench)&&<Section title="Before you buy"><div class="panel">
     <div class="qa"><b>Does the plot title come with this price?</b><p>Land access is separate. Match the title to the district and check the sign at a vacant plot.</p></div>

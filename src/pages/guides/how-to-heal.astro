@@ -1,0 +1,244 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { guideCatalog } from '../../lib/guides';
+import { canonicalUrl } from '../../lib/site-release.mjs';
+import { homeGameplayPreview } from '../../lib/home-game-media.mjs';
+import { toolData } from '../../lib/tool-data';
+import { medicines, branches, starter, pouch, cabinet, cabinetBudget, kits, locations, pointCount, money } from '../../lib/healing-guide';
+import hero from '../../../assets/home-gameplay/hero.webp';
+import city from '../../../assets/maps/looty-bay.webp';
+import hud from '../../../assets/healing-guide/heal-hud.jpg';
+import laptop from '../../../assets/healing-guide/heal-Laptop-1.webp';
+import plan from '../../../assets/healing-guide/heal-BuildingPlan-1.webp';
+import install from '../../../assets/healing-guide/heal-FirstAidCabinet-1.webp';
+import heal from '../../../assets/healing-guide/heal-FirstAidCabinet-2.webp';
+import respawn from '../../../assets/healing-guide/heal-FirstAidCabinet-3.webp';
+import '../../styles/healing-guide.css';
+
+const guide = guideCatalog.find(g=>g.slug==='how-to-heal')!;
+const title = 'How to Heal in ROB RUN – Healing Items & First Aid Cabinet';
+const description = 'Learn how to heal in ROB RUN, compare Painkillers, AFAK and Injectors, find pharmacies in Looty Bay and install a First Aid Cabinet at your base.';
+const canonical = canonicalUrl(guide.href);
+const article = {
+  '@context':'https://schema.org', '@type':'Article', headline:guide.title, description,
+  dateModified:guide.reviewedAt, mainEntityOfPage:canonical, inLanguage:'en',
+  image:[hero,hud,heal].map(img => new URL(img.src,canonical).href)
+};
+const crumbs = {
+  '@context':'https://schema.org', '@type':'BreadcrumbList',
+  itemListElement:[['Home','/'],['Guides','/guides/'],['How to heal',guide.href]].map(([name,path],i)=>
+    ({'@type':'ListItem',name,position:i+1,item:canonicalUrl(path)}))
+};
+const icons = import.meta.glob<string>(
+  '../../../assets/{item-icons,tool-icons}/{afak_1,belt_1,belt_2,first_aid_cabinet_1,home_1,injector_1,injector_2,laptop_1,painkiller_1,painkiller_2,pharma_pack_1}.webp',
+  {eager:true,query:'?url&no-inline',import:'default'}
+);
+function icon(id:string) {
+  const src = icons['../../../assets/item-icons/'+id+'.webp'] ?? icons['../../../assets/tool-icons/'+id+'.webp'];
+  if (!src) throw new Error('Missing healing guide artwork for ' + id);
+  return src;
+}
+const reviewed = new Date(guide.reviewedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const saving = money(medicines[1].price-2*starter.basic.price);
+---
+<BaseLayout {title} {description} shareImage={hero.src} shareImageAlt="ROB RUN base and Plot Plan" pageType="article">
+  <Fragment slot="reference-ribbon" />
+  <script type="application/ld+json" set:html={JSON.stringify(article)} />
+  <script type="application/ld+json" set:html={JSON.stringify(crumbs)} />
+  <div class="healing-guide">
+    <div class="crumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / How to heal</div>
+    <main>
+      <div class="banner"><div class="scenePhoto"></div>
+      <div class="intro"><div class="eyebrow">Healing items &amp; First Aid Cabinets</div>
+      <h1>How to heal<br/> in <em>ROB RUN</em></h1>
+      <p>Press <kbd>Tab</kbd>, select your medicine and choose <b>Use</b>. If you have a pouch, press the number under the medicine on your hotbar. At home, look for <b>Heal</b> on the wall cabinet.</p>
+      <div class="buttons"><a class="cta" href="#use">Heal now ↓</a><a class="line" href="#find">Find medicine ↓</a><a class="line" href="#cabinet">First aid cabinet ↓</a></div>
+      </div>
+      <div class="heroArt"><img alt="" src={icon('painkiller_1')} /><img alt="" src={icon('afak_1')} /><img alt="" src={icon('injector_1')} /></div></div>
+      <div class="stats"><div><strong>100 HP</strong>Full health</div><div><strong>{medicines.length}</strong>Healing items</div><div><strong>{pointCount}</strong>Medicine search points</div><div><strong>{money(cabinetBudget)}</strong>New cabinet + research</div></div>
+      <div class="jump" role="navigation" aria-label="On this page"><span>On this page</span><a href="#use">01 &nbsp;Use medicine</a><a href="#compare">02 &nbsp;Compare items</a><a href="#find">03 &nbsp;Map</a><a href="#unlock">04 &nbsp;Research</a><a href="#cabinet">05 &nbsp;Cabinet</a><a href="#kits">06 &nbsp;Loadouts</a><a href="#regen">07 &nbsp;Free healing</a><a href="#faq">08 &nbsp;FAQ</a></div>
+
+      <section id="use"><h2><i>01</i>How to use healing items</h2>
+      <div class="panel teach">
+      <div class="hud">
+      <button type="button" class="shot" aria-haspopup="dialog" aria-label="Enlarge gameplay HUD"><img src={hud.src} width={hud.width} height={hud.height} alt="ROB RUN gameplay with health at bottom left and an Injector on key 4" /><span aria-hidden="true">⤢</span><i class="frameHP"></i><i class="frameSlot"></i></button>
+      <div class="zoom"><div><div class="hp"></div>01 &nbsp; White health bar</div><div><div class="hotbar"></div>02 &nbsp; Injector in slot 4</div></div>
+      </div>
+      <div class="steps">
+      <article><small>01</small><div><h3>Check the white bar</h3><p>Look at your own row at the bottom left. The white bar shows health. The blue segments above it show armor. If only blue is missing, save your medicine.</p></div></article>
+        <article><small>02</small><div><h3>Use medicine from your bag</h3><p>Move somewhere quiet. Open your inventory with <kbd>Tab</kbd> or <kbd>I</kbd>, select Painkillers, an Injector or an AFAK, then choose <b>Use</b>. Wait for the action to finish. Stay still for an AFAK.</p></div></article>
+        <article><small>03</small><div><h3>Set up a shortcut</h3><p>Equip a Versatile Pouch and drag medicine into a free quick slot. Close the bag and press the key under its icon. This screenshot shows <kbd>4</kbd>. Your slot may differ.</p></div></article>
+      </div></div>
+      <div class="demo"><div><small>Example &nbsp; / &nbsp; One dose</small><h3>From 75 to 100 HP</h3></div><div><kbd>Tab</kbd> <em>→</em> <span><img alt="" src={icon('painkiller_1')} />Uncommon Painkillers</span> <em>→</em> <b>Use</b></div><div><b>+25 HP</b><div class="fill"></div></div></div>
+      <div class="tip"><img alt="" src={icon('belt_1')} /><div><b>Quick slots grayed out?</b> Check that you equipped the pouch. Common, Uncommon, Epic and Legendary pouches provide 1, 2, 3 and 4 slots respectively. The default shortcut keys run from 3 to 6.</div></div>
+      </section>
+
+      <section id="compare"><h2><i>02</i>Which healing item should you use?</h2>
+      <p>For a small gap in your health bar, start with Painkillers. If you can stand still for ten seconds, an AFAK gives the most HP per dollar. An Injector has the shortest action, but its recovery arrives in five pulses.</p>
+      <div class="meds">
+        {medicines.map(m=>
+          <article class:list={['panel',m.rarity]}>
+            <div class="art"><small>{m.rarity}</small><img alt={m.rarity+' '+m.name} src={icon(m.id)} loading="lazy" /></div>
+            <div class="medbody">
+              <h3>{m.name}</h3>
+              <div class="gain">+{m.hp} HP</div>
+              <div class="tag">{m.note}</div>
+              <dl>{m.stats.map(([label,value])=><div><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+            </div>
+          </article>
+        )}
+      </div>
+      <p class="note">Full action includes drawing and putting away the item. Cooldown is tracked separately. Injector pulses arrive once per second. Prices use the Black Market reference and assume you receive the entire heal.</p>
+      <div class="panel calc">
+        <div>
+          <label for="slider">Your current health</label><output id="hp" for="slider">60 / 100 HP</output>
+          <input id="slider" type="range" min="1" max="100" value="60" data-price={money(starter.basic.price)} />
+        </div>
+        <div class="result" aria-live="polite">
+          <b id="suggest">40 HP missing</b>
+          <span id="explain">One Epic Painkiller covers the gap in a single dose. Two Uncommon doses cost {saving} less if you can wait.</span>
+        </div>
+      </div>
+      </section>
+
+      <section id="find"><h2><i>03</i>Where to find medicine in Looty Bay</h2>
+      <p>Start with the pharmacy closest to you. Both shops have 12 recorded medicine search points. A marker shows where to look. The actual contents can change, and another player may have searched there first.</p>
+      <div class="panel map">
+      <div class="island"><img src={city.src} width={city.width} height={city.height} alt="Looty Bay map with both pharmacies and Cottage No. 4" loading="lazy" />
+        {locations.map((place,i)=><a style={{left:place.x+'%',top:place.y+'%'}} href={'#place'+i} aria-label={'See '+place.name}>{i+1}</a>)}
+      </div>
+      <div class="places"><div class="eyebrow">Looty Bay &nbsp; / &nbsp; Medicine</div>
+        {locations.map((place,i)=>
+          <a id={'place'+i} href={place.href}>
+            <small>0{i+1}</small>
+            <div><h3>{place.name}</h3>{place.area} · {place.count} search {place.count===1?'point':'points'}</div>↗
+          </a>
+        )}
+      <a class="cta" href="/map/#types=s-medicine&amp;tab=points&amp;view=2d">See all {pointCount} points on the map →</a></div></div>
+      <div class="tip warn"><img alt="Medications loot" src={icon('pharma_pack_1')} /><div><b>Found an item called “Medications”?</b> Keep it for a <a href="/guides/collection-table/">collection order</a> or sell it. It has no healing action. To restore health, look for the five items above.</div></div>
+      </section>
+
+      <section id="unlock"><h2><i>04</i>How to unlock your first medicine</h2>
+      <p>At Lenny’s Motel, open <b>Shipments</b> with <kbd>H</kbd> and choose <b>Gear</b>. Research the Common Versatile Pouch first, then Uncommon Painkillers. Visit the Black Market laptop to buy the items you just unlocked. A Common pouch costs <b>{money(pouch.price)}</b> and three Uncommon doses cost <b>{money(3*starter.basic.price)}</b>. Skip any fee you have already paid.</p>
+      <div class="panel path"><div><img alt="" src={icon('belt_1')} /><div><small>Step 01</small><h3>Versatile Pouch</h3>Research · {money(pouch.fee)}</div></div><div><img alt="" src={icon('painkiller_1')} /><div><small>Step 02</small><h3>Painkillers</h3>Research · {money(starter.basic.research.fee)}</div></div><div><img alt="" src={icon('laptop_1')} /><div><small>Step 03</small><h3>Black Market</h3>Pouch + 3 doses · {money(starter.cost)}</div></div><div class="total"><small>From scratch</small><strong>{money(starter.cost+starter.basic.research.total)}</strong><a href="/research/?unlock=painkiller_1">Plan research →</a></div></div>
+      <h3 class="sub">What to research next</h3>
+      <p>Choose the AFAK branch for an inexpensive full heal, or follow the Epic Painkillers branch to reach Injectors. The two branches share the first {money(starter.basic.research.total)} of research.</p>
+      <div class="panel table"><div class="thead"><span>Research target</span><span>Unlock first</span><span>Requirement</span><span>Node fee</span><span>From zero</span></div>
+        {branches.map(({id,name,rarity,research})=>
+          <a class="row" href={research.url}>
+            <span><img alt="" src={icon(id)} loading="lazy" />{name} · {rarity} ↗</span>
+            <span data-name="Unlock first">{research.requires}</span>
+            <span data-name="Requirement">Tier {research.tier}{research.years?' + '+research.years+' jail years':''}</span>
+            <span data-name="Node fee">{money(research.fee)}</span>
+            <span data-name="From zero">{money(research.total)}</span>
+          </a>
+        )}
+      </div>
+      <p class="note">Tier refers to settlement access. “From zero” includes all earlier research on that path, before purchases. Check your accumulated jail time in-game before budgeting for the AFAK.</p>
+      </section>
+
+      <section id="cabinet"><h2><i>05</i>How to install a First Aid Cabinet</h2>
+      <p>Check your main building first. If a wall cabinet already offers <b>Heal</b>, use it now. To add a recovery point elsewhere on your plot, find an empty first aid slot before buying another cabinet.</p>
+      <div class="panel order"><img alt="First Aid Cabinet box" src={icon('first_aid_cabinet_1')} /><div><small>Tier 1 &nbsp; / &nbsp; Furnishings</small><h3>First Aid Cabinet</h3>Leave a 2 × 2 space in your bag.</div><div class="cost"><span>Research<strong>{money(cabinet.fee)}</strong></span><span>Purchase<strong>{money(cabinet.price)}</strong></span><span>Total<strong>{money(cabinetBudget)}</strong></span></div></div>
+      <div class="cabinet">
+      <article class="panel"><button type="button" class="shot" aria-haspopup="dialog" aria-label="Enlarge Buy the box"><img src={laptop.src} width={laptop.width} height={laptop.height} loading="lazy" alt="Buy the box" /><span aria-hidden="true">⤢</span></button><div><h3><i>01</i>Buy the box</h3><p>Open Shipments, find <b>First Aid Cabinet</b> under Furnishings and pay the research fee once. Use the Black Market laptop to buy the box. Check your bag before leaving.</p></div></article>
+        <article class="panel"><button type="button" class="shot" aria-haspopup="dialog" aria-label="Enlarge Open the indoor plan"><img src={plan.src} width={plan.width} height={plan.height} loading="lazy" alt="Open the indoor plan" /><span aria-hidden="true">⤢</span></button><div><h3><i>02</i>Open the indoor plan</h3><p>Carry the box into the building you want to use. Find the blue plan on the wall and select <b>Modification</b>. The outdoor Plot Plan controls buildings on your land.</p></div></article>
+        <article class="panel"><button type="button" class="shot" aria-haspopup="dialog" aria-label="Enlarge Match the cross icon"><img src={install.src} width={install.width} height={install.height} loading="lazy" alt="Match the cross icon" /><span aria-hidden="true">⤢</span></button><div><h3><i>03</i>Match the cross icon</h3><p>In the building plan, find <b>Furniture</b>. Drag the box from your bag to the slot marked with a cross. This example shows a Car Garage. Check that the slot now holds the cabinet.</p></div></article>
+        <article class="panel"><button type="button" class="shot" aria-haspopup="dialog" aria-label="Enlarge Walk up and heal"><img src={heal.src} width={heal.width} height={heal.height} loading="lazy" alt="Walk up and heal" /><span aria-hidden="true">⤢</span></button><div><h3><i>04</i>Walk up and heal</h3><p>Close the plan and find the cabinet on the wall. When injured, press the displayed key (<b>E</b> here) for <b>Heal</b>. Let the three-second action finish and check the white bar.</p></div></article></div>
+      <div class="panel respawn"><button type="button" class="shot" aria-haspopup="dialog" aria-label="Enlarge Respawn location menu"><img src={respawn.src} width={respawn.width} height={respawn.height} loading="lazy" alt="Respawn location menu" /><span aria-hidden="true">⤢</span></button><div><h3>Where will I respawn?</h3><p>If you die in your settlement, check the <b>Respawn location</b> list. The example shows Bedroom and Left Building. Your available rooms depend on your base and its installed cabinets.</p>
+      <p>The Trailer has one recorded cabinet slot, the Small House two and the Mansion three. Each garage, Workshop, Warehouse, Grow Room and Chemical Laboratory has one. An occupied slot already counts toward that limit.</p>
+      <a href="/items/first_aid_cabinet_1/">Check cabinet requirements →</a> &nbsp; <a href="/guides/first-base/">First base guide →</a></div></div>
+      </section>
+
+      <section id="kits"><h2><i>06</i>How much medicine should you carry?</h2>
+      <p>Choose a starting kit based on your unlocked items and the room in your bag. Each budget covers medicine only. Open the planner to see the stacks alongside the rest of your loot.</p>
+      <div class="kits">
+        {kits.map(kit=>
+          <article class="panel">
+            <div class="flex"><h3>{kit.title}</h3><strong>{money(kit.cost)}</strong></div>
+            <p>{kit.note}</p>
+            {kit.items.map(m=>
+              <div class="kitrow"><img alt="" src={icon(m.id)} loading="lazy" />{m.rarity} {m.name}<b>× {m.qty}</b></div>
+            )}
+            <a href={kit.href}>Pack {kit.cells} {kit.cells===1?'cell':'cells'} in the planner →</a>
+          </article>
+        )}
+      </div>
+      </section>
+
+      <section id="regen"><h2><i>07</i>Can you heal for free?</h2>
+      <div class="panel regen"><div><h3>Check your role in Looty Bay</h3><p>After five seconds without damage, passive recovery restores 5 HP every quarter second up to your role’s limit. A Civilian can recover to full health. For a Criminal or a Police Officer, automatic recovery stops at 20 HP.</p><p>At 38 HP as a Criminal, waiting won’t add health. Use your supplies or return to a working cabinet. A cabinet heal costs no portable medicine.</p></div>
+      <div class="bars"><div><b>Civilian</b><strong>100 HP</strong><div><span style="width:100%"></span></div></div><div><b>Criminal</b><strong>20 HP</strong><div><span style="width:20%"></span></div></div><div><b>Police Officer</b><strong>20 HP</strong><div><span style="width:20%"></span></div></div></div></div>
+      </section>
+
+      <section id="faq"><h2><i>08</i>Common healing questions</h2>
+      <div class="panel faq">
+        <article><h4>How do I heal without a pouch?</h4><p>Press Tab or I, select a usable healing item and choose Use. If you only have loot called Medications, you still need Painkillers, an AFAK or an Injector.</p></article>
+        <article><h4>What is the fastest way to heal?</h4><p>An Injector takes 0.9 seconds to activate, with a 1.8-second full action. Its HP arrives gradually. For 40 HP in one burst, Epic Painkillers deliver the full amount together.</p></article>
+        <article><h4>Can I recover without buying medicine?</h4><p>Check your role and wait for passive recovery if you are below its cap. You can also search pharmacies for supplies or use an installed First Aid Cabinet at home.</p></article>
+        <article><h4>Where can I find Painkillers without a base?</h4><p>Try either <a href="#find">Looty Bay pharmacy</a>. For a predictable supply, research the Common pouch and Uncommon Painkillers at Lenny’s Motel, then check the laptop for stock.</p></article>
+        <article><h4>Is an AFAK better than Painkillers?</h4><p>At 75 HP, one $500 Uncommon dose covers the 25 HP gap while you move. At 20 HP, one $500 AFAK covers all 80 missing HP if you can stay still. Both stop at 100 HP.</p></article>
+        <article><h4>Why did my AFAK stop working?</h4><p>Jumping interrupts the action. Stand still and wait for the progress indicator to finish. Check your health, item count and cooldown before starting another use.</p></article>
+        <article><h4>Which key uses the medicine in my pouch?</h4><p>Look at the shortcut directly below the icon. The example shows 4. If your key does nothing, check the slot assignment and your current bindings.</p></article>
+        <article><h4>Why is my health going up slowly after an Injector?</h4><p>There are five pulses. Each restores 8 HP for Epic or 16 HP for Legendary. Check the bar after the last pulse before spending another dose.</p></article>
+        <article><h4>Can I put a cabinet in the starter Trailer?</h4><p>The Trailer plan lists one first aid position. Look for a wall cabinet first. If the position is empty, open the indoor plan and move the purchased box to the matching cross icon.</p></article>
+        <article><h4>Why can’t I find the cabinet I researched?</h4><p>Research unlocks the purchase. Check the Black Market, make room for a 2 × 2 box and buy it. If you already own one, open the plan inside the intended building.</p></article>
+        <article><h4>Will a cabinet revive me in Looty Bay?</h4><p>The cabinet is a base recovery point. If you are already down, follow the revive or respawn options on your screen. The available choices depend on where you fell. <a href="/guides/death-and-arrest/">See death and arrest rules →</a></p></article>
+        <article><h4>How do I restore the blue armor bar?</h4><p>Look for a <a href="/items/armor_plate_1/">Steel Plate</a> to restore armor. Healing items refill the white health bar. Check which bar is short before using either item.</p></article></div>
+      </section>
+      <div class="credits"><span>Game imagery © Kefir &nbsp;·&nbsp; Build {toolData.build} reference &nbsp;·&nbsp; Reviewed <time datetime={guide.reviewedAt}>{reviewed}</time></span><a href="/sources/">Game data notes →</a></div>
+      <section class="next"><h2>Plan your next run</h2><div class="related"><a href="/guides/shipments/"><img alt="" src={icon('laptop_1')} />Shipments guide<b>→</b></a><a href="/guides/first-base/"><img alt="" src={icon('home_1')} />Your first base<b>→</b></a><a href="/guides/gear-and-bags/"><img alt="" src={icon('belt_2')} />Gear &amp; bags<b>→</b></a></div>
+      </section>
+      <dialog aria-label="Game screenshot">
+        <button type="button" aria-label="Close image" autofocus>×</button>
+        <img src={hud.src} alt="" />
+      </dialog>
+    </main>
+  </div>
+  <div slot="footer-content" class="healing-footer">
+    <a class="healing-brand" href="/"><img src="/brand/rr-emblem.webp" alt="" width="44" height="44" />
+      <span>ROB RUN<small>COMPANION</small></span>
+    </a>
+    <span>Independent fan guide. Not affiliated with Kefir.</span>
+    <a href="/about/">About</a>
+    <a href="/sources/">Sources</a>
+    <a href="/privacy/">Privacy</a>
+    <a href="/terms/">Terms</a>
+    <a href="/contact/">Contact</a>
+    {!homeGameplayPreview && <button type="button" data-analytics-preferences aria-expanded="false" hidden>Analytics preferences</button>}
+    <a href="#page-content">Back to top ↑</a>
+  </div>
+</BaseLayout>
+<script>
+  const root = document.querySelector<HTMLElement>('.healing-guide')!;
+  const dialog = root.querySelector('dialog')!;
+  const preview = dialog.querySelector('img')!;
+  for (const shot of root.querySelectorAll<HTMLButtonElement>('.shot')) {
+    shot.addEventListener('click',()=>{
+      const image = shot.querySelector('img')!;
+      preview.src=image.src;
+      preview.alt=image.alt;
+      dialog.showModal();
+    });
+  }
+  dialog.addEventListener('click',e=>{
+    if (e.target !== preview) dialog.close();
+  });
+  const slider = root.querySelector<HTMLInputElement>('#slider')!;
+  const hp = root.querySelector<HTMLOutputElement>('#hp')!;
+  const suggest = root.querySelector<HTMLElement>('#suggest')!;
+  const explain = root.querySelector<HTMLElement>('#explain')!;
+  const standard = explain.textContent!;
+  function updateHealth() {
+    const gap = Number(slider.max)-slider.valueAsNumber;
+    hp.value = slider.value+' / '+slider.max+' HP';
+    suggest.textContent = gap ? gap+' HP missing' : 'Your health is full';
+    if (!gap) explain.textContent = 'Save your supplies. Check the blue armor segments separately.';
+    else if (gap<=25) explain.textContent = 'One Uncommon Painkiller covers the gap for '+slider.dataset.price+'.';
+    else if (gap<=40) explain.textContent = standard;
+    else if (gap<=80) explain.textContent = 'One AFAK covers the gap if you can stay still. A Legendary Injector can cover it over five pulses while you move.';
+    else explain.textContent = 'One AFAK covers the gap. Allow 10 seconds for the full action. Even a Legendary Injector alone leaves you short.';
+  }
+  slider.addEventListener('input',updateHealth);
+  updateHealth();
+</script>

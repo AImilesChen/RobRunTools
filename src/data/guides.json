@@ -542,7 +542,7 @@
         {
           "id": "pack-the-bag",
           "title": "Pack the bag you have",
-          "body": "<p>Choose a container in <a href=\"/tools/inventory/\">the inventory planner</a>, add items and inspect both the packed layout and overflow list. Item shapes and stacks matter; free area alone does not guarantee a shape will fit.</p><p>Cargo uses separate carrying rules in the tool and is not silently packed into a normal item bag. Change the container before changing a plan’s item quantities.</p>"
+          "body": "<p>Choose a container in <a href=\"/tools/inventory/\">the inventory planner</a>, add items and inspect both the packed layout and overflow list. Item shapes and stacks matter; free area alone does not guarantee a shape will fit.</p><p>Cargo uses separate carrying rules in the tool and is not silently packed into a normal item bag. Leave room for <a href=\"/guides/how-to-heal/#kits\">healing supplies</a>. Change the container before changing a plan’s item quantities.</p>"
         },
         {
           "id": "review-what-you-risk",

@@ -30,5 +30,7 @@ import collectionTable from '../../assets/item-icons/collection_table.webp';
 import {gameScenes} from './game-scenes';
 import partyScene from '../../assets/friends-guide/party-friends.webp';
 const sharedScenes={partyScene,basePlanningScene:gameScenes.base.image,garageScene:gameScenes.garage.image,bankScene:gameScenes.bank.image,cashRoomScene:gameScenes.cashRoom.image,blackMarketScene:gameScenes.blackMarket.image,chaseScene:gameScenes.chase.image,desertScene:gameScenes.desert.image,worldScene:gameScenes.world.image,serverMenuScene:gameScenes.server.image,researchScene:gameScenes.research.image,lootScene:gameScenes.loot.image,helpScene:gameScenes.help.image,crewScene:gameScenes.crew.image};
-export const guideArt = { usb, fullUsb, portableSafe, expensiveSafe, prisonScene, motelScene, worldMap, cityMap, prisonMap, policeScene, inventoryScene, equipmentScene, gold, cash, cargo, camera, rifleA, rifleB, backpack, radio, watch, console,graphicsCard,workstation,laptop,phone,tablet,gameConsole,collectionTable,...sharedScenes };
+import afak from '../../assets/item-icons/afak_1.webp';
+import painkillers from '../../assets/item-icons/painkiller_1.webp';
+export const guideArt = { afak, painkillers, usb, fullUsb, portableSafe, expensiveSafe, prisonScene, motelScene, worldMap, cityMap, prisonMap, policeScene, inventoryScene, equipmentScene, gold, cash, cargo, camera, rifleA, rifleB, backpack, radio, watch, console,graphicsCard,workstation,laptop,phone,tablet,gameConsole,collectionTable,...sharedScenes };
 export const guideScenes = new Set(['prisonScene', 'motelScene', 'worldMap', 'cityMap', 'prisonMap', 'policeScene', 'inventoryScene', 'equipmentScene',...Object.keys(sharedScenes)]);

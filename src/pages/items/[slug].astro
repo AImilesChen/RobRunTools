@@ -139,6 +139,8 @@ const pageDescription = isPuzzle
           </div>}
           {weapon && <p class="weapon-sale-base">Fence base · {weapon.sellBase===null?'Unknown':'$'+weapon.sellBase.toLocaleString('en-US')} before Notoriety. <a href={`/tools/sale-calculator/?add=${weapon.id}&qty=1`}>Estimate sale ↗</a></p>}
           <div class="detail-actions">
+            {['painkiller_1','painkiller_2','afak_1','injector_1','injector_2','pharma_pack_1'].includes(item.slug) && <a class="btn" href="/guides/how-to-heal/">How to heal →</a>}
+            {['first_aid_cabinet_1','builder_first_aid_cabinet'].includes(item.slug) && <a class="btn" href="/guides/how-to-heal/#cabinet">Cabinet installation guide →</a>}
             {isCargoSafe && <a class="btn" href="/guides/expensive-safe-vs-portable-safe/">Compare safe prices →</a>}
             {['usb_1_cumulative', 'usb_1_full'].includes(item.slug) && <a class="btn" href="/guides/usb-hacking-tool/">USB guide &amp; locations →</a>}
             {isTicket ? <a class="btn" href="#ticket-values">See ticket values ↓</a> : hasHistory && <a class="btn btn-dark" href="#price-history">Price history ↓</a>}

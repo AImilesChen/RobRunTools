@@ -1,6 +1,18 @@
 {
   "articles": [
     {
+      "slug": "how-to-heal",
+      "href": "/guides/how-to-heal/",
+      "title": "How to Heal in ROB RUN: Healing Items & First Aid Cabinets",
+      "category": "combat",
+      "also": "start",
+      "summary": "Use medicine from your bag, compare five healing items, find pharmacies in Looty Bay and install a First Aid Cabinet at home.",
+      "keywords": "healing hp restore health regen painkillers AFAK injector first aid cabinet respawn hotbar quick slots versatile pouch medical supplies pharmacy",
+      "art": ["painkillers", "afak"],
+      "reviewedAt": "2026-12-13",
+      "minutes": 9
+    },
+    {
       "slug": "usb-hacking-tool",
       "href": "/guides/usb-hacking-tool/",
       "title": "ROB RUN USB Hacking Tool Guide",
