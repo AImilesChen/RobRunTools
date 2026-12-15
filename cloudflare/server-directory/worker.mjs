@@ -83,12 +83,22 @@ async function assemble(db, slot, now, previous) {
   return {checkedAt, payload: JSON.stringify(snapshot)};
 }
 
+// An older build may already have published this window without population fields.
+// JSON null is an observed unknown and must not repeatedly trigger a backfill.
+export function legacyPopulationSlot(sql) {
+  const last=sql(`SELECT slot,json_type(payload,'$.rows[0].level') AS field
+    FROM directory_snapshots WHERE published=1 ORDER BY slot DESC LIMIT 1`)[0];
+  return last && last.field==null ? last.slot : null;
+}
+
 // Each minute handles a bounded chunk. Only a validated, complete generation can become current.
 export async function syncTick(env, scheduledTime, {now = Date.now(), fetcher = fetch} = {}) {
   const {SERVER_DB: db, SERVER_LIST: kv} = env;
   if (!db || !kv) throw Error('Missing directory bindings');
-  const slot = Math.floor(scheduledTime / INTERVAL) * INTERVAL;
-  if (now < slot || now >= slot + INTERVAL) return 'late';
+  const windowStart = Math.floor(scheduledTime / INTERVAL) * INTERVAL;
+  if (now < windowStart || now >= windowStart + INTERVAL) return 'late';
+  // Reserve one adjacent staging key. Leave the published generation intact for rollback.
+  const slot = env.legacySlot === windowStart ? windowStart + 1 : windowStart;
   const latest = await sql(db, 'SELECT slot,published FROM directory_snapshots WHERE slot>=? ORDER BY slot DESC LIMIT 1', slot).first();
   if (latest && (latest.slot > slot || latest.published)) return 'complete';
   const lock = await sql(db, `INSERT INTO directory_control(singleton,next_attempt) VALUES(1,?)

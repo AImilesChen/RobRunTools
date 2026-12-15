@@ -4,7 +4,7 @@ import { GROUPS, DIRECTORY_KEY, PREVIOUS_KEY, INTERVAL, normalizePage, activeSta
 import { handleServerApi, readDirectory } from '../src/lib/server-api.mjs';
 import { LIFETIME, cleanTimers } from '../src/lib/server-timer.mjs';
 import { localBindings } from './server-directory-local.mjs';
-import { syncTick } from '../cloudflare/server-directory/worker.mjs';
+import { legacyPopulationSlot, syncTick } from '../cloudflare/server-directory/worker.mjs';
 import { onRequest } from '../functions/api/servers/[action].js';
 
 const minute = 60000;
@@ -34,6 +34,29 @@ async function publish(env, start = now) {
   assert.equal(await tick(env,start+minute),'published');
   assert.equal(await tick(env,start+minute*2),'complete');
 }
+
+test('backfill a previous-format snapshot once in the same window, preserving it during staging and rollback',async t=>{
+  const env=bindings(t);
+  await publish(env);
+  assert.equal(legacyPopulationSlot(env.sql),null);
+  const old=JSON.parse(env.store.get(DIRECTORY_KEY));
+  for (const r of old.rows) { delete r.level; delete r.observed; }
+  const payload=JSON.stringify(old);
+  env.store.set(DIRECTORY_KEY,payload);
+  env.sql('UPDATE directory_snapshots SET payload=? WHERE slot=?',payload,slot);
+  env.legacySlot=legacyPopulationSlot(env.sql);
+  assert.equal(env.legacySlot,slot);
+  assert.equal(await tick(env,now+3*minute,p=>{p.servers[0].occupancy=0;return p}),'collecting');
+  assert.equal(env.store.get(DIRECTORY_KEY),payload);
+  env.legacySlot=legacyPopulationSlot(env.sql);
+  assert.equal(await tick(env,now+4*minute),'published');
+  assert.equal(env.store.get(PREVIOUS_KEY),payload);
+  assert.ok(JSON.parse(env.store.get(DIRECTORY_KEY)).rows.every(r=>r.level===0));
+  env.legacySlot=legacyPopulationSlot(env.sql);
+  assert.equal(env.legacySlot,null);
+  assert.equal(await tick(env,now+5*minute),'complete');
+  await publish(env,now+INTERVAL);
+});
 
 test('strict region, paging, freshness and State validation',()=>{
   const p = pageFor(GROUPS[0]);

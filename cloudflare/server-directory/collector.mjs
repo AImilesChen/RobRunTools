@@ -3,7 +3,7 @@ import migration from './migrations/0001_directory.sql';
 import activity from './migrations/0002_activity.sql';
 import { checkOpenings, directoryReport, historyFor, limitedFetch, mergeRecent, pruneHistory, recordRows, resolveMissing } from './activity.mjs';
 import { stateId, LIFETIME } from '../../src/lib/server-timer.mjs';
-import { syncTick } from './worker.mjs';
+import { legacyPopulationSlot, syncTick } from './worker.mjs';
 import { DIRECTORY_KEY, PREVIOUS_KEY, INTERVAL, QUICK_INTERVAL, activeStates } from '../../src/lib/server-directory.mjs';
 
 // One SQLite-backed object owns staging, publication and the two cached generations.
@@ -27,6 +27,7 @@ export class StateDirectory extends DurableObject {
     ctx.storage.sql.exec(activity);
     this.db = localDatabase(ctx.storage);
     this.sql = (query,...params) => ctx.storage.sql.exec(query,...params).toArray();
+    this.legacySlot = legacyPopulationSlot(this.sql);
     this.pending = new Map();
     this.lookups = new Map();
     this.quickAt = Number(this.sql("SELECT value FROM directory_limits WHERE kind='quick'")[0]?.value || 0);
@@ -47,6 +48,10 @@ export class StateDirectory extends DurableObject {
     const next=quickSlot+QUICK_INTERVAL;
     const prior=await store.get('attempt');
     const attempt=prior?.slot===slot ? prior : {slot,count:0};
+    if (this.legacySlot===slot && attempt.complete) {
+      attempt.complete=false;
+      attempt.count=0;
+    }
     await store.setAlarm(Math.min(next,now+45000));
     if (prior?.slot!==slot) pruneHistory(this.sql,now);
     const fetcher=limitedFetch(this.sql,'sync');
@@ -62,12 +67,13 @@ export class StateDirectory extends DurableObject {
     if (!attempt.complete && attempt.count<30) {
       attempt.count++;
       try {
-        const result=await syncTick({SERVER_DB:this.db,SERVER_LIST:store},now,{fetcher});
+        const result=await syncTick({SERVER_DB:this.db,SERVER_LIST:store,legacySlot:this.legacySlot},now,{fetcher});
         if (result==='published' || result==='complete') {
           const snapshot=JSON.parse(await store.get(DIRECTORY_KEY));
           recordRows(this.sql,snapshot.rows.map(r=>({...r,observed:r.observed??snapshot.checkedAt})));
           this.cached=null;
           this.lookups.clear();
+          this.legacySlot=null;
           attempt.complete=true;
         }
       } catch (err) { this.failure('full',err); }
@@ -114,7 +120,8 @@ export class StateDirectory extends DurableObject {
     const url=new URL(request.url);
     const alarm=await store.getAlarm();
     // Bring forward an alarm left by the former six-hour-only scheduler.
-    if ((alarm===null || alarm>now+QUICK_INTERVAL) && !this.starting) {
+    const upgrade=this.legacySlot===Math.floor(now/INTERVAL)*INTERVAL && alarm>now+45000;
+    if ((alarm===null || alarm>now+QUICK_INTERVAL || upgrade) && !this.starting) {
       this.starting=true;
       try { await store.setAlarm(now+1000); } finally { this.starting=false; }
     }
