@@ -20,10 +20,22 @@ const guide = guideCatalog.find(g=>g.slug==='how-to-heal')!;
 const title = 'How to Heal in ROB RUN – Healing Items & First Aid Cabinet';
 const description = 'Learn how to heal in ROB RUN, compare Painkillers, AFAK and Injectors, find pharmacies in Looty Bay and install a First Aid Cabinet at your base.';
 const canonical = canonicalUrl(guide.href);
-const [mobileHero, hudPreview] = await Promise.all([
-  getImage({ src: hero, width: 1120, format: 'webp', quality: 87 }),
+const [mobileHero, ...hudPreviews] = await Promise.all([
+  getImage({ src: hero, width: 1120, format: 'webp', quality: 79 }),
+  getImage({ src: hud, width: 960, format: 'webp', quality: 88 }),
+  getImage({ src: hud, width: 1120, format: 'webp', quality: 88 }),
   getImage({ src: hud, width: 1440, format: 'webp', quality: 88 }),
 ]);
+const hudImage = {
+  src: hudPreviews[2].src,
+  srcset: hudPreviews.map(image => `${image.src} ${image.attributes.width}w`).join(', '),
+  sizes: '(max-width: 700px) calc(100vw - 30px), (max-width: 940px) min(720px, calc(92vw - 48px)), 640px',
+  width: hud.width,
+  height: hud.height,
+  loading: 'lazy' as const,
+  fetchpriority: 'low' as const,
+  decoding: 'async' as const,
+};
 const article = {
   '@context':'https://schema.org', '@type':'Article', headline:guide.title, description,
   dateModified:guide.reviewedAt, mainEntityOfPage:canonical, inLanguage:'en',
@@ -54,7 +66,7 @@ const saving = money(medicines[1].price-2*starter.basic.price);
   <Fragment slot="reference-ribbon" />
   <script type="application/ld+json" set:html={JSON.stringify(article)} />
   <script type="application/ld+json" set:html={JSON.stringify(crumbs)} />
-  <div class="healing-guide" style={{ '--healing-hero-mobile': `url("${mobileHero.src}")`, '--healing-hud-preview': `url("${hudPreview.src}")` }}>
+  <div class="healing-guide" style={{ '--healing-hero-mobile': `url("${mobileHero.src}")` }}>
     <div class="crumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / How to heal</div>
     <main>
       <div class="banner"><div class="scenePhoto"></div>
@@ -70,8 +82,8 @@ const saving = money(medicines[1].price-2*starter.basic.price);
       <section id="use"><h2><i>01</i>How to use healing items</h2>
       <div class="panel teach">
       <div class="hud">
-      <button type="button" class="shot" aria-haspopup="dialog" aria-label="Enlarge gameplay HUD"><img src={hudPreview.src} data-full-src={hud.src} width={hud.width} height={hud.height} loading="lazy" fetchpriority="low" alt="ROB RUN gameplay with health at bottom left and an Injector on key 4" /><span aria-hidden="true">⤢</span><i class="frameHP"></i><i class="frameSlot"></i></button>
-      <div class="zoom"><div><div class="hp"></div>01 &nbsp; White health bar</div><div><div class="hotbar"></div>02 &nbsp; Injector in slot 4</div></div>
+      <button type="button" class="shot" aria-haspopup="dialog" aria-label="Enlarge gameplay HUD"><img {...hudImage} data-full-src={hud.src} alt="ROB RUN gameplay with health at bottom left and an Injector on key 4" /><span aria-hidden="true">⤢</span><i class="frameHP"></i><i class="frameSlot"></i></button>
+      <div class="zoom"><div><div class="hp"><img {...hudImage} alt="" /></div>01 &nbsp; White health bar</div><div><div class="hotbar"><img {...hudImage} alt="" /></div>02 &nbsp; Injector in slot 4</div></div>
       </div>
       <div class="steps">
       <article><small>01</small><div><h3>Check the white bar</h3><p>Look at your own row at the bottom left. The white bar shows health. The blue segments above it show armor. If only blue is missing, save your medicine.</p></div></article>
@@ -225,13 +237,14 @@ const saving = money(medicines[1].price-2*starter.basic.price);
   for (const shot of root.querySelectorAll<HTMLButtonElement>('.shot')) {
     shot.addEventListener('click',()=>{
       const image = shot.querySelector('img')!;
-      preview.src=image.src;
+      const thumbnail = image.currentSrc || image.src;
+      preview.src=thumbnail;
       preview.alt=image.alt;
       dialog.showModal();
       if (image.dataset.fullSrc) {
         const original = new Image();
         original.addEventListener('load', () => {
-          if (dialog.open && preview.src === image.src) preview.src = original.src;
+          if (dialog.open && preview.src === thumbnail) preview.src = original.src;
         }, { once: true });
         original.src = image.dataset.fullSrc;
       }

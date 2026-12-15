@@ -106,8 +106,9 @@
 .healing-guide .shot i { position: absolute; bottom: 2.7%; height: 8%; width: 16.5%; left: 1%; border: 2px solid var(--lime); box-shadow: 0 0 5px #0007; }
 .healing-guide .shot .frameSlot { right: 10.6%; left: auto; width: 4.6%; bottom: 1%; height: 9.7%; }
 .healing-guide .zoom { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; font: 700 16px var(--font-display); text-transform: uppercase; color: var(--mint); letter-spacing: .05em; }
-.healing-guide .zoom>div>div { background: var(--healing-hud-preview); aspect-ratio: 4.1; background-size: 535% auto; background-position: .6% 96%; margin-bottom: 8px; border: 1px solid #53666c; }
-.healing-guide .zoom>div>.hotbar { background-size: 490% auto; background-position: 99% 99%; }
+.healing-guide .zoom>div>div { position: relative; overflow: hidden; aspect-ratio: 4.1; margin-bottom: 8px; border: 1px solid #53666c; }
+.healing-guide .zoom img { position: absolute; max-width: none; width: 535%; height: auto; left: .6%; top: 96%; transform: translate(-.6%,-96%); }
+.healing-guide .zoom .hotbar img { width: 490%; left: 99%; top: 99%; transform: translate(-99%,-99%); }
 .healing-guide .steps article { display: flex; gap: 16px; padding: 17px 0; }
 .healing-guide .steps article:first-child { padding-top: 0; }
 .healing-guide .steps article:last-child { padding-bottom: 0; }
