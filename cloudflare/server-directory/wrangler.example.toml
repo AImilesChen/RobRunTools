@@ -1,0 +1,18 @@
+name = "robrun-server-directory"
+main = "worker.mjs"
+compatibility_date = "2026-12-03"
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["0-29 0,6,12,18 * * *"]
+
+[[d1_databases]]
+binding = "SERVER_DB"
+database_name = "robrun-server-directory"
+database_id = "REPLACE_WITH_DIRECTORY_D1_ID"
+migrations_dir = "migrations"
+
+[[kv_namespaces]]
+binding = "SERVER_LIST"
+id = "REPLACE_WITH_SERVER_KV_ID"

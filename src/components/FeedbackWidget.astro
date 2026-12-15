@@ -26,9 +26,22 @@ import { feedbackCategories } from '../lib/feedback-categories.mjs';
   const status = dialog.querySelector<HTMLElement>('[data-feedback-status]')!;
   const done = dialog.querySelector<HTMLButtonElement>('[data-feedback-done]')!;
   const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
-  let requestId = '';
+  let requestId = '', lastTemplate = '';
   document.querySelectorAll('[data-feedback-open]').forEach(trigger => trigger.addEventListener('click', () => {
     if (form.hidden) { form.reset(); form.hidden = false; done.hidden = true; status.textContent = ''; }
+    const serverId = trigger.getAttribute('data-report-state');
+    const message = form.querySelector('textarea')!;
+    if (serverId && !fieldset.disabled) {
+      if (!message.value.trim() || message.value === lastTemplate) {
+        form.querySelector('select')!.value = 'correction';
+        lastTemplate = 'Missing server: ' + serverId + '\nChecked at: ' + new Date().toISOString() + '\nIn-game Lifetime (optional): ';
+        message.value = lastTemplate;
+        requestId = '';
+        status.textContent = '';
+      } else {
+        status.textContent = 'Your draft is still here. Include ' + serverId + ' in the message or clear the draft and reopen this report.';
+      }
+    }
     dialog.querySelector('[data-feedback-path]')!.textContent = location.pathname;
     dialog.showModal();
   }));

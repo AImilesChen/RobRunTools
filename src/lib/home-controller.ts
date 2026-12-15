@@ -3,6 +3,7 @@ import {workspaceUrl} from './workspace-state.mjs';
 import {cleanPlanRows} from './dashboard-model.mjs';
 import {cleanTimers,SERVER_STORE,stateId,timerState,duration} from './server-timer.mjs';
 import {dailySummary,emptyDaily,utcDate} from './daily-model.mjs';
+import {appendCredit} from './server-credits';
 import {mountHomeLive} from './home-live';
 
 const root=document.querySelector<HTMLElement>('[data-home]');
@@ -20,20 +21,26 @@ if(root){
 
  let selectedState:any=null,lookupSequence=0;
  const stateResult=q('[data-home-state-result]'),stateMessage=q('[data-home-state-message]');
- function showState(row:any){selectedState=row;stateResult.hidden=false;text('[data-home-state-name]',row.serverId||row.name);text('[data-home-state-time]',`${row.periodDays===7?'Estimated Federal Raid':'Calculated reset'}: ${stamp(row.wipeAt)} · ${timerState(row).reached?'estimated time reached':duration(timerState(row).remaining)+' remaining'}`);q<HTMLButtonElement>('[data-home-save-state]').disabled=false;q<HTMLAnchorElement>('[data-home-state-result] a').href=row.serverId?'/servers/?state='+encodeURIComponent(row.serverId):'/servers/?timer='+encodeURIComponent(row.id);}
+ function showState(row:any){selectedState=row;stateResult.hidden=false;text('[data-home-state-name]',row.serverId||row.name);text('[data-home-state-time]',`${row.periodDays===7?'Estimated Federal Raid':'Calculated reset'}: ${stamp(row.wipeAt)} · ${timerState(row).reached?'estimated time reached':duration(timerState(row).remaining)+' remaining'}`);appendCredit(q('[data-home-state-time]'),row.source);q<HTMLButtonElement>('[data-home-save-state]').disabled=false;q<HTMLAnchorElement>('[data-home-state-result] a.home-source').href=row.serverId && !(row.id && row.source?.startsWith('manual'))?'/servers/?state='+encodeURIComponent(row.serverId):'/servers/?timer='+encodeURIComponent(row.id);}
  function readTimers(){const raw=read(SERVER_STORE,[]);const cleaned=cleanTimers(raw);if(!Array.isArray(raw)||cleaned.length!==raw.length)throw Error('Saved timers could not be read. Open Servers to review them.');return cleaned;}
  try{const rows=readTimers(),main=localStorage.getItem('rr_wipe_main'),saved=rows.find((r:any)=>r.id===main);if(saved){q<HTMLInputElement>('#home-state').value=saved.serverId||'';showState(saved);q<HTMLButtonElement>('[data-home-save-state]').disabled=true;stateMessage.textContent='Your saved timer · estimate from its recorded opening time.';}}catch{stateMessage.textContent='Saved timers could not be read. Your data has not been changed.';}
+ function offerManual(id:string, reason:string){
+  const link=document.createElement('a');
+  link.href='/servers/?state='+encodeURIComponent(id)+'#find-server';
+  link.textContent='Enter Lifetime or report this server →';
+  stateMessage.replaceChildren(reason+' ',link);
+ }
  q('[data-home-state-form]').addEventListener('submit',async e=>{
   e.preventDefault();const id=stateId(q<HTMLInputElement>('#home-state').value);const seq=++lookupSequence;stateResult.hidden=true;selectedState=null;
   if(!id){stateMessage.textContent='Enter an EU or US State ID, such as EU-0 6288.';return;}
   const button=q<HTMLButtonElement>('[data-home-state-form] button');button.disabled=true;stateMessage.textContent='Looking up '+id+'…';
   try{const result=await api('lookup?id='+encodeURIComponent(id));if(seq!==lookupSequence)return;
-   if(!result.known){stateMessage.textContent='No public record for '+id+'. Use your in-game Lifetime on the Servers page.';return;}
+   if(!result.known){offerManual(id,'No current record for '+id+'.');return;}
    const row=result.row,cleaned=cleanTimers([{...row,version:2,id:'home-check',name:id}]);if(cleaned.length!==1||cleaned[0].serverId!==id)throw Error('Invalid server record.');
-   showState(cleaned[0]);stateMessage.textContent='Server observation · checked '+stamp(row.checkedAt)+'. Verify Lifetime in game.';
-  }catch{if(seq===lookupSequence)stateMessage.textContent='The lookup is unavailable. Use the manual timer on the Servers page.';}finally{if(seq===lookupSequence)button.disabled=false;}
+   showState(cleaned[0]);stateMessage.textContent=(result.delayed?'Delayed record · checked ':'Server observation · checked ')+stamp(row.checkedAt)+'. Verify Lifetime in game.';
+  }catch{if(seq===lookupSequence)offerManual(id,'Lookup unavailable for '+id+'.');}finally{if(seq===lookupSequence)button.disabled=false;}
  });
- q('#home-state').addEventListener('input',()=>{lookupSequence++;selectedState=null;stateResult.hidden=true;q<HTMLButtonElement>('[data-home-state-form] button').disabled=false;});
+ q('#home-state').addEventListener('input',()=>{lookupSequence++;stateMessage.textContent='Use the State ID shown in your game.';selectedState=null;stateResult.hidden=true;q<HTMLButtonElement>('[data-home-state-form] button').disabled=false;});
  q('[data-home-save-state]').addEventListener('click',()=>{
   if(!selectedState)return;
   try{const rows=readTimers(),existing=rows.find((r:any)=>r.serverId===selectedState.serverId);if(!existing&&rows.length>=60)throw Error('You have 60 saved timers. Manage them on the Servers page.');const id=existing?.id||'home-'+Date.now().toString(36),row={...selectedState,id,name:existing?.name||selectedState.serverId};localStorage.setItem(SERVER_STORE,JSON.stringify([...rows.filter((r:any)=>r.id!==id),row]));localStorage.setItem('rr_wipe_main',id);stateMessage.textContent='Saved in this browser. Open the full timer for calendar reminders.';q<HTMLButtonElement>('[data-home-save-state]').disabled=true;}

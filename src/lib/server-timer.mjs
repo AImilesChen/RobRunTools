@@ -32,7 +32,7 @@ export function cleanTimers(raw) {
     if (!row || typeof row.name !== 'string' || !validTime(row.startAt) || !Number.isInteger(row.periodDays) || row.periodDays < 1 || row.periodDays > 36500) return [];
     const end = row.startAt + row.periodDays * DAY;
     if (!validTime(end) || (row.version === 2 && row.wipeAt !== end)) return [];
-    return [{ version: 2, id: typeof row.id === 'string' && /^[a-z\d-]{1,80}$/i.test(row.id) ? row.id : `legacy-${index}-${row.startAt}`, name: row.name.slice(0, 80), startAt: row.startAt, wipeAt: end, periodDays: row.periodDays, serverId: stateId(row.serverId) || null, region: row.region === 'us' ? 'us' : 'eu', source: ['tracker', 'status', 'manual-lifetime', 'manual-opening'].includes(row.source) ? row.source : 'legacy', checkedAt: validTime(row.checkedAt) ? row.checkedAt : null }];
+    return [{ version: 2, id: typeof row.id === 'string' && /^[a-z\d-]{1,80}$/i.test(row.id) ? row.id : `legacy-${index}-${row.startAt}`, name: row.name.slice(0, 80), ...(row.veteran === true ? { veteran: true } : {}), startAt: row.startAt, wipeAt: end, periodDays: row.periodDays, serverId: stateId(row.serverId) || null, region: row.region === 'us' ? 'us' : 'eu', source: ['metaforge', 'tracker', 'status', 'manual-lifetime', 'manual-opening'].includes(row.source) ? row.source : 'legacy', checkedAt: validTime(row.checkedAt) ? row.checkedAt : null }];
   });
 }
 export function calendar(timer, now = Date.now()) {

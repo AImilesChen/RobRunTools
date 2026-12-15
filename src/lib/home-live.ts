@@ -1,3 +1,4 @@
+import { appendCredit } from './server-credits.ts';
 import { STEAM_PLAYER_MAX_AGE_MS, STEAM_PLAYER_REFRESH_MS } from './steam-player-observation.mjs';
 
 interface PlayerObservation {
@@ -89,6 +90,7 @@ export function mountHomeLive(fetchOverview: () => Promise<unknown>) {
     const description = `${late ? 'Last known: ' : ''}${formatted} players on Steam`;
     if (status.textContent !== description) status.textContent = description;
     note.textContent = late ? 'Last known count' : 'Worldwide';
+    appendCredit(note, observation.source);
     updateTicker(description, late ? 'stale' : 'live');
   }
 

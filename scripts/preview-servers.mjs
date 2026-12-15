@@ -1,3 +1,4 @@
+import { localServerEnv } from './directory-preview.mjs';
 // Preview the static production build with the same read-only API used by Pages Functions.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -9,7 +10,7 @@ createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://127.0.0.1:'+port);
   if(url.pathname.startsWith('/api/servers/')){
-   const r=await handleServerApi(new Request(url,{method:req.method}));res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()));return;
+   const r=await handleServerApi(new Request(url,{method:req.method}), {env: localServerEnv});res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()));return;
   }
   let file=resolve(directory,'.'+decodeURIComponent(url.pathname));
   if(file!==directory&&!file.startsWith(directory+sep)){res.writeHead(403);res.end();return;}

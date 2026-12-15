@@ -12,16 +12,26 @@ PUBLIC_HOSTS = {
 }
 
 
+# Allow only the attribution destinations on the pages that use the data.
+KEFIR_SCHEDULE = "https://steamcommunity.com/ogg/4262460/announcements/detail/712291399099220570"
+SERVER_CREDITS = {
+    "index.html": {"https://metaforge.app/"},
+    "servers/index.html": {KEFIR_SCHEDULE, "https://metaforge.app/"},
+    "sources/index.html": {KEFIR_SCHEDULE, "https://robrunstatus.com/", "https://creativecommons.org/licenses/by/4.0/"},
+}
+
+
 class PageLinks(HTMLParser):
-    def __init__(self):
+    def __init__(self, page=""):
         super().__init__()
+        self.credits = SERVER_CREDITS.get(page, set())
         self.unexpected = set()
 
     def handle_starttag(self, tag, attrs):
         if tag in {"a", "area"}:
             href = dict(attrs).get("href") or ""
             host = urlsplit(href).hostname
-            if host and host not in PUBLIC_HOSTS:
+            if host and host not in PUBLIC_HOSTS and href not in self.credits:
                 self.unexpected.add(host)
 
 
@@ -32,7 +42,7 @@ if __name__ == "__main__":
         sys.exit(f"No HTML to audit under {root}")
     failed = False
     for page in pages:
-        links = PageLinks()
+        links = PageLinks(page.relative_to(root).as_posix())
         links.feed(page.read_text(encoding="utf-8"))
         if links.unexpected:
             failed = True

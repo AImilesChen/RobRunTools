@@ -104,6 +104,7 @@ const active = (href: string) => path === href || path.startsWith(href + '/') ||
         <div>
           <p class="foot-brand">{isHome ? <a href="/">ROB RUN COMPANION</a> : 'ROB RUN COMPANION'}</p>
           <p class="foot-note">Independent fan project. Not affiliated with or endorsed by Kefir.</p>
+          {(isHome || path === '/servers') && <p class="foot-note">Server directory by <a class="directory-credit" href="https://metaforge.app/" rel="noopener noreferrer">MetaForge ↗</a></p>}
           {isHome && <p class="foot-note">Game names and materials belong to their respective rights holders.</p>}
         </div>
         {fullFooter && (
@@ -179,6 +180,7 @@ const active = (href: string) => path === href || path.startsWith(href + '/') ||
       .foot-note { color: var(--muted); margin: 5px 0 0; font-size: 13px; }
       .site-footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--muted); }
       .site-footer nav a:hover { color: var(--accent); }
+      .directory-credit { color: var(--accent); text-decoration: underline; }
       .footer-inner--home { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr)); align-items: start; }
       .footer-link-group > p { font-weight: 700; margin: 0 0 6px; }
       .footer-link-group nav { flex-direction: column; gap: 1px; }
