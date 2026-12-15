@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { guideCatalog } from '../../lib/guides';
 import { canonicalUrl } from '../../lib/site-release.mjs';
@@ -19,6 +20,10 @@ const guide = guideCatalog.find(g=>g.slug==='how-to-heal')!;
 const title = 'How to Heal in ROB RUN – Healing Items & First Aid Cabinet';
 const description = 'Learn how to heal in ROB RUN, compare Painkillers, AFAK and Injectors, find pharmacies in Looty Bay and install a First Aid Cabinet at your base.';
 const canonical = canonicalUrl(guide.href);
+const [mobileHero, hudPreview] = await Promise.all([
+  getImage({ src: hero, width: 1120, format: 'webp', quality: 87 }),
+  getImage({ src: hud, width: 1440, format: 'webp', quality: 88 }),
+]);
 const article = {
   '@context':'https://schema.org', '@type':'Article', headline:guide.title, description,
   dateModified:guide.reviewedAt, mainEntityOfPage:canonical, inLanguage:'en',
@@ -42,10 +47,14 @@ const reviewed = new Date(guide.reviewedAt).toLocaleDateString('en-GB',{day:'num
 const saving = money(medicines[1].price-2*starter.basic.price);
 ---
 <BaseLayout {title} {description} shareImage={hero.src} shareImageAlt="ROB RUN base and Plot Plan" pageType="article">
+  <Fragment slot="head">
+    <link rel="preload" as="image" href={mobileHero.src} media="(max-width: 700px)" fetchpriority="high" />
+    <link rel="preload" as="image" href={hero.src} media="(width > 700px)" fetchpriority="high" />
+  </Fragment>
   <Fragment slot="reference-ribbon" />
   <script type="application/ld+json" set:html={JSON.stringify(article)} />
   <script type="application/ld+json" set:html={JSON.stringify(crumbs)} />
-  <div class="healing-guide">
+  <div class="healing-guide" style={{ '--healing-hero-mobile': `url("${mobileHero.src}")`, '--healing-hud-preview': `url("${hudPreview.src}")` }}>
     <div class="crumb" role="navigation" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / How to heal</div>
     <main>
       <div class="banner"><div class="scenePhoto"></div>
@@ -61,7 +70,7 @@ const saving = money(medicines[1].price-2*starter.basic.price);
       <section id="use"><h2><i>01</i>How to use healing items</h2>
       <div class="panel teach">
       <div class="hud">
-      <button type="button" class="shot" aria-haspopup="dialog" aria-label="Enlarge gameplay HUD"><img src={hud.src} width={hud.width} height={hud.height} alt="ROB RUN gameplay with health at bottom left and an Injector on key 4" /><span aria-hidden="true">⤢</span><i class="frameHP"></i><i class="frameSlot"></i></button>
+      <button type="button" class="shot" aria-haspopup="dialog" aria-label="Enlarge gameplay HUD"><img src={hudPreview.src} data-full-src={hud.src} width={hud.width} height={hud.height} loading="lazy" fetchpriority="low" alt="ROB RUN gameplay with health at bottom left and an Injector on key 4" /><span aria-hidden="true">⤢</span><i class="frameHP"></i><i class="frameSlot"></i></button>
       <div class="zoom"><div><div class="hp"></div>01 &nbsp; White health bar</div><div><div class="hotbar"></div>02 &nbsp; Injector in slot 4</div></div>
       </div>
       <div class="steps">
@@ -191,7 +200,7 @@ const saving = money(medicines[1].price-2*starter.basic.price);
       </section>
       <dialog aria-label="Game screenshot">
         <button type="button" aria-label="Close image" autofocus>×</button>
-        <img src={hud.src} alt="" />
+        <img alt="" />
       </dialog>
     </main>
   </div>
@@ -219,6 +228,13 @@ const saving = money(medicines[1].price-2*starter.basic.price);
       preview.src=image.src;
       preview.alt=image.alt;
       dialog.showModal();
+      if (image.dataset.fullSrc) {
+        const original = new Image();
+        original.addEventListener('load', () => {
+          if (dialog.open && preview.src === image.src) preview.src = original.src;
+        }, { once: true });
+        original.src = image.dataset.fullSrc;
+      }
     });
   }
   dialog.addEventListener('click',e=>{

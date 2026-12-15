@@ -42,6 +42,7 @@ const active = (href: string) => path === href || path.startsWith(href + '/') ||
     {isHome && !noindex && !homeGameplayPreview && <meta name="msvalidate.01" content={bingSiteVerification} />}
     {isHome && !noindex && !homeGameplayPreview && <meta name="google-adsense-account" content={adsensePublisherId} />}
     <title>{title}</title>
+    <slot name="head" />
     {isHome && <link rel="preload" href="/api/servers/overview" as="fetch" crossorigin="anonymous" />}
     <link rel="icon" sizes="16x16" type="image/png" href="/brand/rr-16.png" />
     <link rel="icon" sizes="32x32" type="image/png" href="/brand/rr-32.png" />
