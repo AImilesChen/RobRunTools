@@ -1,7 +1,7 @@
-import { activeStates, INTERVAL, matchStates, STALE_AFTER, stateTimer } from './server-directory.mjs';
+import { activeStates, INTERVAL, LEVELS, QUICK_INTERVAL, matchStates, STALE_AFTER, stateTimer } from './server-directory.mjs';
 import { duration, LIFETIME, stateId } from './server-timer.mjs';
 
-type Row = { id: number; name: string; region: string; start: number; veteran: boolean };
+type Row = { id: number; name: string; region: string; start: number; veteran: boolean; level?: number|null; observed?: number };
 type Actions = {
   region: () => string;
   saved: () => unknown[];
@@ -15,11 +15,14 @@ export function mountDirectory(root: HTMLElement, actions: Actions) {
   const query = root.querySelector<HTMLInputElement>('#state-query')!;
   const status = get('directory-status'), body = get('directory-body');
   const cohort = get<HTMLSelectElement>('cohort'), filter = get<HTMLSelectElement>('life-filter');
+  const level = get<HTMLSelectElement>('level');
   const order = get<HTMLSelectElement>('directory-order'), refresh = get<HTMLButtonElement>('refresh-list');
   const prev = get<HTMLButtonElement>('prev'), next = get<HTMLButtonElement>('next');
   const size = 6;
   let rows: Row[] = [], visible: Row[] = [], checkedAt = 0, page = 0, busy = false, failed = false;
-  let refreshAt = 0, transitionAt = 0;
+  let refreshAt = 0, transitionAt = 0, quickAt = 0;
+  const stamp = (t:number) => new Date(t).toLocaleString('en-US',
+    {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
   const delayed = () => failed || Date.now() - checkedAt > STALE_AFTER;
   const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-region]'));
   const idFor = (r: Row) => stateId(r.id, r.region);
@@ -42,7 +45,7 @@ export function mountDirectory(root: HTMLElement, actions: Actions) {
     }
     visible = matchStates(active, {
       region: actions.region(), cohort: cohort.value, query: query.value, order: order.value,
-      filter: filter.value, saved: actions.saved(),
+      filter: filter.value, level:level.value, saved: actions.saved(),
     }, now);
     const pages = Math.max(1, Math.ceil(visible.length / size));
     page = Math.min(Math.max(0,page), pages - 1);
@@ -50,11 +53,12 @@ export function mountDirectory(root: HTMLElement, actions: Actions) {
     get('directory-results').hidden = !visible.length;
     const note = !active.length ? (busy ? 'Checking the latest State list…' :
       'State list unavailable. Look up an ID above or use your in-game Lifetime.') :
-      !visible.length ? 'No matches in this list. Try a full State ID or change your filters.' : '';
+      !visible.length && get('ended').hidden ? 'No matches in this list. Try a full State ID or change your filters.' : '';
     status.textContent = [active.length && delayed() ? 'Delayed list. Verify new openings in game.' : '', note].filter(Boolean).join(' ');
     status.dataset.error = String(!busy && (failed || (!!checkedAt && delayed())));
-    get('observed').textContent = active.length ? 'Updated ' + new Date(checkedAt).toLocaleString('en-US',
-      {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}) + ' · 6-hour updates' : 'Daily opening times below';
+    const late = quickAt && now - quickAt > QUICK_INTERVAL*2;
+    get('observed').textContent = active.length ? (quickAt ? (late?'Openings delayed':'New States') +
+      ' · ' + stamp(quickAt) + '\n' : '') + 'Full check · ' + stamp(checkedAt) : 'Daily opening times below';
     const focused = body.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.state : null;
     body.replaceChildren();
     const start = page * size;
@@ -78,13 +82,20 @@ export function mountDirectory(root: HTMLElement, actions: Actions) {
       });
       th.append(target);
       tr.append(th);
-      const cells = ['Type','Lifetime','Raid in'].map(label => {
+      const cells = ['Type / pop.','Lifetime','Raid in'].map(label => {
         const td = document.createElement('td');
         td.dataset.label = label;
         tr.append(td);
         return td;
       });
       cells[0].textContent = row.veteran ? 'Veteran' : 'First-timer';
+      if (row.level != null && LEVELS[row.level]) {
+        const badge=document.createElement('small');
+        badge.dataset.population=String(row.level);
+        badge.textContent=LEVELS[row.level];
+        badge.title='Population observed ' + stamp(row.observed ?? checkedAt);
+        cells[0].append(badge);
+      }
       cells[1].textContent = duration(now - row.start);
       cells[2].textContent = duration(row.start + LIFETIME - now);
       body.append(tr);
@@ -107,6 +118,7 @@ export function mountDirectory(root: HTMLElement, actions: Actions) {
       if (!fresh.length || snapshot.checkedAt < checkedAt) throw Error('Outdated directory');
       rows = fresh;
       checkedAt = snapshot.checkedAt;
+      quickAt = snapshot.quickAt || 0;
       failed = false;
     } catch {
       failed = true;
@@ -114,12 +126,12 @@ export function mountDirectory(root: HTMLElement, actions: Actions) {
       busy = false;
       refresh.disabled = false;
       refresh.textContent = 'Refresh list';
-      refreshAt = Math.max(Date.now() + 300000, failed ? 0 : checkedAt + INTERVAL);
+      refreshAt = Math.max(Date.now() + 60000, failed ? 0 : quickAt + QUICK_INTERVAL);
       draw();
     }
   }
 
-  for (const select of [cohort,filter,order]) select.addEventListener('change', () => draw(true));
+  for (const select of [cohort,filter,level,order]) select.addEventListener('change', () => draw(true));
   refresh.addEventListener('click', load);
   prev.addEventListener('click', () => { page--; draw(); });
   next.addEventListener('click', () => { page++; draw(); });
@@ -140,10 +152,18 @@ export function mountDirectory(root: HTMLElement, actions: Actions) {
   void load();
   return {
     draw,
+    showNewest() {
+      query.value='';
+      level.value=cohort.value=filter.value='all';
+      order.value='newest';
+      draw(true);
+      get('directory-tools').scrollIntoView({block:'center'});
+      body.querySelector('button')?.focus({preventScroll:true});
+    },
     selectLocal(id: string | null) {
       const row = id ? rows.find(r => idFor(r) === id) : visible.length === 1 ? visible[0] : null;
       if (!row || row.start + LIFETIME <= Date.now()) return false;
-      if (id) { cohort.value = 'all'; filter.value = 'all'; }
+      if (id) { level.value=cohort.value=filter.value='all'; }
       actions.select(stateTimer(row,checkedAt),delayed());
       return true;
     },

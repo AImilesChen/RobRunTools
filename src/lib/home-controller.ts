@@ -24,10 +24,10 @@ if(root){
  function showState(row:any){selectedState=row;stateResult.hidden=false;text('[data-home-state-name]',row.serverId||row.name);text('[data-home-state-time]',`${row.periodDays===7?'Estimated Federal Raid':'Calculated reset'}: ${stamp(row.wipeAt)} · ${timerState(row).reached?'estimated time reached':duration(timerState(row).remaining)+' remaining'}`);appendCredit(q('[data-home-state-time]'),row.source);q<HTMLButtonElement>('[data-home-save-state]').disabled=false;q<HTMLAnchorElement>('[data-home-state-result] a.home-source').href=row.serverId && !(row.id && row.source?.startsWith('manual'))?'/servers/?state='+encodeURIComponent(row.serverId):'/servers/?timer='+encodeURIComponent(row.id);}
  function readTimers(){const raw=read(SERVER_STORE,[]);const cleaned=cleanTimers(raw);if(!Array.isArray(raw)||cleaned.length!==raw.length)throw Error('Saved timers could not be read. Open Servers to review them.');return cleaned;}
  try{const rows=readTimers(),main=localStorage.getItem('rr_wipe_main'),saved=rows.find((r:any)=>r.id===main);if(saved){q<HTMLInputElement>('#home-state').value=saved.serverId||'';showState(saved);q<HTMLButtonElement>('[data-home-save-state]').disabled=true;stateMessage.textContent='Your saved timer · estimate from its recorded opening time.';}}catch{stateMessage.textContent='Saved timers could not be read. Your data has not been changed.';}
- function offerManual(id:string, reason:string){
+ function offerManual(id:string, reason:string, archived=false){
   const link=document.createElement('a');
   link.href='/servers/?state='+encodeURIComponent(id)+'#find-server';
-  link.textContent='Enter Lifetime or report this server →';
+  link.textContent=archived?'View server history →':'Enter Lifetime or report this server →';
   stateMessage.replaceChildren(reason+' ',link);
  }
  q('[data-home-state-form]').addEventListener('submit',async e=>{
@@ -35,6 +35,7 @@ if(root){
   if(!id){stateMessage.textContent='Enter an EU or US State ID, such as EU-0 6288.';return;}
   const button=q<HTMLButtonElement>('[data-home-state-form] button');button.disabled=true;stateMessage.textContent='Looking up '+id+'…';
   try{const result=await api('lookup?id='+encodeURIComponent(id));if(seq!==lookupSequence)return;
+   if(result.ended){offerManual(id,'Previous cycle found for '+id+'.',true);return;}
    if(!result.known){offerManual(id,'No current record for '+id+'.');return;}
    const row=result.row,cleaned=cleanTimers([{...row,version:2,id:'home-check',name:id}]);if(cleaned.length!==1||cleaned[0].serverId!==id)throw Error('Invalid server record.');
    showState(cleaned[0]);stateMessage.textContent=(result.delayed?'Delayed record · checked ':'Server observation · checked ')+stamp(row.checkedAt)+'. Verify Lifetime in game.';

@@ -5,10 +5,11 @@ export async function onRequest(context) {
   const url = new URL(context.request.url);
   // Only fixed validated routes/queries reach upstream. No caller-controlled destination.
   const action = context.params.action;
-  if (!['list','overview','lookup'].includes(action)) return new Response('Not found', { status: 404 });
-  const id = action === 'lookup' && stateId(url.searchParams.get('id'), url.searchParams.get('region'));
-  if (action === 'lookup' && !id) return handleServerApi(context.request);
-  const key = new Request(url.origin + '/api/servers/' + action + '?v=2' + (id ? '&id=' + encodeURIComponent(id) : ''));
+  if (!['list','overview','lookup','history'].includes(action)) return new Response('Not found', { status: 404 });
+  const byId = action === 'lookup' || action === 'history';
+  const id = byId && stateId(url.searchParams.get('id'), url.searchParams.get('region'));
+  if (byId && !id) return handleServerApi(context.request);
+  const key = new Request(url.origin + '/api/servers/' + action + '?v=3' + (id ? '&id=' + encodeURIComponent(id) : ''));
   if (context.request.method === 'GET') {
     const hit = await cache.match(key).catch(() => null);
     if (hit) return hit;

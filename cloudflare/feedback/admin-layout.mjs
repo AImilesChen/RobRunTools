@@ -2,6 +2,7 @@ const sections = [
   ['overview','运营总览','/admin/'],
   ['inbox','反馈收件箱','?view=inbox'],
   ['analytics','网站数据','?view=analytics'],
+  ['servers','服务器监控','?view=servers'],
   ['settings','接入状态','?view=settings']
 ];
 

@@ -1,7 +1,8 @@
 import { nextOpening, openingCalendar, openingCountdown } from './server-schedule.mjs';
 import { appendCredit } from './server-credits';
 import { mountDirectory } from './server-browser';
-import { SERVER_STORE, stateId, timerFromLifetime, timerFromOpening, timerState, duration, cleanTimers, calendar } from './server-timer.mjs';
+import { LEVELS } from './server-directory.mjs';
+import { SERVER_STORE, LIFETIME, stateId, timerFromLifetime, timerFromOpening, timerState, duration, cleanTimers, calendar } from './server-timer.mjs';
 import {workspaceStorage} from './dashboard-workspace.mjs';
 
 const root = document.querySelector<HTMLElement>('[data-server-center]')!;
@@ -24,7 +25,46 @@ function setMissingState(id = '') {
   text('[data-manual-target]', id ? 'Enter the Lifetime for ' + id + '.' : 'Enter the Lifetime from your game instead.');
   el('[data-manual-target]').classList.toggle('targeted', !!id);
 }
-function cancelStateSearch() { searchSequence++; setMissingState(); message('[data-search-feedback]'); }
+let historySequence=0;
+const historyPanel=el('[data-server-history]');
+async function showHistory(id?:string|null, currentStart?:number, ended=false) {
+  const token=++historySequence;
+  historyPanel.hidden=true;
+  historyPanel.replaceChildren();
+  if (!id) return;
+  try {
+    const data=await api('history?id='+encodeURIComponent(id));
+    if (token!==historySequence || data.serverId!==id) return;
+    const add=(tag:string,value:string)=>{
+      const node=document.createElement(tag);
+      node.textContent=value;
+      historyPanel.append(node);
+    };
+    const samples=data.levels.filter((s:any)=>s.start===currentStart && LEVELS[s.level]);
+    if (samples.length) {
+      add('h4',ended?'Recorded population':'Last recorded population');
+      const changes=samples.filter((s:any,i:number)=>!i || samples[i-1].level!==s.level);
+      for (const s of changes.slice(0,5)) add('p',LEVELS[s.level]+' · '+fmt(s.observed));
+      add('small','Sampled levels only. Check State Selection for availability.');
+    }
+    const prior=data.runs.filter((r:any)=>r.start!==currentStart && (r.lastSeen || r.start+LIFETIME<=Date.now()));
+    if (prior.length) {
+      add('h4','Previous openings');
+      for (const r of prior) add('p',r.name+' · '+fmt(r.start)+(r.lastSeen?' · Last seen '+fmt(r.lastSeen):''));
+    }
+    historyPanel.hidden=!historyPanel.childElementCount;
+  } catch { /* Keep the working timer available if the archive cannot be read. */ }
+}
+function cancelStateSearch() {
+  searchSequence++; setMissingState(); message('[data-search-feedback]');
+  if (!el('[data-ended]').hidden) {
+    el('[data-ended]').hidden=true;
+    el('[data-current-panel]').hidden=false;
+    text('[data-selected-title]','Select your server');
+    text('[data-selected-source]','Choose a record or enter your in-game Lifetime.');
+    void showHistory();
+  }
+}
 function clearTimerEdit() { editingId = null; el('[data-cancel-edit]').hidden = true; }
 try {
   const raw = workspaceStorage().getItem(SERVER_STORE);
@@ -38,6 +78,9 @@ function commit(next: any[]) {
 }
 function selectTimer(timer: Timer, scroll = false) {
   setMissingState();
+  el('[data-ended]').hidden=true;
+  el('[data-current-panel]').hidden=false;
+  void showHistory(timer.serverId,timer.startAt);
   selected = { ...timer };
   text('[data-selected-title]', timer.name || timer.serverId || 'My manual timer');
   text('[data-selected-source]', `${timer.region === 'us' ? 'East US' : timer.serverId ? 'Europe' : 'Manual estimate'} · ${timer.veteran ? 'Veteran · ' : ''}${sourceName(timer)}`);
@@ -156,9 +199,14 @@ el<HTMLInputElement>('#state-query').addEventListener('input', e => {
   if (/^EU[\s-]*\d/i.test(value)) chooseRegion('eu');
   directory.draw(true);
 });
+el('[data-show-newest]').addEventListener('click',()=>{
+  cancelStateSearch();
+  directory.showNewest();
+});
+el('[data-reopened]').addEventListener('click',()=>changeMode('lifetime'));
 el('[data-server-search]').addEventListener('submit',async e=>{
   e.preventDefault();
-  setMissingState();
+  cancelStateSearch();
   const seq = ++searchSequence;
   const id = stateId(el<HTMLInputElement>('#state-query').value, region);
   if(!id){
@@ -171,6 +219,7 @@ el('[data-server-search]').addEventListener('submit',async e=>{
   if (directory.selectLocal(id)) return;
   message('[data-search-feedback]', 'Checking ' + id + '…');
   let feedback = 'No active record found for ' + id + '.';
+  let archive;
   try {
     const result = await api('lookup?id=' + encodeURIComponent(id));
     if (seq !== searchSequence) return;
@@ -180,6 +229,7 @@ el('[data-server-search]').addEventListener('submit',async e=>{
       message('[data-search-feedback]', (result.delayed ? 'Delayed record for ' : 'Found ') + id + '. Check the Lifetime in game to verify the estimate.', !!result.delayed);
       return;
     }
+    if (result.ended && result.serverId===id) archive=result;
   } catch {
     feedback = 'Could not check ' + id + '. Retry or use your in-game Lifetime below.';
   }
@@ -187,7 +237,8 @@ el('[data-server-search]').addEventListener('submit',async e=>{
   clearTimerEdit();
   selected = null;
   directory.draw();
-  setMissingState(id);
+  void showHistory(id,archive?.ended.start,Boolean(archive));
+  if (!archive) setMissingState(id);
   text('[data-selected-title]', id);
   text('[data-selected-source]', 'Waiting for an in-game Lifetime');
   text('[data-countdown]', '—');
@@ -200,6 +251,23 @@ el('[data-server-search]').addEventListener('submit',async e=>{
   el<HTMLButtonElement>('[data-calendar]').disabled=true;
   el('[data-cycle-link]').hidden=true;
   el('#my-timer').dataset.reached='false';
+  if (archive) {
+    const run=archive.ended;
+    missingState=id;
+    text('[data-manual-target]','Enter the new Lifetime for '+id+'.');
+    text('[data-selected-source]',run.name+' · '+(run.veteran?'Veteran':'First-timer'));
+    text('[data-ended] strong',run.lastSeen?'Previous cycle ended':'Estimated lifetime reached');
+    text('[data-ended-open]','Opened · '+fmt(run.start));
+    text('[data-last-seen]',run.lastSeen?'Last seen · '+fmt(run.lastSeen):'The estimated seven-day lifetime has elapsed.');
+    text('[data-ended-note]',archive.partial?'We could not verify a newer opening. Check State Selection in game.':
+      run.lastSeen?'No active cycle found. The last sighting is not an exact raid time.':'Check State Selection for the current opening.');
+    el('[data-current-panel]').hidden=true;
+    el('[data-ended]').hidden=false;
+    directory.draw();
+    message('[data-search-feedback]',id+' · Previous cycle found.');
+    if (innerWidth<801) el('#my-timer').scrollIntoView({block:'start'});
+    return;
+  }
   message('[data-search-feedback]', feedback, true);
 });
 const input=(name:string)=>root.querySelector<HTMLInputElement|HTMLSelectElement>(`[name="${name}"]`)!;

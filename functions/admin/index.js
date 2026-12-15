@@ -2,6 +2,7 @@ import {overviewView, settingsView} from '../../cloudflare/feedback/overview.mjs
 import {adminDocument} from '../../cloudflare/feedback/admin-layout.mjs';
 import {createRemoteJWKSet, jwtVerify} from 'jose';
 import {analyticsView} from '../../cloudflare/feedback/analytics.mjs';
+import {serverMonitorView} from '../../cloudflare/feedback/server-monitor.mjs';
 
 const keySets = new Map();
 const feedbackCategories = {correction:'数据纠错',bug:'功能问题',suggestion:'改进建议',other:'其他反馈'};
@@ -40,6 +41,9 @@ async function isAdmin(request, env) {
 export async function onRequest({request, env}) {
   if (!await isAdmin(request, env)) return page('<p>请通过管理员邮箱验证后访问。</p>',403);
   const url = new URL(request.url);
+  if (request.method === 'GET' && url.searchParams.get('view') === 'servers') {
+    return page(await serverMonitorView(env),200,'服务器监控','servers');
+  }
   if (request.method === 'GET' && url.searchParams.get('view') === 'analytics') {
     return page(await analyticsView(env, url.searchParams.get('days') === '28' ? 28 : 7),200,'网站数据','analytics');
   }

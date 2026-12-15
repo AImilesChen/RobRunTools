@@ -1,6 +1,8 @@
 import { LIFETIME, stateId, timerFromOpening } from './server-timer.mjs';
 
 export const INTERVAL = 6 * 3600000;
+export const QUICK_INTERVAL = 10 * 60000;
+export const LEVELS = ['Low', 'Medium', 'Large'];
 export const STALE_AFTER = INTERVAL + 30 * 60000;
 export const DIRECTORY_KEY = 'servers:v1:current';
 export const PREVIOUS_KEY = 'servers:v1:previous';
@@ -15,24 +17,25 @@ export function serverPageUrl(group, page) {
 }
 
 // Keep only the fields needed for display. Occupancy is a level, never a player count.
-export function normalizePage(data, group, page, now) {
+export function normalizePage(data, group, page, now, allowEmpty = false) {
   const [area, type] = group.split('/');
   const { region, total, pages, pageSize, servers } = data;
   const observed = region?.fetchedAt;
   if (!GROUPS.includes(group) || area !== region?.id || data.type !== type || region.unavailable !== false ||
       !Number.isSafeInteger(observed) || observed > now + 60000 || now - observed > 3600000 ||
-      !Number.isInteger(total) || total <= 0 || total > 2000 ||
+      !Number.isInteger(total) || total < (allowEmpty ? 0 : 1) || total > 2000 ||
       !Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100 ||
-      pages !== Math.ceil(total / pageSize) || pages > 80 || data.page !== page || page > pages ||
+      pages !== Math.max(1, Math.ceil(total / pageSize)) || pages > 80 || data.page !== page || page > pages ||
       !Array.isArray(servers) || servers.length !== Math.min(pageSize, total - (page - 1) * pageSize)) {
     throw Error('Invalid, incomplete or outdated page ' + group + ' ' + page);
   }
-  const rows = servers.map(({id, name, startTs}) => {
+  const rows = servers.map(({id, name, startTs, occupancy}) => {
     if (!Number.isInteger(id) || id < 1 || id > 999999 || typeof name !== 'string' || !name.trim() ||
         name.length > 96 || !Number.isSafeInteger(startTs) || startTs > observed + 60000 || startTs < observed - LIFETIME - 3600000) {
       throw Error('Invalid State in ' + group);
     }
-    return { id, name: name.trim(), start: startTs };
+    return { id, name: name.trim(), start: startTs, observed,
+      level: Number.isInteger(occupancy) && LEVELS[occupancy] ? occupancy : null };
   });
   return { group, page, pages, observed, total, rows };
 }
@@ -57,15 +60,16 @@ export function activeStates(snapshot, now = Date.now()) {
 export function stateTimer(row, checkedAt) {
   return timerFromOpening(row.start, {
     region: row.region, serverId: stateId(row.id, row.region), veteran: row.veteran,
-    source: 'metaforge', checkedAt,
+    source: 'metaforge', checkedAt: row.observed ?? checkedAt,
   });
 }
 
-export function matchStates(rows, { region, cohort = 'all', query = '', order = 'newest', filter = 'all', saved = [] }, now) {
+export function matchStates(rows, { region, cohort = 'all', query = '', order = 'newest', filter = 'all', level = 'all', saved = [] }, now) {
   const q = query.trim().toLowerCase();
   const exact = stateId(q, region);
   const matches = rows.filter(row => {
     if (row.region !== region || row.start > now || row.start + LIFETIME <= now) return false;
+    if (level !== 'all' && String(row.level) !== level) return false;
     if (cohort !== 'all' && row.veteran !== (cohort === 'veterans')) return false;
     if (filter === 'new' && now - row.start >= INTERVAL) return false;
     if (filter === 'ending' && row.start + LIFETIME - now > 86400000) return false;

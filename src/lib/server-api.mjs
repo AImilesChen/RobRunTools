@@ -27,7 +27,7 @@ export async function readDirectory(env, now = Date.now()) {
       const snapshot = JSON.parse(body);
       const rows = activeStates(snapshot, now);
       if (rows.length) return {
-        version: 1, checkedAt: snapshot.checkedAt, rows,
+        version: 1, checkedAt: snapshot.checkedAt, quickAt:snapshot.quickAt??null, rows,
         delayed: now - snapshot.checkedAt > STALE_AFTER,
         source: 'MetaForge', sourceUrl: DIRECTORY_SOURCE,
       };
@@ -36,7 +36,7 @@ export async function readDirectory(env, now = Date.now()) {
   return null;
 }
 
-async function lookup(id, fetcher) {
+export async function lookup(id, fetcher) {
   const response = await fetcher('https://robrunstatus.com/api/server-estimate?id=' + encodeURIComponent(id), {
     headers: { Accept: 'application/json', 'User-Agent': 'ROB RUN Companion (https://robrun.win/)' },
     signal: AbortSignal.timeout(6000),
@@ -67,11 +67,23 @@ export async function handleServerApi(request, options = {}) {
     const list = await readDirectory(options.env);
     if (!list) return json({ error: 'State list unavailable. Try an ID or enter Lifetime.' }, 503);
     const earliestEnd = list.rows.reduce((end,r) => Math.min(end, r.start + LIFETIME), Infinity);
-    return json(list, 200, Math.min(300, secondsUntil(earliestEnd)));
+    return json(list, 200, Math.min(60, secondsUntil(earliestEnd)));
   }
-  if (!['overview', 'lookup'].includes(action)) return json({ error: 'Unknown endpoint.' }, 404);
-  const id = action === 'lookup' ? stateId(url.searchParams.get('id'), url.searchParams.get('region')) : null;
-  if (action === 'lookup' && !id) return json({ error: 'Enter an EU or US State ID, such as EU-0 6288.' }, 400);
+  if (!['overview', 'lookup', 'history'].includes(action)) return json({ error: 'Unknown endpoint.' }, 404);
+  const id = action !== 'overview' ? stateId(url.searchParams.get('id'), url.searchParams.get('region')) : null;
+  if (action !== 'overview' && !id) return json({ error: 'Enter an EU or US State ID, such as EU-0 6288.' }, 400);
+  const service=options.env?.SERVER_DIRECTORY;
+  const directoryRequest=async route=>{
+    const response=await service.fetch('https://directory.internal/'+route+'?id='+encodeURIComponent(id),{
+      signal:AbortSignal.timeout(12000)
+    });
+    if (!response.ok) throw Error('Directory service unavailable');
+    return response.json();
+  };
+  if (action==='history') {
+    try { return json(await directoryRequest('history')); }
+    catch { return json({error:'State history unavailable.'},503); }
+  }
   if (id && options.env) {
     const list = await readDirectory(options.env);
     const found = list?.rows.find(row => stateId(row.id, row.region) === id);
@@ -89,7 +101,10 @@ export async function handleServerApi(request, options = {}) {
   let run = !options.fetcher && pending.get(key);
   if (!run) {
     run = (async () => {
-      const data = id ? await lookup(id, fetcher) : await fetchSteamPlayerObservation(fetcher);
+      let data;
+      if (!id) data = await fetchSteamPlayerObservation(fetcher);
+      else if (service) data = await directoryRequest('resolve');
+      else data = await lookup(id, fetcher);
       const until = id ? Math.min(Date.now() + (data.known ? 300000 : 60000), data.row?.wipeAt ?? Infinity)
                        : data.checkedAt + STEAM_PLAYER_REFRESH_MS;
       const entry = { data, until };
