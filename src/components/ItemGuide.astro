@@ -1,0 +1,142 @@
+---
+import type { CatalogItem } from '../lib/catalog-items';
+import { itemById, toolData } from '../lib/tool-data';
+import { money, displayDate } from '../lib/item-history.mjs';
+import { archive } from '../lib/verified-history';
+import { saleEstimate } from '../lib/tool-engine.mjs';
+import { workspaceUrl } from '../lib/workspace-state.mjs';
+import RoyalGuide from './RoyalGuide.astro';
+import ValuablesGuide from './ValuablesGuide.astro';
+import ItemHistory from './ItemHistory.astro';
+
+
+interface Props {item: CatalogItem}
+const {item} = Astro.props;
+const {id,name} = item;
+const car = id === 'royal_j';
+const ew = id === 'equipment_12';
+const record = itemById.get(id)!;
+const entries = [{id,qty:1}];
+const quotes = toolData.levels.map(({level,goods}) => ({
+  level, bonus: Math.round(goods*100),
+  amount: money(saleEstimate(entries,itemById,level,toolData.levels).total),
+  href: workspaceUrl({version:2,kind:'sale',entries,settings:{level}})+'#tool-workspace'
+}));
+const sale = '/tools/sale-calculator/?add='+id+'&qty=1#tool-workspace';
+const history = archive.map(c=>({date:c.date,price:c.items.find(row=>row.id===id)?.baseSale})).filter(p=>p.price!=null);
+const last = history.at(-1), previous = history.at(-2);
+const compare = previous && last
+  ? '/updates/changes/?'+new URLSearchParams({from:previous.date,to:last.date,item:id})
+  : '/updates/changes/';
+const jump = car
+  ? [['unlock','Unlock cost'],['buy','How to buy'],['trunk','Trunk space'],['sell','Resale value']]
+  : [['bag','Keep or sell?'],['location','Where to find it'],['sell','Sell price'],['cash','How to sell']];
+const faq = car ? [
+  ['Can I buy the Royal J with $4 million?', 'Yes, if you already have the unlock and meet the base requirements. If you have only researched the Titan, you still need $4,500,000.'],
+  ['Do I have to buy the Van and Titan first?', 'They are research prerequisites. The budget counts their study fees and only one vehicle purchase, the Royal J.'],
+  ['Why is the Royal J missing from my market?', 'Check the Vehicles branch in Shipments, your settlement tier and your house or garage. Confirm the current requirements on your base laptop.']
+] : [
+  ew ? ['Can I activate the Portable EW System?', 'We found no activation or equip action in the item records. If you’re deciding what to keep, value it as loot for the Fence.']
+     : ['Is K9 Body Armor wearable?', 'It appears in Valuables. The name refers to a dog, but the current records show no wearable armor slot for this item.'],
+  ['Do I need it for a collection or trade?', 'We found no requirement for it in the current collection sets, barter offers, recipes or Shipments. Check any active event objectives before selling.'],
+  ['Why won’t it fit when I have four free cells?', 'You need a single 2 × 2 square. Move small items out of the way to make two adjacent rows of two. A second copy needs its own square.']
+];
+const next = car ? [
+  ['longhorn_van','First vehicle guide','/guides/first-vehicle/'],
+  ['car_inventory_3','Trunk planner','/tools/inventory/?mode=trunk&container=car%3Aroyal_j&cargoSlots=4'],
+  ['longhorn_titan','Vehicle rankings','/rankings/vehicles/']
+] : [
+  ew ? ['equipment_6','K9 Body Armor','/items/equipment_6/'] : ['equipment_12','Portable EW System','/items/equipment_12/'],
+  ['gold_bar_1','Value per cell','/rankings/value-per-slot/'],
+  ['cash_1','Selling loot','/guides/where-to-sell-loot/']
+];
+---
+<div class:list={['loot-guide',{ew}]}>
+  <div class="mast">
+    <div class="art">
+      <span class="tag">{record.rarity}</span>
+      <button type="button" class="fav detail-fav" data-id={id} data-icon-only aria-label={'Favorite '+name} title="Favorite" aria-pressed="false">☆</button>
+      <img src={record.art!} alt={name} fetchpriority="high"/>
+    </div>
+    <div class="intro">
+      <div class="tag">// {car?'Vehicles  /  Tier 3':'Valuables  /  Field gear'}</div>
+      <h1>{car?'Royal ':ew?'Portable ':'K9 '}<em>{car?'J':ew?'EW System':'Body Armor'}</em></h1>
+      {car ? <RoyalGuide part="intro"/> : <ValuablesGuide id={id} part="intro"/>}
+      <div class="actions">
+        <a class="cta" data-sale={!car || undefined} href={car?'/tools/vehicle-calculator/?car=royal_j':sale}>{car?'Plan my build →':'Calculate sale →'}</a>
+        <a class="line" href={car?'/research/?unlock=royal_j':'/map/#types=s-fence&tab=points'}>{car?'Research tree':'Find a Fence'}</a>
+      </div>
+      <p id="save-item-feedback" role="status" hidden></p>
+    </div>
+  </div>
+  <nav class="links" aria-label="On this page"><span class="small">On this page</span>{jump.map(([anchor,label])=><a href={'#'+anchor}>{label}</a>)}</nav>
+  {car ? <RoyalGuide part="guide"/> : <ValuablesGuide id={id} part="guide"/>}
+  <section id="sell">
+    <h2>{car?'Royal J resale value':'How much does the Fence pay?'}</h2>
+    <p class="lead">{car
+      ? 'The '+quotes[0].amount+'–'+quotes.at(-1)!.amount+' range applies to the vehicle item at the Fence. The car costs '+money(record.buyPrice)+' to buy.'
+      : 'The Fence offer rises with your Notoriety. Select your current level to check the payout.'}</p>
+    <div class="panel sell">
+      <div class="pricebox">
+        <small id="level-label">Choose your Notoriety</small>
+        <div class="picker" role="group" aria-labelledby="level-label">
+          {quotes.map(q=><button type="button" aria-label={'Level '+q.level} aria-pressed={String(q.level===1)} class:list={{on:q.level===1}} data-level-id={q.level} data-url={q.href} data-value={q.amount}>{q.level}</button>)}
+        </div>
+        <output class="number" id="offer">{quotes[0].amount}</output>
+        <p class="note">Estimated payout for one {name}{car?' item':''}.</p>
+        <a href={sale} data-sale>Open sale calculator →</a>
+      </div>
+      <div class="table" role="table" aria-label="Fence payout by Notoriety">
+        <div class="tr" role="row"><span role="columnheader">Notoriety</span><span role="columnheader">Bonus</span><span role="columnheader">Estimate</span></div>
+        {quotes.map(q=><div class:list={['tr',{hot:q.level===1}]} role="row" data-row={q.level}><span role="rowheader">Level {q.level}</span><span role="cell">+{q.bonus}%</span><b role="cell">{q.amount}</b></div>)}
+      </div>
+    </div>
+    {last && <div class="history">
+      <a href="#price-history" data-view-history aria-controls="price-history">Price history ↓</a>
+      <span>{previous
+        ? (previous.price===last.price
+          ? 'Base sale value held at '+money(last.price)+' on '+displayDate(previous.date)+' and '+displayDate(last.date)+'.'
+          : 'Base sale value changed from '+money(previous.price)+' to '+money(last.price)+' on '+displayDate(last.date)+'.')
+        : 'Base sale value on '+displayDate(last.date)+' · '+money(last.price)}</span>
+      <a href={compare}>Compare snapshots →</a>
+    </div>}
+  </section>
+</div>
+<div data-item-archive><ItemHistory item={item}/></div>
+<div class="loot-guide">
+  {!car && <ValuablesGuide id={id} part="cash"/>}
+  <section id="questions"><h2>Common questions</h2>
+    <div class="panel faq">{faq.map(([q,a])=><article><h4>{q}</h4><p>{a}</p></article>)}</div>
+  </section>
+  <section id="next"><h2>Plan your next run</h2>
+    <div class="trio reco">{next.map(([icon,title,url])=><a href={url} class="tile"><img loading="lazy" src={itemById.get(icon)!.art!} alt=""/><h3>{title}</h3><span class="arrow">→</span></a>)}</div>
+  </section>
+  <div class="credits"><span>Game artwork © Kefir · Item values from build {toolData.build}. Check your in-game offer before trading.</span><a href="/sources/">Data &amp; image notes →</a></div>
+</div>
+
+<script>
+  const guide = document.querySelector('.guide-page');
+  if (guide) {
+    const progress = guide.querySelector<HTMLSelectElement>('#progress');
+    if (progress) {
+      const update = () => {
+        const choice = progress.selectedOptions[0];
+        guide.querySelector('#remain')!.textContent = choice.dataset.total!;
+        guide.querySelector('#math')!.textContent = choice.dataset.cost!;
+      };
+      progress.addEventListener('change',update);
+      window.addEventListener('pageshow',update);
+      update();
+    }
+    const levels = guide.querySelectorAll<HTMLButtonElement>('[data-level-id]');
+    levels.forEach(button=>button.addEventListener('click',()=>{
+      levels.forEach(b=>{
+        b.classList.toggle('on',b===button);
+        b.setAttribute('aria-pressed',String(b===button));
+      });
+      guide.querySelectorAll<HTMLElement>('[data-row]').forEach(row=>row.classList.toggle('hot',row.dataset.row===button.dataset.levelId));
+      guide.querySelector('#offer')!.textContent=button.dataset.value!;
+      guide.querySelectorAll<HTMLAnchorElement>('[data-sale]').forEach(a=>a.href=button.dataset.url!);
+    }));
+  }
+</script>

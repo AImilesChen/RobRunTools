@@ -1,0 +1,79 @@
+---
+import { Image } from 'astro:assets';
+import city from '../../assets/maps/looty-bay.webp';
+import counter from '../../assets/game-scenes/garage.webp';
+import { mapPlaces, mapPoints, placeMapUrl } from '../lib/map-data';
+import { itemById } from '../lib/tool-data';
+import { money } from '../lib/item-history.mjs';
+
+interface Props { id:string; part:'intro'|'guide'|'cash' }
+const {id,part}=Astro.props;
+const ew=id==='equipment_12';
+const item=itemById.get(id)!;
+const gold=itemById.get('gold_bar_1')!;
+const scent=itemById.get('perfume_4')!;
+const alternative=ew?gold.sellBase!*4:gold.sellBase!+scent.sellBase!;
+const stores=['equipment-sunny','equipment-downtown'].map(key=>mapPlaces.find(p=>p.id===key)!);
+const vans=mapPoints.filter(p=>p.mapId==='looty-bay'&&p.type==='s-fence');
+const position=(p:{u:number;v:number})=>({left:p.u*100+'%',top:p.v*100+'%'});
+---
+{part==='intro' && <>
+  <p>Sell {ew?'the ':''}{item.name} to a <b>Fence</b> for cash. {ew?'It takes up a 2 × 2 square in your bag. No active use is confirmed for this item.':'There’s no confirmed way to equip it on your character or a dog.'}</p>
+  <div class="data">
+    <div><small>Fence · Lv 1</small><strong>{money(item.sellBase)}</strong></div>
+    <div><small>Per cell</small><strong>{money(item.sellBase!/(item.width!*item.height!))}</strong></div>
+    <div><small>Bag space</small><strong>{item.width} × {item.height}</strong></div>
+  </div>
+</>}
+{part==='guide' && <>
+  <section id="bag">
+    <h2>{ew?'Is it worth four bag cells?':'Should you keep K9 Body Armor?'}</h2>
+    <p class="lead">{ew?'Keep it if you have an empty 2 × 2 square. If space is tight, compare the cash you would leave behind. These offers use Notoriety 1.':'Take it if you have room. If your bag is full, check whether smaller valuables pay more. Here’s one example at Notoriety 1.'}</p>
+    <div class="bagcase">
+      <div class="panel case">
+        <div class="bag"><img src={item.art!} alt=""/></div>
+        <div><div class="small">Option A</div><h3>{item.name}</h3><div class="number">{money(item.sellBase)}</div><div class="note">4 cells · No stacking</div></div>
+      </div>
+      <div class="panel case best">
+        <div class="bag"><img src={gold.art!} alt="Gold Bar" class="bar"/>{ew?<b>×4</b>:<img src={scent.art!} class="scent" alt={scent.name}/>}</div>
+        <div><div class="tag">Option B</div><h3>{ew?'4 Gold Bars':'Gold Bar + Perfume'}</h3><div class="number">{money(alternative)}</div><div class="note">{ew?'2 cells · 2 free':'3 cells · 1 free'}</div></div>
+      </div>
+    </div>
+    <div class="tip">{ew
+      ? <><b>Three Gold Bars or the system?</b> Take the system. Three bars sell for {money(gold.sellBase!*3)}. A fourth takes the stack to {money(alternative)}, beating the system by {money(alternative-item.sellBase!)} and freeing two cells.</>
+      : <><b>One Gold Bar sells for {money(gold.sellBase)}, just {money(item.sellBase!-gold.sellBase!)} less.</b> Add one LACROCAS Perfume and you’ll earn {money(alternative-item.sellBase!)} more than the armor while keeping one cell free.</>}</div>
+  </section>
+  <section id="location">
+    <h2>Where to find {item.name}</h2>
+    <p class="lead">Both Looty Bay equipment stores are reported sources of random loot. Neither store guarantees this item. Leave a 2 × 2 square free before you search.</p>
+    <div class="panel atlas">
+      <div class="map">
+        <Image src={city} widths={[400,720,1100]} sizes="(max-width:840px) 90vw, (max-width:1356px) 45vw, 578px" loading="lazy" alt="Looty Bay equipment stores and Fence vans"/>
+        {stores.map((s,i)=><a class="pin" aria-label={s.name} href={placeMapUrl(s)} style={position(s)}>{i+1}</a>)}
+        {vans.map(v=><a class:list={['pin','van',{south:v.id==='reference-fence-downtown-south'}]} aria-label={v.name} title={v.name} href={'/map/#point='+v.id+'&types=s-fence&tab=points'} style={position(v)}>$</a>)}
+      </div>
+      <div class="route">
+        <div class="key"><b>Equipment stores</b><span>Fence vans</span></div>
+        {stores.map((s,i)=><article>
+          <div class="tag">0{i+1} &nbsp; / &nbsp; {s.district}</div><h3>{s.name.replace(': ',' · ')}</h3>
+          <p>{i===0?'Search the gear containers on the west island. If you find '+(ew?'the system':'the armor')+', the Fence van by Sunny Beach pier is south of the store.':'On the east island, try the gear containers in southern Downtown. The south Downtown Fence is just north of the shop.'}</p>
+          <a href={placeMapUrl(s)}>Show the {i===0?'west':'east'} store →</a>
+        </article>)}
+      </div>
+    </div>
+  </section>
+</>}
+{part==='cash' && <section id="cash">
+  <h2>How to sell it in Looty Bay</h2>
+  <div class="panel steps selling">
+    <div class="photo">
+      <Image src={counter} widths={[400,720,1080,1440]} sizes="(max-width:840px) 95vw, (max-width:1356px) 50vw, 675px" loading="lazy" alt="In-game shop counter with a dollar sign"/>
+      <span class="mapcap">In game &nbsp; / &nbsp; Look for the $ sign</span>
+    </div>
+    <div class="instructions">
+      <div class="step"><span>01</span><div><h4>Find the dollar sign</h4><p>Look for a van with a dollar sign on the <a href="/map/#types=s-fence&tab=points">Looty Bay map</a> or at the <a href="/map/sales-center/">Sales Center</a>.</p></div></div>
+      <div class="step"><span>02</span><div><h4>Check the item and offer</h4><p>Open the Fence trade, select {item.name} from your bag and check the offered amount against your current Notoriety.</p></div></div>
+      <div class="step"><span>03</span><div><h4>Collect your cash</h4><p>Confirm the sale and pick up the cash from the counter immediately. Leaving it on the counter puts the payout at risk.</p></div></div>
+    </div>
+  </div>
+</section>}

@@ -1,0 +1,91 @@
+---
+import { Image } from 'astro:assets';
+import market from '../../assets/game-scenes/steam-7.jpg';
+import { itemById } from '../lib/tool-data';
+import { money } from '../lib/item-history.mjs';
+import { vehicles } from '../lib/vehicle-rankings';
+import { slotsFor, vehicleTotals, vehicleTrunks } from '../lib/vehicle-budget.mjs';
+import { createShipmentModel, shipmentPlan } from '../lib/shipment-model.mjs';
+import shipments from '../data/shipments.json';
+
+interface Props {part: 'intro'|'guide'}
+const car='royal_j';
+const stock=vehicleTrunks[car];
+const price=itemById.get(car)!.buyPrice!;
+const model=createShipmentModel(shipments.nodes);
+const plan=shipmentPlan({goals:[car],unlocked:[]},model);
+if (plan.unknownCost) throw Error('Royal J research price missing');
+const route=plan.pending as typeof shipments.nodes;
+const progress=['None yet',...route.map(n=>n.name)].map((name,i)=>{
+  const research=shipmentPlan({goals:[car],unlocked:route.slice(0,i).map(n=>n.id)},model).knownCost;
+  return {name,research,total:money(price+research),label:money(research)+' research + '+money(price)+' car'};
+});
+const fit=Object.fromEntries(slotsFor(car).filter(s=>s.family.group==='Storage').map(s=>[s.key,s.family.parts.at(-1)]));
+const build={version:1,car,ownCar:false,fit,owned:{}};
+const full=vehicleTotals(build,itemById);
+const grid=[
+  {label:'Trunk space',id:fit['bag-1'],base:stock.rows*6,max:full.rows*6,unit:'cells',detail:'Three Spacious Trunk Bags add 18 cells each to the original 6 × 6 grid.'},
+  {label:'Cargo capacity',id:fit['rack-1'],base:stock.cargo,max:full.cargo,unit:'slots',detail:'Two Reinforced Cargo Racks add two cargo slots each. Bags leave these slots unchanged.'}
+];
+const comparison=route.map(n=>vehicles.find(v=>v.id===n.id)!);
+---
+{Astro.props.part==='intro' ? <>
+  <p>The Royal J costs <b>{money(price)}</b> on the Black Market. Starting with no vehicle research? Set aside <b>{progress[0].total}</b> for the unlocks and the stock car.</p>
+  <div class="data">
+    <div><small>Car price</small><strong>{money(price)}</strong></div>
+    <div><small>Full research</small><strong>{money(plan.knownCost)}</strong></div>
+    <div><small>Total to buy</small><strong>{progress[0].total}</strong></div>
+  </div>
+</> : <>
+  <section id="unlock">
+    <h2>How much do you still need?</h2>
+    <p class="lead">Open Shipments and select Vehicles. Research these three models in order. For the Van and Titan, pay the research fees and skip the purchases.</p>
+    <div class="trio research">{route.map((n,i)=>
+      <a class="tile" href={'/research/?unlock='+n.id}>
+        <img src={itemById.get(n.id)!.art!} alt=""/>
+        <div><div class="tag">0{i+1} &nbsp; / &nbsp; Tier {n.tier}</div><h3>{n.name}</h3><strong>{money(n.cost)}</strong></div>
+      </a>)}
+    </div>
+    <div class="panel budget">
+      <div><label for="progress">Last vehicle researched</label>
+        <select id="progress">{progress.map(p=><option value={p.research} data-total={p.total} data-cost={p.label}>{p.name}</option>)}</select>
+        <p>Land, buildings and upgrades are separate.</p>
+      </div>
+      <div class="equation" aria-live="polite"><div class="small">Still to pay</div><div class="number" id="remain">{progress[0].total}</div><p id="math">{progress[0].label}</p></div>
+    </div>
+  </section>
+  <section id="buy"><h2>Where to buy the Royal&nbsp;J</h2>
+    <div class="panel steps purchase">
+      <div class="photo">
+        <Image src={market} widths={[400,720,1080,1440]} sizes="(max-width:840px) 95vw, (max-width:1356px) 50vw, 675px" format="webp" loading="lazy" alt="ROB RUN Black Market with the Vehicles tab beside Gear"/>
+        <span class="mapcap">Black Market &nbsp; / &nbsp; Choose Vehicles</span>
+      </div>
+      <div class="instructions">
+        <div class="step"><span>01</span><div><h4>Check your base</h4><p>You need a plot with a house or garage. Check that you have access to a Tier 3 settlement for the Royal J.</p></div></div>
+        <div class="step"><span>02</span><div><h4>Finish the Royal J research</h4><p>After the Titan, pay the final {money(route.at(-1)!.cost)} in Shipments. This fee is already included in the {money(plan.knownCost)} research total.</p></div></div>
+        <div class="step"><span>03</span><div><h4>Buy the car and store the key</h4><p>Open the Black Market on your base laptop. Confirm the {money(price)} price, then put the key in your key locker.</p></div></div>
+      </div>
+    </div>
+  </section>
+  <section id="trunk"><h2>Trunk and cargo space</h2>
+    <div class="hold">{grid.map(g=>
+      <div class="tile capacity">
+        <img src={itemById.get(g.id)!.art!} alt="" loading="lazy"/>
+        <div><h3>{g.label}</h3><div class="number">{g.base} → {g.max} {g.unit}</div><p>{g.detail}</p></div>
+        <div class:list={['cells',{cargo:g.unit==='slots'}]} aria-hidden="true">{Array.from({length:g.max},(_,i)=><i class:list={{extra:i>=g.base}}/>)}</div>
+      </div>)}
+    </div>
+    <p class="after">The five storage parts cost <b>{money(full.partsCost)}</b> together, before any research fees for the parts. <a href={'/tools/vehicle-calculator/?build='+encodeURIComponent(JSON.stringify(build))}>Price your upgrades →</a></p>
+  </section>
+  <section id="compare"><h2>Is the Royal&nbsp;J worth buying?</h2>
+    <p class="lead">For everyday hauling, compare the stock vehicles before spending money on upgrades.</p>
+    <div class="panel table models" role="table" aria-label="Stock vehicle comparison">
+      <div class="tr" role="row">{['Model','Buy price','Cells','Cargo'].map(label=><span role="columnheader">{label}</span>)}</div>
+      {comparison.map(v=><div role="row" class:list={['tr',{hot:v.id===car}]}>
+        <span role="rowheader"><a href={v.id===car?'#unlock':v.record!} class="model"><img src={itemById.get(v.id)!.art!} alt="" loading="lazy"/>{v.name}</a></span>
+        <b role="cell">{money(v.price)}</b><span role="cell">{v.cells}</span><span role="cell">{v.cargo}</span>
+      </div>)}
+    </div>
+    <p class="after">For a big trunk on a small budget, the Van starts with 12 more cells. The Royal J pulls ahead with all three top bags fitted, reaching {full.rows*6} cells against the Van’s {comparison[0].expandedCells}. <a href="/rankings/vehicles/">Compare all vehicles →</a></p>
+  </section>
+</>}

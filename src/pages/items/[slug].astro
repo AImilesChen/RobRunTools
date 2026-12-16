@@ -6,6 +6,9 @@ import BaseProject from '../../components/BaseProject.astro';
 import {projectsByPath} from '../../lib/base-projects';
 import {offers as barterOffers, searchableInputs} from '../../lib/barter';
 import TicketLookup from '../../components/TicketLookup.astro';
+import guideStyles from '../../styles/item-guide.css?url';
+import ItemGuide from '../../components/ItemGuide.astro';
+import {guideMeta} from '../../lib/item-guides';
 import PuzzleItem from '../../components/PuzzleItem.astro';
 import { Image } from 'astro:assets';
 import cityMap from '../../../assets/maps/looty-bay.webp';
@@ -48,6 +51,7 @@ const referenceItem=variantById.get(item.id);
 
 const hasHistory=archive.some(s=>s.items.some(r=>r.slug===item.slug && hasQuote(r)));
 const isTicket = item.id === 'lottery_ticket';
+const guide = guideMeta.get(item.id);
 const isPuzzle = item.id === puzzleCatalogId;
 const rarity = isTicket ? itemById.get('lottery_ticket_1')!.rarity : item.rarity;
 const color = rarityColor[rarity ?? ''] ?? '#8A8F98';
@@ -111,15 +115,16 @@ const pageDescription = isPuzzle
     : `Look up ${item.name} in ROB RUN. Check its category, ${hasPrice ? 'listed prices' : 'available attributes'} and source.`;
 ---
 
-<BaseLayout title={baseProject ? baseProject.label+' – ROB RUN Base Building Requirements' : pageTitle} description={baseProject ? 'Plan '+baseProject.label+' in ROB RUN. Check its placement, research path, reference price and required equipment.' : pageDescription} shareImage={isPuzzle ? primaryPuzzle.art : undefined} shareImageAlt={isPuzzle ? 'ROB RUN Puzzle Cube' : undefined}>
-  <main data-recent-kind="item" data-recent-id={item.id}>
+<BaseLayout title={baseProject ? baseProject.label+' – ROB RUN Base Building Requirements' : guide?.title ?? pageTitle} description={baseProject ? 'Plan '+baseProject.label+' in ROB RUN. Check its placement, research path, reference price and required equipment.' : guide?.description ?? pageDescription} shareImage={guide ? itemById.get(item.id)?.art ?? undefined : isPuzzle ? primaryPuzzle.art : undefined} shareImageAlt={guide ? item.name : isPuzzle ? 'ROB RUN Puzzle Cube' : undefined}>
+  <Fragment slot="head">{guide && <link rel="stylesheet" href={guideStyles}/>}</Fragment>
+  <main class:list={[{ "guide-shell": guide }]} data-recent-kind="item" data-recent-id={item.id}>
     {baseProject && <BaseProject p={baseProject} />}
-    <div id={baseProject ? "item-record" : undefined} class:list={['container', 'detail', {'ticket-page': isTicket}]}>
+    <div id={baseProject ? "item-record" : undefined} class:list={['container', 'detail', {'ticket-page': isTicket, 'guide-page': guide}]}>
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/items/">Items</a> <span aria-hidden="true">/</span> <a href={categoryUrl}>{item.categoryName}</a> <span aria-hidden="true">/</span> <span class="current" aria-current="page">{item.name}</span>
       </nav>
 
-      {isPuzzle ? <PuzzleItem /> : <>
+      {guide ? <ItemGuide item={item} /> : isPuzzle ? <PuzzleItem /> : <>
       <div class:list={['detail-grid', {'ticket-hero':isTicket}]}>
         {isTicket ? <div class="ticket-art"><img src="/tool-art/lottery_ticket_1.webp" alt="Unused Lottery Ticket" width="124" height="115" /></div> : weapon || referenceItem ? <div class="weapon-detail-picture"><img src={(weapon||referenceItem)!.art} alt={item.name} width="300" height="230"/></div> : <ItemPicture item={item} large priority />}
         <div class="detail-info">
@@ -212,6 +217,10 @@ const pageDescription = isPuzzle
 </BaseLayout>
 
 <style>
+  .guide-shell{background:#10171c}
+  .guide-shell .guide-page{padding:0;width:min(1248px,92%)}
+  .guide-page .breadcrumb{margin:0;padding:19px 0;font-size:14px}
+  @media(max-width:700px){.guide-shell .guide-page{width:calc(100% - 32px)}.guide-page .breadcrumb{font-size:12px;padding:15px 0}}
   .ticket-page{--ticket-inset:clamp(16px,2.2vw,32px);max-width:1120px}
   .detail-grid.ticket-hero{grid-template-columns:minmax(0,1fr) minmax(0,2.5fr);align-items:stretch;gap:clamp(20px,3vw,46px);padding:var(--ticket-inset);background:var(--surface);border:1px solid var(--border)}
   .ticket-art{display:grid;place-items:center;min-height:230px;background:radial-gradient(ellipse at 50% 55%,#344c3f,#14221e 75%);border:1px solid #405c4f}
@@ -426,7 +435,8 @@ const pageDescription = isPuzzle
     favBtn?.classList.toggle('active', active);
     if (favBtn) {
       favBtn.setAttribute('aria-pressed', String(active));
-      favBtn.textContent = active ? '★ Favorited' : '☆ Favorite';
+      const star = active ? '★' : '☆';
+      favBtn.textContent = favBtn.hasAttribute('data-icon-only') ? star : star + (active ? ' Favorited' : ' Favorite');
     }
   }
   favBtn?.addEventListener('click', () => {

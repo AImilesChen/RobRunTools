@@ -1,0 +1,361 @@
+
+.loot-guide {
+  --mint: #32e3c7;
+  --lime: #d4fb44;
+  color: #f3f6f7;
+  display: flow-root;
+}
+.loot-guide + [data-item-archive] + .loot-guide { margin-top: -48px }
+.guide-page [data-item-archive] { display: none }
+.guide-page [data-item-archive]:has(:target) { display: flow-root; margin-bottom: 48px }
+.guide-page #price-history, .loot-guide section[id] { scroll-margin-top: 125px }
+.loot-guide h1, .loot-guide h2, .loot-guide h3 { letter-spacing: 0 }
+.loot-guide h4 { margin: 0 0 7px; line-height: 1.4 }
+.loot-guide a { color: var(--mint); font-weight: 600 }
+.loot-guide a:hover { text-decoration: underline }
+.loot-guide button { font: inherit; color: inherit; border: none; background: none; cursor: pointer }
+.loot-guide .cta, .loot-guide .line {
+  display: inline-flex; justify-content: center; align-items: center;
+  padding: 0 25px; height: 49px; background: var(--mint); color: #071c21;
+  font: italic 900 19px/1 var(--font-display); text-transform: uppercase;
+  clip-path: polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);
+}
+.loot-guide .line { background: #142027; color: white; border: 1px solid #647c86; clip-path: none }
+.loot-guide .cta:hover, .loot-guide .line:hover { background: var(--lime); color: #111; text-decoration:none }
+.loot-guide .cta:focus-visible { clip-path: none }
+.loot-guide label { font: 700 16px/1.25 var(--font-display); text-transform: uppercase; letter-spacing: .065em; color: var(--mint) }
+.loot-guide .key, .loot-guide .credits { display: flex; align-items: center; gap: 14px }
+.loot-guide .credits { justify-content: space-between; font-size: 15px; color: var(--soft) }
+.loot-guide .faq { padding: 0 30px }
+.loot-guide .faq article + article { border-top: 1px solid var(--edge) }
+.loot-guide .research a { color: inherit; font-weight: inherit }
+.loot-guide .research a:hover { text-decoration: none; border-color: var(--mint) }
+.loot-guide .art .fav { min-width: 44px; min-height: 44px; line-height: 1 }
+.loot-guide .art .fav[aria-pressed=true] { color: var(--tier) }
+.loot-guide #save-item-feedback { font-size: 16px; margin-top: 10px }
+.loot-guide .history a:first-child { color: white }
+.loot-guide .map img { height: auto }
+@media (max-width: 1150px) { .loot-guide .credits { flex-wrap: wrap } }
+@media (max-width: 930px) { .loot-guide .cta,.loot-guide .line { font-size: 17px; padding: 0 16px } }
+@media (max-width: 700px) { .loot-guide + [data-item-archive] + .loot-guide { margin-top: -34px } }
+@media (max-width: 700px) {
+  body:has(.guide-page) .feedback-launch {
+    font-size: 0; width: 44px; padding: 0; gap: 0; justify-content: center;
+    right: max(8px,env(safe-area-inset-right));
+  }
+}
+
+.loot-guide { --a: #35e6c9; --track: #10191e; --paper: #1a252c; --soft: #bbccd6; --y: #ffc366; --edge: #364850 }
+.loot-guide { background: #10171c; font-size: 18px; line-height: 1.55 }
+.loot-guide a:hover { color: var(--lime) }
+.loot-guide button { appearance: none }
+.loot-guide p { margin: 0; color: #d9e5ed }
+.loot-guide b { font-weight: 700 }
+.loot-guide img { object-fit: contain }
+.loot-guide strong { color: var(--y) }
+.loot-guide { --tier: #ffc766; --glow: #69482a }
+.loot-guide.ew { --tier: #ff82bb; --glow: #632744 }
+.loot-guide .mast { border: 1px solid var(--edge); display: grid; grid-template-columns: 38% 1fr; background: linear-gradient(95deg,#202d35,#182228); position: relative }
+.loot-guide .art { display: grid; place-items: center; position: relative; background: linear-gradient(90deg,transparent 96%,#0a161a22),radial-gradient(ellipse at center,var(--glow),#181f25 79%); isolation: isolate; min-height: 320px }
+.loot-guide .art:before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px); background-size: 32px 32px; z-index: -1; mask-image: radial-gradient(ellipse at center,black 50%,transparent) }
+.loot-guide .art:after { position: absolute; inset: 21px; content: ""; background: linear-gradient(var(--tier),var(--tier)) top left/22px 2px,linear-gradient(var(--tier),var(--tier)) top left/2px 22px,linear-gradient(var(--tier),var(--tier)) bottom right/22px 2px,linear-gradient(var(--tier),var(--tier)) bottom right/2px 22px; background-repeat: no-repeat }
+.loot-guide .art img { width: 62%; max-height: 280px; filter: drop-shadow(0 18px 16px #05060788) }
+.loot-guide .art .tag { position: absolute; top: 25px; left: 35px; color: var(--tier) }
+.loot-guide .art .fav { position: absolute; right: 24px; top: 20px; color: white; font-size: 26px; z-index: 1 }
+.loot-guide .intro { padding: 35px 4.9% 36px; align-self: center }
+.loot-guide .tag,.loot-guide .small,.loot-guide .data small,.loot-guide .mapcap,.loot-guide .pricebox small { font: 700 16px/1.3 var(--font-display),sans-serif; text-transform: uppercase; letter-spacing: .065em; color: var(--a) }
+.loot-guide .small,.loot-guide .data small,.loot-guide .pricebox small { color: var(--soft) }
+.loot-guide h1 { font-size: clamp(50px,5.1vw,80px); margin: 10px 0 16px; line-height: 1.02 }
+.loot-guide h1 em { color: var(--mint) }
+.loot-guide .intro p { font-size: 19px; line-height: 1.5; text-wrap: pretty }
+.loot-guide .data { display: flex; border-top: 1px solid var(--edge); margin: 23px 0 24px; padding-top: 18px; gap: 2vw }
+.loot-guide .data>div { display: grid; gap: 5px }
+.loot-guide .data>div+div { border-left: 1px solid #43525a; padding-left: 2vw }
+.loot-guide .data strong,.loot-guide .number { font: italic 900 36px/1.07 var(--font-display); color: white }
+.loot-guide .data>div:first-child strong { color: var(--y) }
+.loot-guide .data>div:nth-child(2) strong,.loot-guide .number { color: var(--a) }
+.loot-guide .actions,.loot-guide .links { display: flex; gap: 12px; align-items: center; flex-wrap: wrap }
+.loot-guide .actions a { gap: 14px }
+.loot-guide .links { border-bottom: 1px solid var(--edge); padding: 17px 0; gap: 30px; font-size: 16px }
+.loot-guide .links a { color: #e1edf4 }
+.loot-guide .links a:hover { color: var(--a) }
+.loot-guide .links span { color: var(--a) }
+.loot-guide section[id] { margin: 48px 0 }
+.loot-guide h2 { font-size: 41px; display: flex; align-items: flex-start; gap: 15px; margin: 0 0 20px; text-wrap: balance }
+.loot-guide h2:before { content: ""; background: var(--mint); width: 5px; height: .89em; margin-top: .11em; flex-shrink: 0; transform: skewX(-7deg) }
+.loot-guide h3 { font-size: 29px; line-height: 1.1; margin: 0 0 9px }
+.loot-guide h4 { font-size: 21px }
+.loot-guide section .lead { margin: -6px 0 21px; max-width: 95ch }
+.loot-guide .panel,.loot-guide .tile { border: 1px solid var(--edge); background: var(--paper) }
+.loot-guide .tile { padding: 24px 26px }
+.loot-guide .trio { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px }
+.loot-guide .tile img { width: 90px; height: 90px; filter: drop-shadow(0 5px 5px #0004) }
+.loot-guide .research .tile,.loot-guide .reco .tile { display: flex; align-items: center; gap: 22px; position: relative }
+.loot-guide .research .tile:last-child { background: linear-gradient(110deg,#263036,#323029); border-color: #917549 }
+.loot-guide .research .tile:not(:last-child):after { content: "›"; position: absolute; right: -23px; top: calc(50% - 16px); width: 30px; text-align: center; z-index: 2; background: #25363a; color: var(--mint); font: bold 28px/30px Arial; border-radius: 50%; border: 1px solid #476369 }
+.loot-guide .research h3 { margin: 5px 0 }
+.loot-guide .research strong { font-size: 22px }
+.loot-guide .budget { display: grid; grid-template-columns: 1.28fr 1fr; gap: 30px; margin-top: 16px; padding: 26px }
+.loot-guide .budget select { width: 100%; margin: 8px 0; background: var(--track); border: 1px solid #60767f; padding: 12px; font: inherit; color: white }
+.loot-guide .budget p,.loot-guide .note { font-size: 16px; color: var(--soft) }
+.loot-guide .equation { background: #102126; border-left: 3px solid var(--a); padding: 18px 25px; display: grid; align-content: center; gap: 6px }
+.loot-guide .equation .number { font-size: 42px }
+.loot-guide .steps { display: grid; grid-template-columns: 46% 1fr; overflow: hidden }
+.loot-guide .photo { position: relative; min-height: 300px }
+.loot-guide .photo>img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.loot-guide .photo .mapcap { position: absolute; bottom: 0; left: 0; background: #09151de8; padding: 9px 15px; color: white }
+.loot-guide .instructions { padding: 26px 30px }
+.loot-guide .step { display: flex; gap: 16px }
+.loot-guide .step+.step { border-top: 1px solid #35464f; padding-top: 18px; margin-top: 18px }
+.loot-guide .step>span { color: var(--a); font: italic 900 26px/1.2 var(--font-display) }
+.loot-guide .step h4 { margin-bottom: 4px }
+.loot-guide .step p,.loot-guide .instructions p { font-size: 17px }
+.loot-guide .hold { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+.loot-guide .capacity { display: flex; align-items: center; gap: 22px }
+.loot-guide .capacity img { width: 84px }
+.loot-guide .cells { display: grid; grid-template-columns: repeat(6,13px); gap: 3px; margin-left: auto }
+.loot-guide .cells i { height: 8px; background: #39736e }
+.loot-guide .cells .extra { background: #38e3c4 }
+.loot-guide .cargo { grid-template-columns: repeat(2,43px) }
+.loot-guide .cargo i { height: 22px; background: #956f39 }
+.loot-guide .cargo .extra { background: var(--y) }
+.loot-guide .capacity h3 { margin: 8px 0 }
+.loot-guide .capacity p { font-size: 16px }
+.loot-guide .capacity .number { font-size: 31px }
+.loot-guide .after { margin-top: 16px }
+.loot-guide .table { display: grid }
+.loot-guide .tr { display: grid; grid-template-columns: 1.1fr 1fr 1fr; align-items: center; border-top: 1px solid var(--edge); padding: 12px 24px; font-variant-numeric: tabular-nums }
+.loot-guide .tr:first-child { border: 0; background: #24343c; color: #c4d8e3; font: 700 16px/1.4 var(--font-display); letter-spacing: .035em; text-transform: uppercase }
+.loot-guide .tr>*:last-child { text-align: right }
+.loot-guide .tr.hot { background: #173733; box-shadow: inset 3px 0 var(--mint) }
+.loot-guide .tr .model { display: flex; align-items: center; gap: 13px; font-weight: 700 }
+.loot-guide .model img { width: 54px; height: 44px }
+.loot-guide .models .tr { grid-template-columns: 1.4fr 1fr 1fr 1fr }
+.loot-guide .tr b { color: var(--y) }
+.loot-guide .sell { display: grid; grid-template-columns: 1fr 1.15fr }
+.loot-guide .pricebox { padding: 30px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; justify-content: center; background: radial-gradient(ellipse at 100% 0,#224341,#18272d 78%) }
+.loot-guide .pricebox .number { font-size: 46px }
+.loot-guide .picker { display: flex; gap: 8px }
+.loot-guide .picker button { height: 41px; width: 49px; background: #101b20; border: 1px solid #4b626b; font-weight: 700 }
+.loot-guide .picker .on { background: var(--a); color: #0c191e; border-color: var(--a) }
+.loot-guide .pricebox a { font-size: 17px; margin-top: 3px }
+.loot-guide .history { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; color: var(--soft); font-size: 16px; margin-top: 15px }
+.loot-guide .history a:last-child { margin-left: auto }
+.loot-guide .bagcase { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px }
+.loot-guide .case { display: flex; align-items: center; gap: 28px; padding: 25px; position: relative }
+.loot-guide .case h3 { margin: 6px 0 10px }
+.loot-guide .case .number { color: white }
+.loot-guide .case.best { border-color: #43877d; background: linear-gradient(115deg,#1f3939,#18292e) }
+.loot-guide .best .number { color: var(--a) }
+.loot-guide .bag { position: relative; flex-shrink: 0; width: 146px; height: 146px; background: linear-gradient(90deg,transparent 49.6%,#50636b 49.6% 50.4%,transparent 50.4%),linear-gradient(transparent 49.6%,#50636b 49.6% 50.4%,transparent 50.4%),#10191e; border: 1px solid #536871 }
+.loot-guide .bag img { position: absolute; width: 84%; height: 84%; left: 8%; top: 8% }
+.loot-guide .bag img.bar { height: 44%; top: 3% }
+.loot-guide .bag img.scent { top: 54%; height: 42%; width: 42%; left: 4% }
+.loot-guide .bag b { position: absolute; right: 4px; top: 29%; font-size: 15px; background: #142329; padding: 2px 5px }
+.loot-guide .case .note { margin-top: 5px }
+.loot-guide .tip { margin: 15px 0; background: #15282d; padding: 17px 22px; border-left: 3px solid var(--mint) }
+.loot-guide .tip b { color: var(--a) }
+.loot-guide .atlas { display: grid; grid-template-columns: 49% 1fr; align-items: center; background: #172329 }
+.loot-guide .map { position: relative; isolation: isolate; background: #51888f; margin: 17px }
+.loot-guide .map>img { width: 100%; filter: saturate(.66) brightness(.86) }
+.loot-guide .pin { display: grid; place-items: center; position: absolute; transform: translate(-50%,-50%); border-radius: 50%; background: #101b22; color: var(--y); width: 35px; height: 35px; border: 3px solid currentColor; box-shadow: 0 0 0 4px #0c111a55,0 3px 5px #0008; font-weight: 900 }
+.loot-guide .pin.van { color: #27f4d1; width: 29px; height: 29px; font-size: 16px; border-width: 2px }
+.loot-guide .route { padding: 22px 28px 22px 12px }
+.loot-guide .route h3 { margin: 5px 0 11px }
+.loot-guide .route article+article { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--edge) }
+.loot-guide .route .tag { color: var(--y) }
+.loot-guide .route a { display: inline-block; margin-top: 8px; font-size: 16px }
+.loot-guide .route p { font-size: 17px }
+.loot-guide .route .key { gap: 20px; margin-bottom: 23px; font-weight: 700; font-size: 16px; color: var(--mint) }
+.loot-guide .key b { color: var(--y) }
+.loot-guide .route .key span:before,.loot-guide .key b:before { content: "● "; font-size: 14px }
+.loot-guide .faq p { max-width: 100ch }
+.loot-guide .faq article { padding: 21px 0 }
+.loot-guide .reco .tile { gap: 18px; color: white }
+.loot-guide .reco img { width: 68px; height: 62px }
+.loot-guide .reco h3 { font-size: 24px; margin: 0 }
+.loot-guide .reco .arrow { margin-left: auto; color: var(--mint) }
+.loot-guide .reco a:hover { border-color: var(--mint); text-decoration: none }
+.loot-guide .credits { margin: -19px 0 35px; border-top: 1px solid var(--edge); padding-top: 18px }
+.loot-guide .credits a { white-space: nowrap }
+
+@media(max-width:1100px) {
+  .loot-guide .intro { padding: 24px }
+  .loot-guide .data { gap: 1.4vw }
+  .loot-guide .data>div+div { padding-left: 1.4vw }
+  .loot-guide .data strong { font-size: 29px }
+  .loot-guide .tile { padding: 17px }
+  .loot-guide .research .tile,.loot-guide .capacity,.loot-guide .case,.loot-guide .reco .tile { gap: 12px }
+  .loot-guide .tile img { width: 65px }
+  .loot-guide .capacity img { display: none }
+  .loot-guide .case { padding: 17px }
+  .loot-guide .bag { width: 112px; height: 112px }
+  .loot-guide .links { gap: 18px }
+  .loot-guide .tr { padding: 11px 16px }
+  .loot-guide .route { padding: 18px }
+  .loot-guide .route .key { margin-bottom: 8px }
+  .loot-guide .map { margin: 10px }
+  .loot-guide .instructions { padding: 20px }
+  .loot-guide .reco h3 { font-size: 21px }
+}
+
+@media(max-width:840px) {
+  .loot-guide .mast,.loot-guide .steps,.loot-guide .budget,.loot-guide .sell,.loot-guide .atlas,.loot-guide .hold,.loot-guide .bagcase { grid-template-columns: 1fr }
+  .loot-guide .trio { grid-template-columns: 1fr }
+  .loot-guide .art { min-height: 0; height: 245px }
+  .loot-guide .art img { height: 190px; width: 70% }
+  .loot-guide .intro { padding: 22px }
+  .loot-guide .research .tile:not(:last-child):after { transform: rotate(90deg); bottom: -23px; top: auto; right: calc(50% - 16px) }
+  .loot-guide .capacity img { display: block }
+  .loot-guide .photo { min-height: 0; aspect-ratio: 16/9 }
+  .loot-guide .map { margin: 12px }
+  .loot-guide .pricebox { padding: 21px }
+  .loot-guide .reco .tile,.loot-guide .research .tile { gap: 18px }
+  .loot-guide .links { font-size: 15px }
+  .loot-guide .history a:last-child { margin-left: 0 }
+  .loot-guide .reco .tile { padding: 13px 18px }
+  .loot-guide .reco img { height: 50px }
+  .loot-guide .research .tile img { width: 78px; height: 75px }
+  .loot-guide .research strong { font-size: 19px }
+  .loot-guide .research .tag { font-size: 14px }
+  .loot-guide .research h3 { font-size: 25px; margin: 2px 0 }
+  .loot-guide .research .tile { padding: 14px 18px }
+  .loot-guide .budget { gap: 15px; padding: 16px }
+  .loot-guide .faq { padding: 0 20px }
+}
+
+@media(max-width:700px) {
+  .loot-guide { font-size: 16px }
+  .loot-guide .art { height: 212px }
+  .loot-guide .art img { height: 158px }
+  .loot-guide .art:after { inset: 13px }
+  .loot-guide .art .tag { left: 23px; top: 17px }
+  .loot-guide .art .fav { top: 9px; right: 16px }
+  .loot-guide .tag,.loot-guide .small,.loot-guide .data small,.loot-guide .pricebox small,.loot-guide .mapcap { font-size: 14px }
+  .loot-guide .intro { padding: 19px 16px }
+  .loot-guide .intro p { font-size: 16px }
+  .loot-guide h1 { font-size: clamp(37px,11vw,54px); margin: 7px 0 12px }
+  .loot-guide.ew h1 { font-size: clamp(30px,9.5vw,53px) }
+  .loot-guide .data { gap: 10px; padding-top: 14px; margin: 15px 0 18px; justify-content: space-between }
+  .loot-guide .data>div { gap: 3px }
+  .loot-guide .data small { font-size: 12px; letter-spacing: .035em }
+  .loot-guide .data>div+div { padding-left: 10px }
+  .loot-guide .data strong { font-size: clamp(21px,6.3vw,31px) }
+  .loot-guide .actions { gap: 8px }
+  .loot-guide .actions a { padding: 0 11px; gap: 5px; font-size: 16px; height: 45px; flex-grow: 1 }
+  .loot-guide .links { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 6px; padding: 15px 2px }
+  .loot-guide .links span { display: none }
+  .loot-guide .links a { color: var(--mint) }
+  .loot-guide .links a:after { content: " ↓" }
+  .loot-guide section[id] { margin: 34px 0 }
+  .loot-guide h2 { font-size: 30px; line-height: 1.08; gap: 10px; margin-bottom: 15px; text-wrap: balance }
+  .loot-guide h2:before { width: 4px }
+  .loot-guide h3 { font-size: 24px }
+  .loot-guide h4 { font-size: 18px }
+  .loot-guide section .lead { margin: 0 0 16px; font-size: 16px }
+  .loot-guide .tile { padding: 15px }
+  .loot-guide .budget select { font-size: 16px }
+  .loot-guide .budget p,.loot-guide .note,.loot-guide .history,.loot-guide .route a,.loot-guide .pricebox a { font-size: 15px }
+  .loot-guide .equation { padding: 14px 16px }
+  .loot-guide .equation .number { font-size: 35px }
+  .loot-guide .step { gap: 10px }
+  .loot-guide .step p,.loot-guide .instructions p,.loot-guide .route p { font-size: 16px }
+  .loot-guide .step>span { font-size: 22px }
+  .loot-guide .capacity img { width: 50px; height: 53px }
+  .loot-guide .capacity { gap: 10px; flex-wrap: wrap; display: grid; grid-template-columns: 54px 1fr 84px }
+  .loot-guide .capacity>div:nth-child(2) { display: contents }
+  .loot-guide .capacity h3 { grid-column: 2; grid-row: 1; margin: 0; font-size: 22px }
+  .loot-guide .capacity .number { grid-column: 1/3; grid-row: 2; font-size: 31px }
+  .loot-guide .capacity p { grid-column: 1/3; grid-row: 3 }
+  .loot-guide .cells { grid-column: 3; grid-row: 1/4; grid-template-columns: repeat(6,10px); gap: 3px }
+  .loot-guide .cargo { grid-template-columns: repeat(2,34px) }
+  .loot-guide .cells i { height: 7px }
+  .loot-guide .cargo i { height: 24px }
+  .loot-guide .tr { padding: 12px; font-size: 15px; grid-template-columns: 1fr .7fr 1fr }
+  .loot-guide .tr:first-child { font-size: 14px; letter-spacing: 0 }
+  .loot-guide .models .tr { grid-template-columns: 1.45fr 1fr .7fr .65fr; font-size: 14px; gap: 4px; padding: 10px }
+  .loot-guide .models .tr:first-child { font-size: 13px }
+  .loot-guide .models .tr .model { display: block; line-height: 1.25 }
+  .loot-guide .model img { width: 45px; height: 39px; margin-bottom: 4px }
+  .loot-guide .models .tr>*:nth-child(3) { text-align: center }
+  .loot-guide .pricebox .number { font-size: 39px }
+  .loot-guide .pricebox { gap: 11px; padding: 18px }
+  .loot-guide .picker { width: 100% }
+  .loot-guide .picker button { flex: 1; width: auto; min-width: 0; height: 44px }
+  .loot-guide .sell { grid-template-columns: minmax(0,1fr) }
+  .loot-guide .history { gap: 6px }
+  .loot-guide .history span { width: 100% }
+  .loot-guide .bagcase,.loot-guide .trio,.loot-guide .hold { gap: 11px }
+  .loot-guide .research { gap: 16px }
+  .loot-guide .case { gap: 15px; padding: 15px }
+  .loot-guide .case h3 { font-size: 22px; margin: 4px 0 7px }
+  .loot-guide .case .number { font-size: 28px }
+  .loot-guide .case .note { font-size: 14px }
+  .loot-guide .bag { width: 105px; height: 105px }
+  .loot-guide .case .tag,.loot-guide .case .small { font-size: 13px }
+  .loot-guide .bag b { font-size: 12px }
+  .loot-guide .tip { padding: 14px 16px }
+  .loot-guide .pin { width: 27px; height: 27px; font-size: 15px; border-width: 2px; box-shadow: 0 0 0 2px #10191d66 }
+  .loot-guide .pin.van { width: 22px; height: 22px; font-size: 13px }
+  .loot-guide .route { padding: 6px 16px 19px }
+  .loot-guide .route .key { font-size: 14px; gap: 13px; margin-bottom: 20px }
+  .loot-guide .route h3 { font-size: 25px }
+  .loot-guide .faq { padding: 0 16px }
+  .loot-guide .faq article { padding: 17px 0 }
+  .loot-guide .credits { margin: -10px 0 26px; display: block; font-size: 14px }
+  .loot-guide .credits a { display: block; margin-top: 6px }
+}
+
+@media(max-width:375px) {
+  .loot-guide .intro { padding: 14px }
+  .loot-guide .data { gap: 5px }
+  .loot-guide .data>div+div { padding-left: 6px }
+  .loot-guide .data strong { font-size: 20px }
+  .loot-guide .actions a { font-size: 15px; padding: 0 8px }
+  .loot-guide .models .tr { font-size: 13px }
+  .loot-guide .case { padding: 11px; gap: 10px }
+  .loot-guide .bag { height: 89px; width: 89px }
+  .loot-guide .intro .data small { font-size: 11px }
+  .loot-guide .pin.van { width: 19px; height: 19px }
+  .loot-guide .pin { width: 22px; height: 22px }
+  .loot-guide .links { font-size: 14px }
+}
+
+@media(min-width:841px) {
+  .loot-guide .purchase,.loot-guide .selling { grid-template-columns: 54% 1fr }
+  .loot-guide .purchase .photo { background: #383735 }
+  .loot-guide .purchase .photo img { object-fit: contain }
+  .loot-guide .purchase .photo { min-height: 346px }
+  .loot-guide .purchase .mapcap { bottom: 0; padding: 6px 12px; font-size: 14px }
+  .loot-guide .selling .photo img { object-position: 35% center }
+  .loot-guide .purchase .instructions,.loot-guide .selling .instructions { align-self: center; padding: 23px }
+  .loot-guide .research .tile { overflow: visible }
+}
+
+@media(max-width:840px) {
+  .loot-guide .mapcap { font-size: 13px; padding: 5px 9px!important }
+  .loot-guide .capacity .number { white-space: nowrap }
+  .loot-guide .pin.van.south { margin-left: 21px; margin-top: -6px }
+  .loot-guide .pin.van.south:before { content: ""; position: absolute; background: #162931; width: 15px; height: 2px; right: 100%; top: 73%; transform: rotate(-16deg); box-shadow: 0 0 0 1px #4fe5ce }
+  .loot-guide .pin.van.south:after { content: ""; position: absolute; background: #162931; width: 5px; height: 5px; left: calc(50% - 24px); top: calc(50% + 3px); border-radius: 50%; box-shadow: 0 0 0 1px #4fe5ce }
+}
+
+@media(max-width:700px) {
+  .loot-guide .capacity>div.number { display: block }
+  .loot-guide .capacity h3 { font-size: 21px }
+  .loot-guide .capacity .number { font-size: 29px }
+  .loot-guide .capacity p { font-size: 15px }
+  .loot-guide .capacity { grid-template-columns: 45px 1fr 80px }
+  .loot-guide .capacity img { width: 44px; height: 45px }
+  .loot-guide .step { gap: 12px }
+  .loot-guide .case h3 { text-wrap: balance }
+  .loot-guide .route .key { justify-content: space-between }
+  .loot-guide .route .key b,.loot-guide .route .key span { white-space: nowrap }
+}
+
+@media(max-width:360px) {
+  .loot-guide .capacity { grid-template-columns: 38px 1fr 75px }
+  .loot-guide .capacity .number { font-size: 25px }
+  .loot-guide .capacity h3 { font-size: 19px }
+  .loot-guide .capacity img { width: 37px }
+}
