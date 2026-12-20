@@ -10,9 +10,11 @@ import { prepareSearch } from './site-search.mjs';
 import { gameUpdates, updateHref } from './game-updates';
 import { primaryPuzzle, puzzleCatalogId, puzzleSearchAliases } from './puzzle';
 
-const itemEntries = [...publicItemData, ...variantCatalogItems].map(item => ({
-  name: item.name, href: '/items/' + encodeURIComponent(item.slug) + '/',
-  detail: item.categoryName, keywords: item.nameRu ?? '', value: priceRange(item.priceMin, item.priceMax),
+const itemEntries = [...publicItemData, ...variantCatalogItems]
+  .filter(item=>item.id!=='vendor_tree_unknown_item')
+  .map(item => ({
+  name: item.id==='vendor_card'?'Black Market contact':item.name, href: '/items/' + encodeURIComponent(item.slug) + '/',
+  detail: item.categoryName, keywords: item.nameRu ?? '', value: item.priceMin==null&&item.priceMax==null?'':priceRange(item.priceMin, item.priceMax),
   ...(item.id === puzzleCatalogId && {
     detail: `${item.categoryName} · ${itemRarities[primaryPuzzle.rarity]}`,
     aliases: puzzleSearchAliases,

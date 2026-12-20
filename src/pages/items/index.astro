@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import {publicItemData} from '../../lib/catalog-items';
 import CatalogItemCard from '../../components/CatalogItemCard.astro';
 import InteriorHero from '../../components/InteriorHero.astro';
 import HomeIcon from '../../components/HomeIcon.astro';
@@ -36,7 +37,7 @@ const lookupExamples = ['action_camera_1_cumulative', 'gold_bar_1'].flatMap(id =
         <div class="catalog-intro-row">
           <h1>ROB RUN Item Database</h1>
           <p>Look up loot, keys and gear by price, category and rarity.</p>
-          <p class="catalog-data"><strong>{pricedCount}</strong> with prices <span aria-hidden="true">·</span> {catalogCategories.length} categories <a href="/sources/">Data sources <HomeIcon name="arrow" size={15} /></a></p>
+          <p class="catalog-data">{publicItemData.length} base entries + {catalogItems.length-publicItemData.length} variants · <strong>{pricedCount}</strong> with listed prices <span aria-hidden="true">·</span> {catalogCategories.length} categories <a href="/sources/">Data sources <HomeIcon name="arrow" size={15} /></a></p>
         </div>
       </div>
     </InteriorHero>

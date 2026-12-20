@@ -1,5 +1,8 @@
 ---
+import {categoryGuides,notes} from '../../../lib/catalog-context';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import {categoryAdvice} from '../../../lib/item-decisions';
+import ItemPicture from '../../../components/ItemPicture.astro';
 import CatalogItemCard from '../../../components/CatalogItemCard.astro';
 import { catalogCategories, catalogItems, referencePrice, type CatalogItem } from '../../../lib/catalog-items';
 import '../../../styles/catalog-items.css';
@@ -12,11 +15,13 @@ export function getStaticPaths() {
 }
 
 const { slug, label, items } = Astro.props as { slug: string; label: string; items: CatalogItem[] };
+const guide=categoryGuides[slug];
+const advice=categoryAdvice[slug];
 const priced = items.filter(item => referencePrice(item) !== null).length;
 const filterUrl = '/items/?category=' + encodeURIComponent(slug);
 ---
 
-<BaseLayout title={label + ' — ROB RUN Item Prices and Rarity'} description={'Look up ' + label.toLowerCase() + ' in the ROB RUN item database. Compare listed values, rarity and available item details.'}>
+<BaseLayout title={guide?.title ?? label + ' — ROB RUN Item Prices and Rarity'} description={guide?.intro ?? advice?.[1] ?? 'Look up ' + label.toLowerCase() + ' in the ROB RUN item database. Compare listed values, rarity and available item details.'}>
   <main class="catalog-main">
     <header class="catalog-intro">
       <div class="container">
@@ -24,31 +29,54 @@ const filterUrl = '/items/?category=' + encodeURIComponent(slug);
         <div class="catalog-intro-row">
           <div>
             <h1>{label}</h1>
-            <p>Browse {label.toLowerCase()} in ROB RUN. Open a record for its rarity, source and available in-game reference prices.</p>
+            <p>{guide?.intro ?? (advice?advice[0]+' '+advice[1]:undefined) ?? ('Browse '+label.toLowerCase()+' in ROB RUN. Open a record for its rarity, source and available in-game reference prices.')}</p>
           </div>
-          <p class="catalog-data">{items.length} items <span aria-hidden="true">·</span> {priced} with prices <a href="/sources/">Data sources</a></p>
+          <p class="catalog-data">{items.length} {guide ? "entries" : "items · "+priced+" with prices"} <a href="/sources/">Data sources</a></p>
         </div>
-        <div class="catalog-category-extras">{['constructions','house','workbenches'].includes(slug) && <a href="/base-building/">Plan a base building →</a>}<a href={filterUrl}>Search or estimate {label.toLowerCase()}</a><a href="/items/">Browse all items</a></div>
+        <div class="catalog-category-extras">{advice&&<a href={advice[3]}>{advice[2]} →</a>}{slug==='workbenches' && <a href="/base-building/">Plan a base building →</a>}<a href={filterUrl}>{guide?'Search':'Search or estimate'} {label.toLowerCase()}</a><a href="/items/">Browse all items</a></div>
       </div>
     </header>
 
-    <section class="container catalog-results" aria-labelledby="category-results-title">
+    {!guide&&<section class="container catalog-results" aria-labelledby="category-results-title">
       <h2 id="category-results-title" class="sr-only">{label} item results</h2>
       <div class="catalog-grid">
         {items.map((item, index) => <CatalogItemCard item={item} priority={index < 5} />)}
       </div>
-    </section>
+    </section>}
     <section class="container catalog-guide" aria-labelledby="category-guide-title">
-      <div>
-        <h2 id="category-guide-title">Compare {label} Reference Prices</h2>
-        <p>Entries with a listed price are ordered by the lower end of the range, or their only listed value. Open the <a href={filterUrl}>filtered item database</a> to search within this category or select a batch for the loot calculator.</p>
+      {guide ? <div class="choices">
+        <h2 id="category-guide-title">{slug==='npc'?'Who to visit':slug==='workbenches'?'What fits where':'What to check first'}</h2>
+        <p>{guide.tip}</p>
+        <a class="btn" href={guide.action[1]}>{guide.action[0]} →</a>
+        {items.map(i=>{const n=notes.get(i.id)!;return <article>
+          <div class="object-thumb"><ItemPicture item={i}/></div><div><h3><a href={'/items/'+i.slug+'/'}>{i.name}{i.id==='cupboard_kitchen'?' · Kitchen':''} →</a></h3>
+          <p>{n.text}</p><a href={n.step[1]}>{n.step[0]} →</a></div>
+        </article>})}
+      </div> : <><div>
+        <h2 id="category-guide-title">{label} prices and planning</h2>
+        <p>Use the item page to check whether the amount on a card is a sale value or purchase cost. Open the <a href={filterUrl}>filtered item database</a> to search within this category or select a batch for the loot calculator.</p>
       </div>
       <nav aria-label="Related resources">
         <h3>Item tools</h3>
         <a href="/tools/loot-calculator/">Loot calculator</a>
-        <a href="/rankings/">Item price rankings</a>
-      </nav>
+        <a href="/rankings/item-value/">Item price rankings</a>
+      </nav></>}
     </section>
   </main>
 </BaseLayout>
 
+
+<style>
+.choices{grid-column:1/-1;min-width:0}.choices p,.choices article a{font-size:clamp(16px,1.4vw,19px);line-height:1.6;max-width:none}
+.choices .btn{margin:16px 0;color:#10171c;background:var(--accent)}
+.object-thumb{min-width:0}
+.choices article{display:grid;grid-template-columns:clamp(116px,13vw,160px) minmax(0,1fr);gap:20px;align-items:center;padding:20px 0;border-top:1px solid var(--border)}
+.choices article p{margin:5px 0}.choices h3 a{font:inherit;color:var(--text)}
+@media(max-width:620px){
+.choices article{grid-template-columns:68px minmax(0,1fr);gap:12px;align-items:start}
+.object-thumb :global(.catalog-picture-fallback span),.object-thumb :global(small){display:none}
+.object-thumb :global(.catalog-picture){padding:0;height:64px}
+.object-thumb :global(img){width:60px;height:54px}
+.choices article h3 a{font-size:20px}
+}
+</style>

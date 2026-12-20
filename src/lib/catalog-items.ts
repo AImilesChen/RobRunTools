@@ -52,6 +52,9 @@ for (const item of catalogItems) {
 
 export const catalogCategories = [...categoryIndex.values()].sort((a, b) => a.label.localeCompare(b.label));
 
+// Keep provenance in the source manifest, but do not emit failed image URLs.
+// Four missing scene captures and an unreachable tattoo cover, checked Dec 19.
+const retiredPictures = new Set(['cash_loot','cop_salary_box','safe_bank_deposit_box','safe_door_target','tattoo_set_0']);
 export function catalogItemArt(item: Pick<CatalogItem, 'id'>, local = false): CatalogArt | null {
   if(item.id==='lottery_ticket') return {src:'/tool-art/lottery_ticket_1.webp',width:124,height:115};
   if (item.id === puzzleCatalogId) return { src: primaryPuzzle.art, width: primaryPuzzle.artWidth, height: primaryPuzzle.artHeight };
@@ -60,7 +63,7 @@ export function catalogItemArt(item: Pick<CatalogItem, 'id'>, local = false): Ca
   const icon = catalogMedia[item.id as keyof typeof catalogMedia];
   if (icon) return { src: local ? '/tool-art/' + icon.file : homeGameplayEnabled ? '/catalog-art/' + icon.file : icon.source, width: icon.width, height: icon.height };
   const supplemental = supplementalMedia[item.id as keyof typeof supplementalMedia];
-  if (supplemental) return { src: supplemental.source, width: supplemental.width, height: supplemental.height, reference: supplemental.reference };
+  if (supplemental && !retiredPictures.has(item.id)) return { src: supplemental.source, width: supplemental.width, height: supplemental.height, reference: supplemental.reference };
   const home = homeMedia[item.id as keyof typeof homeMedia];
   if (home?.source.startsWith('https://robrunwiki.net/assets/items/')) {
     return { src: homeGameplayEnabled ? '/gameplay-home/' + home.file : home.source, width: home.width, height: home.height };

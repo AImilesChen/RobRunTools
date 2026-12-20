@@ -1,0 +1,35 @@
+---
+import {rankingBoards,lootRankings} from '../lib/ranking-data';
+import {money} from '../lib/item-history.mjs';
+const prompts:Record<string,string>={
+  value:'Which single item pays the most at the Fence?',
+  space:'What fits the last few spaces in your bag?',
+  vehicles:'How much storage can you buy on your budget?',
+  collections:'Which set is worth finishing with your spare loot?',
+  weapons:'Which weapons suit your range and fire rate?',
+};
+const gold=lootRankings.find(i=>i.id==='gold_bar_1')!;
+const egg=lootRankings.find(i=>i.id==='egg_faberge_1')!;
+const qty=egg.area/gold.area*gold.stack;
+---
+<section class="container board-guide">
+<h2>Choose a ranking</h2>
+<nav aria-label="Choose a ranking">{rankingBoards.map(b=><a href={b.href} style={'--tint:'+b.color}><img src={b.art} alt="" width="72" height="55"/><strong>{b.label} →</strong><span>{prompts[b.id]}</span></a>)}</nav>
+<div class="example">
+ <img src={egg.art} alt="" width="86" height="74"/>
+ <p><b>Four cells left?</b> At Notoriety 1, one {egg.name} pays {money(egg.sellBase)}. Two full stacks of {gold.name}s fit the same rectangle and pay {money(qty*gold.sellBase)}. Take the egg for {money(egg.sellBase-qty*gold.sellBase)} more. A single bar uses only two cells.</p>
+ <a href="/rankings/value-per-slot/?stackable=1&stackMode=full#ranking-list">Compare stackable loot →</a>
+</div>
+</section>
+<style>
+.board-guide{padding-block:24px 6px}h2{font:900 italic clamp(26px,3vw,38px)/1.1 var(--font-display);text-transform:uppercase;margin:0 0 15px}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+nav a,.example{background:var(--surface);border:1px solid var(--border);padding:16px}
+nav a{display:flex;flex-direction:column;gap:7px;border-top:3px solid var(--tint)}
+nav a:hover,nav a:focus-visible{border-color:var(--tint)}
+strong{color:var(--tint);font-size:18px}span,p{color:#d2dce6;font-size:16px;line-height:1.48}
+img{object-fit:contain}b{color:var(--text)}.example{display:flex;align-items:center;gap:16px;margin:14px 0;border-left:3px solid var(--accent)}
+.example p{margin:0}.example a{color:var(--accent);font-weight:700;flex:0 0 170px}
+@media(max-width:920px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav a:last-child{grid-column:1/-1}.example{flex-wrap:wrap}.example p{flex:1 1 340px}.example a{flex:auto}}
+@media(max-width:570px){nav{grid-template-columns:1fr}nav a{display:grid;grid-template-columns:56px 1fr;gap:3px 12px;padding:12px}img{max-width:100%;grid-row:1/3;align-self:center}.example img{display:none}.example{gap:8px}}
+</style>

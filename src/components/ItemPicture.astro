@@ -1,4 +1,6 @@
 ---
+import {contextFor} from '../lib/catalog-context';
+import {itemById} from '../lib/tool-data';
 import HomeIcon from './HomeIcon.astro';
 import { catalogItemArt, type CatalogItem } from '../lib/catalog-items';
 
@@ -9,19 +11,36 @@ interface Props {
 }
 
 const { item, large = false, priority = false } = Astro.props;
-const art = catalogItemArt(item);
+const {quote,note,projectArt}=contextFor(item);
+const original=catalogItemArt(item,true);
+const match=quote?.tool ?? itemById.get(item.id);
+const local=match?.art?.startsWith('/tool-art/') ? match.art : undefined;
+const equipment=!local && !original && projectArt?.startsWith('/tool-art/') ? projectArt : undefined;
+const related: Record<string,[string,string]>={
+  cash_loot:['cash_1','Cash'],
+  safe_bank_deposit_box:['deposit_box_1_cumulative','Deposit Box Keys'],
+  safe_door_target:['drill_1','Vault tool · Drill']
+};
+const example=related[item.id];
+const picture=local??equipment??(example?itemById.get(example[0])?.art:undefined);
+const art=picture?{src:picture,width:180,height:150}:original;
 const icons = {
-  valuables: 'diamond', weapons: 'compare', vehicles: 'vehicle', keys: 'key',
+  npc:'pin', furniture:'bed', workbenches:'compare', valuables: 'diamond', weapons: 'compare', vehicles: 'vehicle', keys: 'key',
   armor: 'shield', protection: 'shield', medical: 'medical', documents: 'document',
   laboratory: 'medical', 'car-upgrades': 'vehicle', cargo: 'box', 'cumulative-items': 'timer',
 } as const;
-const icon = icons[item.category as keyof typeof icons] ?? 'box';
+const icon = item.id==='cop_salary_box'?'shield':item.id==='tattoo_set_0'?'book':icons[item.category as keyof typeof icons] ?? 'box';
 ---
 <div class:list={['catalog-picture', { 'catalog-picture--large': large }]} data-rarity={item.rarity ?? 'none'} aria-hidden="true">
   <span class="catalog-picture-fallback">
     <HomeIcon name={icon} size={large ? 55 : 32} />
-    <span>Image unavailable</span>
+    <span>{note?.kind??item.categoryName}</span>
   </span>
   {art && <img src={art.src} width={art.width} height={art.height} loading={priority ? 'eager' : 'lazy'} decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.hidden = true" />}
+  {(equipment||example)&&<small>{example?.[1]??"Related equipment"}</small>}
 </div>
+<style>
+.catalog-picture:has(small){position:relative;padding-bottom:16px}
+small{position:absolute;bottom:3px;font-size:11px;color:var(--muted);text-align:center}
+</style>
 

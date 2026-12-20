@@ -21,6 +21,11 @@ import WeaponStats from '../../components/WeaponStats.astro';
 import ItemPicture from '../../components/ItemPicture.astro';
 import {archive} from '../../lib/verified-history';
 import {hasQuote} from '../../lib/item-history.mjs';
+import {contextFor, notes} from '../../lib/catalog-context';
+import {money} from '../../lib/item-history.mjs';
+import ItemDecision from '../../components/ItemDecision.astro';
+import {alternatives} from '../../lib/item-decisions';
+import ItemContext from '../../components/ItemContext.astro';
 import ItemHistory from '../../components/ItemHistory.astro';
 import CatalogItemCard from '../../components/CatalogItemCard.astro';
 import { catalogItemArt, catalogItems, itemRarities, publicItemData } from '../../lib/catalog-items';
@@ -47,20 +52,23 @@ export async function getStaticPaths() {
 }
 
 const { item, weapon } = Astro.props as { item: Item; weapon: Weapon | null };
+const context=contextFor(item);
+const {note,quote,ammo,mismatch}=context;
+const visibleName=item.id==='vendor_card'?'Black Market contact':item.id==='vendor_tree_unknown_item'?'Unknown Item · Shipments':item.name;
 const referenceItem=variantById.get(item.id);
 
 const hasHistory=archive.some(s=>s.items.some(r=>r.slug===item.slug && hasQuote(r)));
 const isTicket = item.id === 'lottery_ticket';
 const guide = guideMeta.get(item.id);
 const isPuzzle = item.id === puzzleCatalogId;
-const rarity = isTicket ? itemById.get('lottery_ticket_1')!.rarity : item.rarity;
+const rarity = isTicket ? itemById.get('lottery_ticket_1')!.rarity : quote?.tool?.rarity ?? item.rarity;
 const color = rarityColor[rarity ?? ''] ?? '#8A8F98';
 
 const hasPrice = item.priceMin !== null || item.priceMax !== null;
 const lootUrl = weapon || referenceItem ? `/tools/loot-calculator/?add=${encodeURIComponent(weapon?.id||referenceItem!.id)}&qty=1` : `/tools/loot-calculator/?item=${encodeURIComponent(item.id)}`;
 const categoryUrl = '/items/category/' + item.category + '/';
 const imageReference = catalogItemArt(item)?.reference;
-const productionMode = productionLink(item.id);
+const productionMode = productionLink(mismatch && quote?.tool ? quote.tool.id : item.id);
 const itemPath = '/items/'+item.slug+'/';
 const baseProject = projectsByPath.get(itemPath);
 const barterReward = barterOffers.find(o=>o.product.url===itemPath);
@@ -68,7 +76,19 @@ const barterInput = searchableInputs.find(i=>i.url===itemPath);
 const ItemHeading = baseProject ? 'h2' : 'h1';
 const collectionSets = collections.filter(s => s.parts.some(p=>p.url===itemPath) || s.reward.url===itemPath);
 const collectionExample = collectionGuideExamples.find(example => example.itemId === item.id);
-const relatedItems = catalogItems.filter(candidate => candidate.category === item.category && candidate.name !== item.name).slice(0, 4);
+const peers=catalogItems.filter(candidate=>candidate.category===item.category && candidate.name!==item.name && !['vendor_tree_unknown_item','vendor_card'].includes(candidate.id));
+const decisionTool=itemById.get(item.id);
+const showDecision = item.id==='first_aid_cabinet_1'||item.id==='usb_1_full'||(!baseProject&&!note&&!quote&&!isPuzzle&&!guide&&!isTicket&&!referenceItem&&!weapon&&hasPrice&&decisionTool?.sellable&&decisionTool.available!==false&&decisionTool.sellBase!=null);
+const relatedItems=note ? peers.filter(candidate=>{
+  const other=notes.get(candidate.id);
+  if(!other||!note.group||note.group!==other.group)return false;
+  if(note.group==='ammo')return true;
+  if(note.group==='cargo')return candidate.id.replace(/_\d+$/,'')===item.id.replace(/_\d+$/,'')||
+    [item.id,candidate.id].every(k=>k.endsWith('cashbag'));
+  if(note.group==='workbenches')return ['charge','production','exchange'].some(k=>[item.id,candidate.id].every(i=>i.includes('_'+k+'_workbench')));
+  if(note.group==='furniture'||note.group==='npc')return note.kind===other.kind||note.step[1]===other.step[1];
+  return false;
+}).slice(0,4) : alternatives(item);
 const relatedLocations = profilePlaces.filter(place => place.profile!.itemIds.includes(item.id));
 function titleDetail(candidate: Item) {
   if (weaponByCatalogId.has(candidate.id)) return 'Weapon Stats, Buy & Sell Prices';
@@ -105,6 +125,11 @@ const isCargoSafe = ['cargo_safe', 'cargo_safe_legendary'].includes(item.id);
 const unusedTicket = isTicket ? itemById.get('lottery_ticket_1') : undefined;
 const fences = isTicket ? mapPoints.filter(p=>p.mapId==='looty-bay' && p.type==='s-fence') : [];
 const ticketResults = isTicket ? ['low','medium','high','jackpot'].map(tier => itemById.get('lottery_ticket_'+tier+'_1')!) : [];
+const duplicate=catalogItems.some(other=>other.name===item.name&&other.id!==item.id);
+const label=note?.kind ?? qualifier;
+const detailName = note?.kind==='Equipment slot' ? visibleName+' slot' : duplicate&&label ? visibleName+' · '+label : visibleName;
+const contextTitle = note ? visibleName+(visibleName===note.kind?'': ' — '+note.kind)+' | ROB RUN' : quote ? visibleName+' — '+quote.label+' | ROB RUN' : undefined;
+const contextDescription = note ? [detailName+' in ROB RUN.',note.text].join(' ') : quote ? 'Check the '+quote.label.toLowerCase()+' for '+visibleName+' in ROB RUN. '+quote.detail : undefined;
 const pageTitle = isPuzzle ? 'ROB RUN Puzzle Cube Guide – Uses, Sale Price & Variants' : isTicket ? 'ROB RUN Lottery Ticket Guide – How to Check, Sell & Compare Payouts' : `${metadataName} — ROB RUN ${detail}`;
 const pageDescription = isPuzzle
   ? `Found a Puzzle Cube in ROB RUN? See what it is used for, whether to keep it and which Fence vans buy it. Base sale value ${priceRange(primaryPuzzle.sellBase, primaryPuzzle.sellBase)}.`
@@ -115,13 +140,13 @@ const pageDescription = isPuzzle
     : `Look up ${item.name} in ROB RUN. Check its category, ${hasPrice ? 'listed prices' : 'available attributes'} and source.`;
 ---
 
-<BaseLayout title={baseProject ? baseProject.label+' – ROB RUN Base Building Requirements' : guide?.title ?? pageTitle} description={baseProject ? 'Plan '+baseProject.label+' in ROB RUN. Check its placement, research path, reference price and required equipment.' : guide?.description ?? pageDescription} shareImage={guide ? itemById.get(item.id)?.art ?? undefined : isPuzzle ? primaryPuzzle.art : undefined} shareImageAlt={guide ? item.name : isPuzzle ? 'ROB RUN Puzzle Cube' : undefined}>
+<BaseLayout title={baseProject ? baseProject.label+' – ROB RUN Base Building Requirements' : guide?.title ?? contextTitle ?? pageTitle} description={baseProject ? 'Plan '+baseProject.label+' in ROB RUN. Check its placement, research path, reference price and required equipment.' : guide?.description ?? contextDescription ?? pageDescription} shareImage={guide ? itemById.get(item.id)?.art ?? undefined : isPuzzle ? primaryPuzzle.art : undefined} shareImageAlt={guide ? item.name : isPuzzle ? 'ROB RUN Puzzle Cube' : undefined}>
   <Fragment slot="head">{guide && <link rel="stylesheet" href={guideStyles}/>}</Fragment>
   <main class:list={[{ "guide-shell": guide }]} data-recent-kind="item" data-recent-id={item.id}>
     {baseProject && <BaseProject p={baseProject} />}
     <div id={baseProject ? "item-record" : undefined} class:list={['container', 'detail', {'ticket-page': isTicket, 'guide-page': guide}]}>
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/items/">Items</a> <span aria-hidden="true">/</span> <a href={categoryUrl}>{item.categoryName}</a> <span aria-hidden="true">/</span> <span class="current" aria-current="page">{item.name}</span>
+        <a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/items/">Items</a> <span aria-hidden="true">/</span> <a href={categoryUrl}>{item.categoryName}</a> <span aria-hidden="true">/</span> <span class="current" aria-current="page">{visibleName}</span>
       </nav>
 
       {guide ? <ItemGuide item={item} /> : isPuzzle ? <PuzzleItem /> : <>
@@ -129,18 +154,25 @@ const pageDescription = isPuzzle
         {isTicket ? <div class="ticket-art"><img src="/tool-art/lottery_ticket_1.webp" alt="Unused Lottery Ticket" width="124" height="115" /></div> : weapon || referenceItem ? <div class="weapon-detail-picture"><img src={(weapon||referenceItem)!.art} alt={item.name} width="300" height="230"/></div> : <ItemPicture item={item} large priority />}
         <div class="detail-info">
           {!isTicket && <p class="eyebrow">// {item.categoryName}</p>}
-          <ItemHeading class="detail-title">{item.name}</ItemHeading>
+          <ItemHeading class="detail-title">{detailName}</ItemHeading>
           <div class="tags">
             <span class="tag" style={`color:${color};border-color:${color}`}>
-              {isTicket ? '1 × 1 cell · stack 1' : itemRarities[rarity ?? 'none'] ?? itemRarities.none}
+              {isTicket ? '1 × 1 cell · stack 1' : note && !rarity ? note.kind : itemRarities[rarity ?? 'none'] ?? itemRarities.none}
             </span>
             <span class="tag">{item.categoryName}</span>
           </div>
-          {qualifier && <p class="price-note">Catalog entry · {qualifier}{sameCategoryAndRarity.length > 1 && <> · <code>{item.id}</code></>}</p>}
-          {isTicket ? <div class="ticket-use"><TicketLookup/></div> : <div class="price-box">
-            <span class="price-label">{weapon ? 'Black Market buy reference' : referenceItem ? 'Fence base sale reference · Notoriety 1' : 'Listed price'}</span>
+          {qualifier && !note && <p class="price-note">Catalog entry · {qualifier}{sameCategoryAndRarity.length > 1 && <> · <code>{item.id}</code></>}</p>}
+          {isTicket ? <div class="ticket-use"><TicketLookup/></div> : quote ? <div class="price-box" data-quote={quote.tool?.id}>
+            <span class="price-label">{quote.label}</span><span class="price-value">{money(quote.value)}</span>
+            <p class="reference-note">{quote.detail}</p>
+            <a href="/sources/#game-data">{quote.source} · Data notes →</a>
+          </div> : note ? null : baseProject&&!hasPrice ? <div class="price-box"><span class="price-label">Project purchase reference</span><span class="price-value">{money(baseProject.price)}</span><p>See the project above for research and placement. Resale unlisted.</p></div> : <div class="price-box">
+            <span class="price-label">{weapon ? 'Black Market buy reference' : referenceItem ? 'Fence base sale reference · Notoriety 1' : baseProject && hasPrice ? 'Listed resale range' : 'Listed price'}</span>
             <span class="price-value">{weapon ? (weapon.buyPrice===null?'Unknown':'$'+weapon.buyPrice.toLocaleString('en-US')) : priceRange(item.priceMin, item.priceMax)}</span>
             <p class="price-note">{weapon ? 'Purchase reference, separate from Fence sale income.' : referenceItem ? 'This specific variant uses the inventory dataset’s base sale value. Full and cumulative variants are separate records.' : hasPrice ? 'Reference value from the listed source. Actual sale values may differ.' : 'The current source provides no usable price.'} <a href="/sources/#game-data">Price data notes →</a></p>
+          </div>}
+          {note && <div class="field-guide" data-item-guide={item.id}>
+            <p>{note.text}</p><a href={note.step[1]}>{note.step[0]} →</a>
           </div>}
           {weapon && <p class="weapon-sale-base">Fence base · {weapon.sellBase===null?'Unknown':'$'+weapon.sellBase.toLocaleString('en-US')} before Notoriety. <a href={`/tools/sale-calculator/?add=${weapon.id}&qty=1`}>Estimate sale ↗</a></p>}
           <div class="detail-actions">
@@ -149,6 +181,9 @@ const pageDescription = isPuzzle
             {isCargoSafe && <a class="btn" href="/guides/expensive-safe-vs-portable-safe/">Compare safe prices →</a>}
             {['usb_1_cumulative', 'usb_1_full'].includes(item.slug) && <a class="btn" href="/guides/usb-hacking-tool/">USB guide &amp; locations →</a>}
             {isTicket ? <a class="btn" href="#ticket-values">See ticket values ↓</a> : hasHistory && <a class="btn btn-dark" href="#price-history">Price history ↓</a>}
+            {quote?.tool && (ammo ? <a class="btn" href={'/tools/inventory/?add='+quote.tool.id+'&qty='+quote.tool.stack}>Pack one stack →</a> :
+              <a class="btn" href={'/tools/sale-calculator/?add='+quote.tool.id+'&qty=1'}>{quote.tool.channel==='cash'?'Add cash':'Calculate sale'} →</a>)}
+            {quote?.tool?.channel==='cargo' && <a class="btn btn-dark" href="/map/#types=s-cargo-exchange&tab=points">Cargo exchanges →</a>}
             {(weapon || hasPrice) && <a class="btn" href={lootUrl}>Estimate loot value</a>}
             <button class="detail-fav" data-id={item.id} type="button" aria-pressed="false">☆ Favorite</button>
           </div>
@@ -156,13 +191,17 @@ const pageDescription = isPuzzle
         </div>
       </div>
 
-      {(Object.hasOwn(vehicleTrunks,item.id)||families.some(f=>f.parts.includes(item.id))) && <section class="source-card"><h2 class="block-title">Plan a vehicle build</h2><a href={'/tools/vehicle-calculator/'+(Object.hasOwn(vehicleTrunks,item.id)?'?car='+item.id:'?part='+item.id)}>Open vehicle budget planner →</a></section>}
-      {collectionSets.length > 0 && <section class="source-card"><h2 class="block-title">Collection Table sets</h2><ul>{collectionSets.map(s=><li><a href={collectionPath+'?set='+s.id+'#collection-workbench'}>{s.tier} {s.code} · {s.name} checklist →</a></li>)}</ul>{collectionExample && <a href={`${collectionGuidePath}#${collectionExample.anchor}`}>Should I keep this item for a collection? →</a>}</section>}
+      {showDecision&&<ItemDecision item={item}/>}
+      {showDecision&&collectionExample&&<p class="field-guide"><a href={collectionGuidePath+'#'+collectionExample.anchor}>Should I keep this item for a collection? →</a></p>}
+      <ItemContext item={item} context={context}/>
+      {!showDecision&&(Object.hasOwn(vehicleTrunks,item.id)||families.some(f=>f.parts.includes(item.id))) && <section class="source-card"><h2 class="block-title">Plan a vehicle build</h2><a href={'/tools/vehicle-calculator/'+(Object.hasOwn(vehicleTrunks,item.id)?'?car='+item.id:'?part='+item.id)}>Open vehicle budget planner →</a></section>}
+      {!mismatch && collectionSets.length > 0 && !(showDecision&&collectionSets.every(s=>s.parts.some(p=>p.id===item.id))) && <section class="source-card"><h2 class="block-title">Collection Table sets</h2><ul>{collectionSets.map(s=><li><a href={collectionPath+'?set='+s.id+'#collection-workbench'}>{s.tier} {s.code} · {s.name} checklist →</a></li>)}</ul>{collectionExample && <a href={`${collectionGuidePath}#${collectionExample.anchor}`}>Should I keep this item for a collection? →</a>}</section>}
       {(barterReward || barterInput) && <section class="source-card"><h2 class="block-title">Barter exchanges</h2>
         {barterReward && <p><a href={'/barter/?want='+barterReward.output}>See what to bring for {barterReward.label} →</a></p>}
         {barterInput && <p><a href={'/barter/?have='+barterInput.id}>Check trades for this exact item variant →</a></p>}
       </section>}
-      {productionMode && <section class="source-card"><h2 class="block-title">Plan production</h2><a href={productionMode}>Open production planner →</a></section>}
+      {productionMode && <section class="source-card"><h2 class="block-title">Plan production</h2><a href={productionMode}>{mismatch?'Plan a matching '+item.name:'Open production planner'} →</a>
+        {mismatch&&<p class="price-note">Previously saved the basic crate for this record? <a href={productionLink(item.id)}>Open the original basic packing recipe →</a></p>}</section>}
       {relatedLocations.length > 0 && <section class="source-card"><h2 class="block-title">Related location references</h2><p class="price-note">These building references mention this item or tool. They do not guarantee current loot or availability.</p><ul>{relatedLocations.map(place=><li><a href={`/locations/${place.slug}/`}>{place.name} · {place.district} →</a></li>)}</ul></section>}
       {isTicket && <>
         <section class="ticket-results" id="ticket-values">
@@ -199,14 +238,14 @@ const pageDescription = isPuzzle
       <section class="source-card">
         <p class="eyebrow">// DATA NOTES</p>
         <p class="source-line">
-          {isTicket ? <>Item sizes, stack limits and reference values use build {toolData.build}. The four values above apply to checked results. <a href="/sources/#game-data">Game data notes →</a> · <a href="https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1349-how-do-i-sell-my-loot/">Kefir’s guide to selling loot ↗</a></> : 'Listed prices are reference values and may change with Early Access updates.'}
+          {isTicket ? <>Item sizes, stack limits and reference values use build {toolData.build}. The four values above apply to checked results. <a href="/sources/#game-data">Game data notes →</a> · <a href="https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1349-how-do-i-sell-my-loot/">Kefir’s guide to selling loot ↗</a></> : note && !quote ? <>Check the interaction in your game version before committing supplies. <a href="/sources/#game-data">Game data and map notes →</a></> : 'Listed prices are reference values and may change with Early Access updates.'}
         </p>
-        {imageReference && <p class="source-line">Game image © Kefir. <a href="/sources/#item-art">Image credits →</a></p>}
+        {(imageReference || decisionTool?.art || catalogItemArt(item,true) || context.projectArt) && <p class="source-line">Game image © Kefir. <a href="/sources/#item-art">Image credits →</a></p>}
         <p class="source-line muted">Unofficial fan site · not affiliated with Kefir.</p>
       </section>
       {relatedItems.length > 0 && (
         <section class="catalog-related" aria-labelledby="related-items-title">
-          <h2 id="related-items-title">More in {item.categoryName}</h2>
+          <h2 id="related-items-title">Related items</h2>
           <div class="catalog-grid">{relatedItems.map(candidate => <CatalogItemCard item={candidate} />)}</div>
           <p><a class="catalog-readback" href={categoryUrl}>Browse all {item.categoryName.toLowerCase()}</a></p>
         </section>
@@ -217,6 +256,9 @@ const pageDescription = isPuzzle
 </BaseLayout>
 
 <style>
+  .reference-note,.field-guide{font-size:clamp(16px,1.35vw,19px);line-height:1.58;color:#dae4ec}
+  .field-guide{margin:16px 0}.field-guide p,.reference-note{margin:6px 0}
+  .field-guide a,.price-box>a{color:var(--accent);font-weight:700}
   .guide-shell{background:#10171c}
   .guide-shell .guide-page{padding:0;width:min(1248px,92%)}
   .guide-page .breadcrumb{margin:0;padding:19px 0;font-size:14px}

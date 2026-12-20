@@ -12,5 +12,5 @@ export const rankingBoards=[
  {id:'collections',label:'Collection sets',href:'/rankings/collections/',art:'/tool-art/collection_reward_cargo_4.webp',color:'#45e4c1'},
  {id:'weapons',label:'Weapon stats',href:rankingPaths.weapons,art:'/tool-art/cb45_m1.webp',color:'#ff9c7d'},
 ];
-export const defaultRankingState=(board:string)=>({q:'',category:'all',rarity:'all',size:'all',stackable:false,favorites:false,level:1,stackMode:'single',sort:board==='weapons'?'dps':board==='space'?'space':'sale',dir:'desc',view:'table',mk:'all'});
+export const defaultRankingState=(board:string)=>({q:'',category:'all',rarity:'all',size:'all',stackable:false,favorites:false,level:1,stackMode:'single',sort:board==='weapons'?'dps':board==='space'?'space':board==='overview'?'stack':'sale',dir:'desc',view:'table',mk:'all'});
 export const initialRanking=(board:string)=>rankItems(board==='weapons'?weaponRankings:lootRankings,defaultRankingState(board),toolData.levels,[],board==='weapons');

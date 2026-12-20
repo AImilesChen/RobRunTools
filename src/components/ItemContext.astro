@@ -1,0 +1,32 @@
+---
+import {designs,contextFor} from '../lib/catalog-context';
+import {money} from '../lib/item-history.mjs';
+import ItemPicture from './ItemPicture.astro';
+import type {CatalogItem} from '../lib/catalog-items';
+const {item,context}=Astro.props as {item:CatalogItem;context:ReturnType<typeof contextFor>};
+const {quote,note,options,mismatch}=context;
+const isStatue=item.id==='cargo_statue';
+---
+{options.length>0 && <section class="compare" aria-label="Check the variant">
+<h2>{isStatue?'Compare statue records':item.id.startsWith('collection_')?'Match the crate reward':'Match your variant'}</h2>
+{options.map((opt,n)=><div class="option">
+  {opt.art&&<img src={opt.art} alt="" loading="lazy" width="72" height="56"/>}
+  <div><strong>{opt.name}{isStatue?' · '+(n+1):''}</strong><small>{opt.rarity} · {opt.channel==='cargo'?'Smuggler base':'Fence base'}</small></div>
+  <div><b>{money(opt.sellBase)}</b>{opt.buyPrice!=null&&<small>Buy {money(opt.buyPrice)}</small>}</div>
+  <a href={'/tools/sale-calculator/?add='+opt.id+'&qty=1'}>Calculate sale →</a>
+</div>)}
+{mismatch&&<p>The price history below follows the ID for a basic Collection Crate. Its recorded value is separate from the {item.name} payout of {money(quote?.value)}.</p>}
+</section>}
+{note?.group==='designs'&&<section class="compare"><h2>Trust No One · {designs.length} designs</h2>
+<div class="designs">{designs.map(d=><a href={'/items/'+d.slug+'/'} aria-current={item.id===d.id?'page':undefined}><ItemPicture item={d}/>{d.name} · {d.id.split('_').at(-1)}</a>)}</div></section>}
+<style>
+.compare{margin-top:30px;padding:clamp(14px,2vw,26px);background:var(--surface);border:1px solid var(--border)}
+h2{font:900 italic clamp(24px,3vw,34px)/1.15 var(--font-display);margin:0 0 14px;text-transform:uppercase}
+.option{display:grid;grid-template-columns:72px minmax(0,1fr) minmax(110px,.45fr) auto;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
+.option div:first-of-type{grid-column:2}
+img{object-fit:contain;max-width:100%}small{display:block;text-transform:capitalize;color:var(--muted);font-size:15px}
+b{color:#ffcb70}a{color:var(--accent);font-weight:700}
+.designs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:12px}
+.designs a{display:grid;gap:6px;padding:6px}.designs [aria-current]{outline:2px solid var(--accent)}
+@media(max-width:680px){.option{grid-template-columns:48px minmax(0,1fr);gap:6px 10px}.option div,.option a{grid-column:2}.option a{padding:10px 0}}
+</style>

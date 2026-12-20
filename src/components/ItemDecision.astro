@@ -1,0 +1,152 @@
+---
+import {itemById,toolData} from '../lib/tool-data';
+import {taskHints,sameSpaceChoice} from '../lib/item-decisions';
+import {collections,collectionPath} from '../lib/collections';
+import {vehicleTrunks,families} from '../lib/vehicle-budget.mjs';
+import {offers} from '../lib/barter';
+import {money} from '../lib/item-history.mjs';
+import type {CatalogItem} from '../lib/catalog-items';
+
+const {item}=Astro.props as {item:CatalogItem};
+const id=item.id;
+const t=itemById.get(id)!;
+const cargo=t.channel==='cargo';
+const cells=t.width*t.height;
+const base=t.sellBase!;
+const stack=t.stack||1;
+const family=families.find(f=>f.parts.includes(id));
+const car=vehicleTrunks[id as keyof typeof vehicleTrunks];
+const armor=toolData.armor.find(a=>a.id===id);
+const rival=armor&&toolData.armor.find(a=>a.id===(id==='vest5_m1'?'vest4_m1':'vest5_m1'));
+const sets=collections.filter(s=>s.parts.some(p=>p.id===id));
+const camera=id==='action_camera_1_cumulative';
+const usb=id==='usb_1_cumulative'||id==='usb_1_full';
+const full=camera?'action_camera_2_full':id.replace(/_cumulative$/,'_full');
+const states=camera?[id,'action_camera_1_full','action_camera_2_full','action_camera_3_full']:usb?['usb_1_cumulative','usb_1_full']:id.endsWith('_cumulative')?[id,full]:[];
+const trades=offers.filter(o=>o.ingredients.some(i=>i.item.id===full)||o.output===id);
+const safe=['cargo_safe','cargo_safe_legendary'].includes(id);
+const compare=['egg_faberge_1','gold_bar_1'].includes(id);
+const alternative=!sets.length&&!compare&&!states.length&&!trades.length&&item.category==='valuables'?sameSpaceChoice(id):undefined;
+const sale=(key:string,n=1)=>'/tools/sale-calculator/?add='+key+'&qty='+n;
+const pack='/tools/inventory/?add='+id+'&qty='+stack;
+const egg=itemById.get('egg_faberge_1')!,gold=itemById.get('gold_bar_1')!;
+const heading=compare?'An egg or two stacks of gold?':safe?'Which safe did you find?':id==='yacht_key_1'?'What does the Yacht Key open?':armor?'Protection and replacement cost':car||id==='romanov_r8'?'Buying and selling':family?'Which upgrade position?':states.length?'Check the condition before trading':cargo?'Plan the cargo sale':sets.length?'Keep a set or sell the spare?':id==='first_aid_cabinet_1'?'Install or resell the cabinet?':item.category==='medical'?'Plan your medical supplies':id==='car_suspension_1'?'Check the rotor tier':'Bag space and sale value';
+const cap=toolData.levels.at(-1)!;
+---
+<section class="decision" data-decision={id}>
+  <p class="label">Build {toolData.build} · {cargo?'Cargo':'Inventory'} reference</p>
+  <h2>{heading}</h2>
+  {taskHints[id]&&<p>{taskHints[id]}</p>}
+  {id==='first_aid_cabinet_1'&&<p>Check for a wall cabinet with a Heal prompt. To install one, carry the box to a <a href="/items/builder_first_aid_cabinet/">free first-aid position</a> and open the indoor plan. With research done, a new box costs {money(t.buyPrice)}. If you already have the box, skip that purchase. <a href="/guides/how-to-heal/#cabinet">Follow the installation steps →</a></p>}
+  {id==='yacht_key_1'&&<p>At level 1 the key pays {money(base/cells)} per cell. At level 5 the full key estimate reaches {money(base*(1+cap.goods))}. <a href="/map/#types=s-fence&tab=points">Find a Fence van →</a></p>}
+  {id==='romanov_r8'&&<p>The Romanov R8 is a helicopter. Use {money(t.buyPrice)} as the purchase reference. Leave car upgrades and trunk space out of this budget. <a href="/rankings/vehicles/">Compare the aircraft with cars →</a></p>}
+  {car&&<p>Use <b>{money(t.buyPrice)}</b> as the vehicle purchase reference before research or parts. The stock trunk has {car.rows*6} item cells and {car.cargo} cargo slots. {car.racks===0?'Choose another model for separate cargo.':'A trunk bag adds item space. Check the rack positions separately for cargo.'} <a href={'/tools/vehicle-calculator/?car='+id}>Budget this vehicle →</a></p>}
+  {family&&<p>{family.group} · {family.label} · <b>{family.effects?.[family.parts.indexOf(id)]??family.effect}</b>. Allow {money(t.buyPrice)} for one part before research. {family.id==='rack'?'Check the model for an available rack position.':family.id==='bag'?'Each added row gives six item cells.':'Choose a compatible car, then check the fitted part before paying for another one.'} <a href={'/tools/vehicle-calculator/?part='+id}>Check fit and cost →</a></p>}
+  {armor&&rival&&<><p>For a replacement, use the buy column. The listed resale range above is what you could recover by selling. Bag dimensions below are for carrying a spare.</p>
+    {[armor,rival].map(row=>{const v=itemById.get(row.id)!;return <div class="line"><img src={v.art} width="78" height="64" alt=""/><div>{row.id===id?<strong>{row.name}</strong>:<a href={v.url}>{row.name} →</a>}<small>{row.capacity} capacity · {Math.round(row.resistance*100)}% resistance</small></div><b>Buy {money(v.buyPrice)}</b></div>})}
+    <p>Changing from {rival.name} to {t.name} {t.buyPrice!>itemById.get(rival.id)!.buyPrice!?'costs an extra':'saves'} {money(Math.abs(t.buyPrice!-itemById.get(rival.id)!.buyPrice!))} at purchase. <a href="/tools/weapon-compare/">Test damage against armor →</a></p></>}
+  {safe&&<><p>Reserve one vehicle cargo slot per safe. Match the label, drive to a Smuggler and check the offer before unloading. Prices below are gross payouts for one safe.</p>
+    {['cargo_safe','cargo_safe_legendary'].map(key=>{const v=itemById.get(key)!;return <div class="line"><img src={v.art} width="78" height="64" alt=""/><div><strong>{v.name}</strong><small>Level 1 · {money(v.sellBase)}　 Level 5 · {money(v.sellBase!*(1+cap.cargo))}</small></div><a href={sale(key)}>Price this safe →</a></div>})}</>}
+  {cargo&&<p>Smuggler · {money(base)} per cargo slot at level 1, {money(base*(1+cap.cargo))} at level 5. <a href="/map/#types=s-cargo-exchange&tab=points">Locate an exchange →</a></p>}
+  {item.category==='cargo'&&!cargo&&<p>Use the bag grid and the Fence offer for this item. Save the vehicle’s separate cargo slots for larger freight.</p>}
+  {item.category==='medical'&&<p>Check the effect and use time in your inventory before spending {money(t.buyPrice)} to replace one. <a href="/guides/how-to-heal/">Check healing options and cabinet access →</a></p>}
+  {item.category==='weapon-maintenance'&&<p>Compare the grade on the repair requirement with your supplies. Buying another at {money(t.buyPrice)} after selling this one for {money(base)} would cost you {money(t.buyPrice!-base)} at level 1.</p>}
+  {states.length>0&&<>
+    {camera&&<p>The Uncommon camera on this page cannot pay for a Drill, even when full. Set aside the full Epic camera for that trade or for the Epic Decoder.</p>}
+    {usb&&<p>{id==='usb_1_full'?'One full tool covers half the USB requirement for a Drill. Save another full one before visiting the motel.':'A partly filled USB does not count toward the Drill. Hack computers inside locked rooms and check the charge before travelling.'} <a href="/guides/usb-hacking-tool/">Check computer locations and access gear →</a></p>}
+    {states.map(key=>{const v=itemById.get(key)!;return <div class="line"><img src={v.art} width="78" height="64" alt=""/><div><strong>{v.name} · {v.rarity}</strong><small>Fence base {money(v.sellBase)}</small></div>{v.url&&key!==id?<a href={v.url}>View version →</a>:<a href={sale(key)}>Check sale →</a>}</div>})}
+  </>}
+  {trades.map(o=><p><b>{o.label}</b> · {o.ingredients.map(({item:v,count})=>v.channel==='cash'?money(count):count+' × '+v.name+' ('+v.rarity+')').join(' + ')}. <a href={'/barter/?want='+o.output}>Plan this trade →</a></p>)}
+  {alternative&&<div class="swap">
+    <h3>One {t.width} × {t.height} space left?</h3>
+    <p>Compare full stacks at Notoriety 1. {alternative.difference>0?alternative.other.name:t.name} pays <b>{money(Math.abs(alternative.difference))} more</b> in the same space. If either stack is short, compare the actual quantities before swapping.</p>
+    {[t,alternative.other].map(v=><div class="line">
+      <img src={v.art} alt="" loading="lazy" width="78" height="64"/>
+      <div>{v.id===id?<strong>{v.name}</strong>:<a href={v.url}>{v.name} →</a>}<small>{v.stack} × {money(v.sellBase)} · {money(v.sellBase!*v.stack)}</small></div>
+      <a href={sale(v.id,v.stack)}>Price {v.stack} × {v.name} →</a>
+    </div>)}
+  </div>}
+  {compare&&<div class="gold" data-egg={egg.sellBase} data-bar={gold.sellBase}>
+    <p>One egg fills four cells. Gold Bars fit five to a stack, so the second row is free when you carry five or fewer. Compare the same 2 × 2 space at Notoriety 1.</p>
+    <div class="grids">
+     <div><div class="square"><img src={egg.art} alt="One egg occupying two rows"/></div><strong>1 egg · {money(egg.sellBase)}</strong></div>
+     <div><div class="square bars">{[1,2].map(()=> <span><img src={gold.art} alt="Gold Bar"/><b>×5</b></span>)}</div><strong data-gold-sum>10 bars · {money(10*gold.sellBase!)}</strong></div>
+    </div>
+    <label hidden data-activate>Bars on hand <input type="number" value="10" min="1" max="10" inputmode="numeric"/></label>
+    <p role="status">The egg pays {money(egg.sellBase!-10*gold.sellBase!)} more than ten bars.</p>
+    <div class="routes"><a href={sale(gold.id,10)} data-gold-sale>Calculate the gold sale →</a><a href={sale(egg.id)}>Calculate the egg sale →</a></div>
+  </div>}
+  {sets.map(s=><section class="recipe">
+    <h3>{s.tier} {s.code} · {s.name}</h3>
+    <p>Reserve the quantities below for one {s.reward.name}. Check other sets before selling spares.<span hidden data-activate> The example starts with one {item.name}. Enter your counts to check what’s missing. These numbers do not change saved progress.</span></p>
+    {s.parts.map(p=><div class="line" data-need={p.need}>
+      <img src={p.art} alt="" loading="lazy" width="78" height="64"/>
+      <div>{p.url&&p.id!==id?<a href={p.url}>{p.name} →</a>:<strong>{p.name}</strong>}<small>Need {p.need}</small></div>
+      <label hidden data-activate>On hand <input type="number" aria-label={p.name+' on hand'} value={p.id===id?1:0} min="0" max="9999" inputmode="numeric"/></label>
+      <output></output>
+    </div>)}
+    <p role="status"></p>
+    <a href={collectionPath+'?set='+s.id+'#collection-workbench'}>Open {s.tier} {s.code} in the calculator →</a>
+  </section>)}
+  {!cargo&&cells>0&&<div class="facts">
+   <span>Bag space<strong>{t.width} × {t.height} · stack {stack}</strong></span>
+   <span>Fence · level 1<strong>{money(base)} each</strong></span>
+   <span>{stack>1?'Full stack · '+stack+' items':'Per cell · rounded'}<strong>{money(stack>1?stack*base:Math.round(base/cells))}</strong></span>
+  </div>}
+  <div class="routes">{!compare&&!safe&&<a href={sale(id)}>Estimate one sale →</a>}{!cargo&&cells>0&&<a href={pack}>{stack>1?'Pack a full stack':'Check the fit'} →</a>}</div>
+</section>
+<style>
+.decision{margin:28px 0;padding:clamp(16px,2vw,30px);background:var(--surface);border:1px solid var(--border);border-top:2px solid var(--accent);font-size:clamp(16px,1.35vw,19px);line-height:1.55;overflow-wrap:anywhere}
+h2,h3{font:900 italic clamp(25px,3vw,36px)/1.14 var(--font-display);text-transform:uppercase;margin:6px 0 14px}
+h3{font-size:clamp(21px,2vw,28px)}.swap,.recipe,.facts{border-top:1px solid var(--border);margin-top:20px;padding-top:18px}
+p{margin:10px 0}.label,small,.facts span{color:var(--muted);font-size:16px;display:block}strong{display:block;color:var(--text)}
+b{color:#ffca70}a{color:var(--accent);font-weight:700}
+.line,.facts,.routes,.grids{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap}
+.line{border-top:1px solid var(--border);padding:10px 0}.line>div{flex:1 1 220px}.line output{min-width:9em}
+.facts span{flex:1 1 170px}.facts strong{font-size:21px}.routes{margin-top:14px}
+img{object-fit:contain}.square{background-color:#10181c;background-image:linear-gradient(90deg,transparent 49%,#3c5058 49%,#3c5058 51%,transparent 51%),linear-gradient(transparent 49%,#3c5058 49%,#3c5058 51%,transparent 51%);border:1px solid #476169;width:clamp(96px,20vw,146px);aspect-ratio:1;margin:8px 0}
+.square img{width:100%;height:100%}.bars span{height:50%;display:flex;align-items:center}.bars img{width:68%}.grids{margin-bottom:18px}.grids>div{flex:1}
+input{background:#11181e;border:1px solid #617881;padding:6px;color:inherit;font:inherit;width:5em} [hidden]{display:none!important}.routes a{padding:6px 0}
+@media(max-width:600px){.line img{width:52px;height:48px}.line>div{flex-basis:calc(100% - 78px)}.line output{min-width:auto}.grids{gap:10px}.grids strong{font-size:15px}.facts span{display:flex;justify-content:space-between;gap:6px;align-items:baseline;flex-wrap:wrap}.facts strong{font-size:17px}}
+</style>
+<script>
+  for(const panel of document.querySelectorAll<HTMLElement>('.decision .recipe,.decision [data-egg]')){
+    const inputs=Array.from(panel.querySelectorAll<HTMLInputElement>('input'));
+    const status=panel.querySelector<HTMLElement>('[role=status]')!;
+    const update=()=>{
+      if(inputs.some(el=>!el.value||!el.validity.valid)){
+        if(panel.dataset.egg)panel.querySelector('[data-gold-sum]')!.textContent='Check quantity';
+        status.textContent='Enter whole quantities from '+inputs[0].min+' to '+inputs[0].max+'.';
+        panel.querySelectorAll('output').forEach(o=>o.textContent='');
+        panel.querySelector('[data-gold-sale]')?.setAttribute('hidden','');
+        return;
+      }
+      if(panel.dataset.egg){
+        const n=inputs[0].valueAsNumber, total=n*Number(panel.dataset.bar);
+        const dollars=(v:number)=>'$'+v.toLocaleString('en-US');
+        panel.querySelector('[data-gold-sum]')!.textContent=n+(n===1?' bar':' bars')+' · '+dollars(total);
+        panel.querySelectorAll('.bars span').forEach((row,i)=>{
+          const count=Math.min(5,Math.max(0,n-i*5));
+          row.querySelector('b')!.textContent=count?'×'+count:'Free';
+          row.querySelector('img')!.hidden=!count;
+        });
+        const link=panel.querySelector<HTMLAnchorElement>('[data-gold-sale]')!;
+        link.hidden=false;
+        link.href='/tools/sale-calculator/?add=gold_bar_1&qty='+n;
+        status.textContent='The egg pays '+dollars(Number(panel.dataset.egg)-total)+' more than '+n+(n===1?' bar.':' bars.');
+      }else{
+        let missing=0;
+        for(const el of inputs){
+          const row=el.closest<HTMLElement>('[data-need]')!;
+          const extra=el.valueAsNumber-Number(row.dataset.need);
+          missing+=Math.max(0,-extra);
+          row.querySelector('output')!.textContent=extra<0?'Missing '+(-extra):extra?'Spare '+extra:'Reserved';
+        }
+        status.textContent=missing?'Still needed for one set · '+missing:'Ready to pack one set.';
+      }
+    };
+    panel.querySelectorAll('[data-activate]').forEach(el=>el.removeAttribute('hidden'));
+    panel.addEventListener('input',update);
+    update();
+  }
+</script>
