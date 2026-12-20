@@ -172,7 +172,7 @@ async function api(path:string) {
   return value;
 }
 const directory = mountDirectory(root, {
-  region: () => region, saved: () => saved, selected: () => selected, api,
+  cancelSearch: cancelStateSearch, region: () => region, saved: () => saved, selected: () => selected, api,
   select: (timer, delayed) => {
     cancelStateSearch();
     clearTimerEdit();
@@ -203,7 +203,7 @@ el('[data-show-newest]').addEventListener('click',()=>{
   cancelStateSearch();
   directory.showNewest();
 });
-el('[data-reopened]').addEventListener('click',()=>changeMode('lifetime'));
+for (const link of all('[data-reopened],[data-lifetime-shortcut]')) link.addEventListener('click',()=>changeMode('lifetime'));
 el('[data-server-search]').addEventListener('submit',async e=>{
   e.preventDefault();
   cancelStateSearch();

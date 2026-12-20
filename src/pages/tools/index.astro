@@ -1,5 +1,7 @@
 ---
 import '../../styles/tool-themes.css';
+import {Image} from 'astro:assets';
+import cityMap from '../../../assets/maps/looty-bay.webp';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {toolData,itemById} from '../../lib/tool-data';
 import {saleEstimate} from '../../lib/tool-engine.mjs';
@@ -11,6 +13,20 @@ const tools=[
  {kind:'weapons',category:'gear',name:'Weapon Comparison',tag:'CHOOSE YOUR WEAPON',text:'Pick two guns, set distance and target armour, then compare damage and knock-down time.',href:'/tools/weapon-compare/',art:['cb45_m1.webp','rc556_m1.webp'],facts:'Distance · Armour · '+toolData.weapons.length+' weapons',action:'Compare weapons',example:'/tools/weapon-compare/?add=cb45_m1&add=rc556_m1'},
  {kind:'inventory',category:'gear',name:'Inventory & Trunk',tag:'PACK WHAT MATTERS',text:'Choose a bag or car trunk. Add your loot to check what fits and what stays behind.',href:'/tools/inventory/',art:['backpack_4.webp','gold_bar_1.webp'],facts:'Bags + car trunks · Real item shapes',action:'Plan your bag',example:'/tools/inventory/?add=gold_bar_1&qty=20'},
 ];
+const planners=[
+ {category:'money',name:'Collection Calculator',text:'Compare the crate payout with the cost of missing pieces before you pack a set.',href:'/tools/collection-calculator/',art:'collection_reward_cargo_4'},
+ {category:'money',name:'Barter Finder',text:'Look up what your items can buy and how much to bring to the motel.',href:'/barter/',art:'drill_1'},
+ {category:'gear',name:'Loadout Builder',text:'Pick your gear and bag, then budget for the pieces you still need.',href:'/tools/loadout/',art:'vest1_m1'},
+ {category:'gear',name:'Vehicle Calculator',text:'Add the purchase price and upgrades, then check your trunk capacity.',href:'/tools/vehicle-calculator/',art:'longhorn_van'},
+ {category:'run',name:'Server List & Wipe Timer',text:'Find a fresh State or use your in-game Lifetime to estimate the next Federal Raid.',href:'/servers/',art:'police_radio_1'},
+ {category:'run',name:'7-Day Cycle Planner',text:'Set daily goals and track what to finish before the raid.',href:'/tools/cycle-planner/',art:'watch_1'},
+ {category:'run',name:'Looty Bay Interactive Map',text:'Find a safe, an ATM or the right buyer for your haul.',href:'/map/',art:'city'},
+ {category:'base',name:'Base Building',text:'Check the requirements and costs for a building or workstation.',href:'/base-building/',art:'workshop_building_1'},
+ {category:'base',name:'Shipment Research Tree',text:'Find prerequisites and calculate how much research you still need.',href:'/research/',art:'meth_lab_1'},
+ {category:'base',name:'Production Planner',text:'Work out batch inputs, harvests and lab cycles for a target quantity.',href:'/production/',art:'cargo_alcohol_grade_2'},
+];
+const directory=[...tools,...planners];
+const categories=[['all','All tools'],['money','Loot & money'],['gear','Gear & vehicles'],['run','Map & servers'],['base','Base & research']];
 const exampleEntries=[{id:'gold_bar_1',qty:4}];
 const exampleBase=saleEstimate(exampleEntries,itemById,1,toolData.levels),exampleSale=saleEstimate(exampleEntries,itemById,5,toolData.levels);
 const saleExampleUrl=workspaceUrl({version:2,kind:'sale',entries:exampleEntries,settings:{level:5}});
@@ -33,36 +49,29 @@ const faq=[
  {question:'Do the totals include every bonus and cost?',answer:'No. The sale result includes the selected Notoriety rules. It does not deduct your costs or add district and clan bonuses. Weapon comparisons use a model; each tool explains its assumptions.'},
  {question:'Do I need an account to save a plan?',answer:'No. Named plans stay in your browser. A share link transfers the plan and settings to another device, but it is not automatic account syncing. Keep the link if you need a portable copy.'},
 ];
-const schema={'@context':'https://schema.org','@type':'CollectionPage',name:'ROB RUN Tools',url:'https://robrun.win/tools/',mainEntity:{'@type':'ItemList',itemListElement:tools.map((t,i)=>({'@type':'ListItem',position:i+1,name:t.name,url:'https://robrun.win'+t.href}))}};
+const schema={'@context':'https://schema.org','@type':'CollectionPage',name:'ROB RUN Tools',url:'https://robrun.win/tools/',mainEntity:{'@type':'ItemList',itemListElement:directory.map((t,i)=>({'@type':'ListItem',position:i+1,name:t.name,url:'https://robrun.win'+t.href}))}};
 const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://robrun.win/'},{'@type':'ListItem',position:2,name:'Tools',item:'https://robrun.win/tools/'}]};
 ---
-<BaseLayout title="ROB RUN Calculators – Loot Value & Sale Price Tools" description="Free ROB RUN calculators for loot value, Notoriety sale income, weapon comparisons and bag or trunk planning. See examples, compare tools and save your plans.">
+<BaseLayout title="ROB RUN Calculators & Tools – Loot, Sale & Loadout" description="Use the ROB RUN loot calculator to check base value or the sale calculator for buyer payouts. Plan your gear, vehicle, base and next server wipe.">
  <main class="tools-home" data-tools-home data-item-ids={JSON.stringify(toolData.items.map(i=>i.id))} data-weapon-ids={JSON.stringify(toolData.weapons.map(i=>i.id))} data-container-ids={JSON.stringify(toolData.containers.map(i=>i.id))} data-armor-ids={JSON.stringify(toolData.armor.map(i=>i.id))}>
   <header class="tools-hero container">
    <nav aria-label="Breadcrumb"><a href="/">Home</a><span>/ Tools</span></nav>
    <p class="eyebrow">// PLAN YOUR NEXT RUN</p><h1>ROB RUN TOOLS</h1>
-   <p class="tools-lead">Free ROB RUN calculators for loot value, sale income, weapon comparisons and inventory planning.</p><nav class="calculator-shortcuts" aria-label="Start a calculator"><a href="/tools/loot-calculator/">Calculate loot value →</a><a href="/tools/sale-calculator/">Calculate sale income →</a></nav>
+   <p class="tools-lead">Use the loot calculator to check base value and bag space. Choose the sale calculator to see what each buyer pays at your Notoriety level.</p><nav class="calculator-shortcuts" aria-label="Start a calculator"><a href="/tools/loot-calculator/">Calculate loot value →</a><a href="/tools/sale-calculator/">Calculate sale income →</a></nav>
    <div class="tools-hero-meta"><span>Free · no account required</span><span>Game data 0.7.0 · build 4055</span></div>
   </header>
   <section class="container tools-content" aria-labelledby="choose-tool">
-   <div class="tools-section-head"><h2 id="choose-tool">Choose your tool</h2><div class="tools-filters" role="group" aria-label="Tool category"><button data-tool-filter="all" aria-pressed="true">All tools · 4</button><button data-tool-filter="money" aria-pressed="false">Loot & sale · 2</button><button data-tool-filter="gear" aria-pressed="false">Weapons & bags · 2</button></div></div>
+   <div class="tools-section-head"><h2 id="choose-tool">Choose your tool</h2><div class="tools-filters" role="group" aria-label="Tool category">{categories.map(([id,label])=><button type="button" data-tool-filter={id} aria-pressed={id==='all'}>{label} · {directory.filter(t=>id==='all'||t.category===id).length}</button>)}</div></div>
    <div class="tools-grid">{tools.map(t=><article class="tools-card" data-tool-theme={t.kind} data-tool-category={t.category}>
     <div class:list={['tools-art',t.kind]} aria-hidden="true">{t.art.map((file,i)=><img class={`art-${i+1}`} src={'/tool-art/'+file} alt="" width={artSizes[file][0]} height={artSizes[file][1]} loading="eager" decoding="async"/>)}</div>
     <div class="tools-copy"><p class="tools-tag">{t.tag}</p><h3>{t.name}</h3><p class="tools-description">{t.text}</p><p class="tools-facts">{t.facts}</p><a class="btn" href={t.href}>{t.action} ↗</a></div>
    </article>)}</div>
    <p class="sr-only" role="status" aria-live="polite" data-filter-feedback></p>
-   <div class="tools-saved-banner tools-research-banner"><img src="/tool-art/drill_1.webp" alt="" width="72" height="64" loading="lazy"/><div><h3>Find a barter exchange</h3><p>Check what your items can buy and count what to bring to the motel.</p><a href="/barter/">Open the Barter Finder →</a></div></div>
-   <div class="tools-saved-banner tools-research-banner"><img src="/tool-art/watch_1.webp" width="72" height="64" alt="" loading="lazy"/><div><h3>Plan your seven-day cycle</h3><p>Set daily goals and track what to finish before the Federal Raid.</p><a href="/tools/cycle-planner/">Open the cycle planner →</a></div></div>
-   <div class="tools-saved-banner tools-research-banner"><img src="/tool-art/collection_reward_cargo_4.webp" width="72" height="64" alt="" loading="lazy"/><div><h3>Finish a collection</h3><p>Track set pieces, budget for missing items and check what the crate pays.</p><a href="/tools/collection-calculator/">Open the collection calculator →</a></div></div>
-   <div class="tools-saved-banner tools-research-banner"><img src="/tool-art/vest1_m1.webp" width="72" height="64" alt="" loading="lazy"/><div><h3>Build your loadout</h3><p>Equip a kit, choose a bag and budget for the gear you still need.</p><a href="/tools/loadout/">Open the loadout builder →</a></div></div>
-   <div class="tools-saved-banner tools-research-banner"><img src="/tool-art/longhorn_van.webp" width="72" height="64" alt="" loading="lazy"/><div><h3>Budget your vehicle</h3><p>Choose a car, price its upgrades and check your trunk.</p><a href="/tools/vehicle-calculator/">Open the vehicle planner →</a></div></div>
-   <div class="tools-saved-banner tools-research-banner">
-    <img src="/tool-art/cargo_alcohol_grade_2.webp" width="144" height="112" alt="" loading="lazy" />
-    <div><h3>Plan your production</h3><p>Calculate batch inputs, harvests and lab cycles.</p><a href="/production/">Open the production planner →</a></div>
-   </div>
-   <div class="tools-saved-banner tools-research-banner">
-    <img src="/tool-art/meth_lab_1.webp" width="144" height="112" alt="" loading="lazy" />
-    <div><h3>Plan your Shipment unlocks</h3><p>Find the prerequisites, check the remaining research cost and save your plan.</p><a href="/research/">Open the research tree →</a> · <a href="/base-building/">Browse base building requirements →</a></div>
+   <div class="planner-directory">
+    {planners.map(p=><a href={p.href} data-tool-category={p.category}>
+     {p.art==='city'?<Image src={cityMap} alt="" width={168} loading="lazy"/>:<img src={'/tool-art/'+p.art+'.webp'} alt="" width="84" height="78" loading="lazy"/>}
+     <div><h3>{p.name} <span aria-hidden="true">→</span></h3><p>{p.text}</p></div>
+    </a>)}
    </div>
   </section>
   <section class="container tools-section tools-chooser" aria-labelledby="which-tool">
@@ -87,6 +96,26 @@ const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemL
  refresh();addEventListener('pageshow',refresh);addEventListener('storage',refresh);
 </script>
 <style>
+.tools-home [data-tool-category][hidden]{display:none!important}
+.tools-home .tools-grid:not(:has(> :not([hidden]))){display:none}
+.tools-content .tools-section-head{flex-wrap:wrap}
+.tools-home .tools-filters button{font-size:15px}
+@media(max-width:760px){
+ .tools-home .tools-filters{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tools-home .tools-filters button:first-child{grid-column:1/-1}
+ .tools-home .tools-filters button{padding:6px 3px}
+}
+.planner-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.planner-directory a{display:flex;gap:18px;align-items:center;padding:18px 22px;border:1px solid var(--border);background:var(--surface);text-decoration:none}
+.tools-content:has([data-tool-filter="run"][aria-pressed="true"],[data-tool-filter="base"][aria-pressed="true"]) .planner-directory{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1050px){.tools-content:has([data-tool-filter="run"][aria-pressed="true"],[data-tool-filter="base"][aria-pressed="true"]) .planner-directory{grid-template-columns:1fr}}
+.planner-directory a:is(:hover,:focus-visible){border-color:var(--accent)}
+.planner-directory img{object-fit:contain;height:78px;width:clamp(62px,6vw,84px);flex:none}
+.planner-directory h3{color:var(--text,#f6f8fb);font-size:26px;line-height:1.12;margin:0 0 6px}
+.planner-directory span{color:var(--accent)}
+.planner-directory p{font-size:16px;line-height:1.48;color:var(--muted);margin:0}
+@media(max-width:800px){.planner-directory{grid-template-columns:1fr;gap:12px}.planner-directory a{gap:14px;padding:16px}.planner-directory h3{font-size:23px}.tools-home .tools-filters button{font-size:14px}}
+
 .calculator-shortcuts{display:flex;flex-wrap:wrap;gap:4px 24px}.calculator-shortcuts a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:700}
 .tools-home{padding-bottom:36px}
 .tools-hero{position:relative;padding-top:16px;padding-bottom:24px}

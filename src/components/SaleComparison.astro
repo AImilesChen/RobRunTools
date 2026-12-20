@@ -1,0 +1,50 @@
+---
+import {itemById,toolData} from '../lib/tool-data';
+import {saleEstimate} from '../lib/tool-engine.mjs';
+
+const example=[{id:'gold_bar_1',qty:1},{id:'bank_cash_bag',qty:1}];
+const money=(value:number)=>'$'+value.toLocaleString('en-US');
+const rows=toolData.levels.map(rate=>{
+ const result=saleEstimate(example,itemById,rate.level,toolData.levels);
+ return {rate,goods:money(result.channels.goods.total),cargo:money(result.channels.cargo.total),total:money(result.total)};
+});
+---
+<section class="tool-guide-section comparison" id="sale-comparison" aria-labelledby="comparison-heading">
+ <h2 id="comparison-heading">How Notoriety changes your sale</h2>
+ <p>Compare the same haul at every level. Select a level to apply it to the calculator above.</p>
+ <p data-comparison-note>Add priced items above to replace this example with your own haul.</p>
+ <table>
+  <caption data-comparison-label>Example · 1 Gold Bar + 1 Bank Money Bag</caption>
+  <thead><tr><th scope="col">Level</th><th scope="col">Fence</th><th scope="col">Smuggler</th><th scope="col">Total</th></tr></thead>
+  <tbody>
+   {rows.map(({rate,goods,cargo,total})=><tr data-rate-row={rate.level} class:list={{current:rate.level===1}}>
+    <th scope="row"><button type="button" value={rate.level} aria-label={'Use Notoriety level '+rate.level} aria-pressed={rate.level===1}>{rate.level}</button></th>
+    <td><span data-compare="goods" data-example={goods}>{goods}</span><small>+{Math.round(rate.goods*100)}%</small></td>
+    <td><span data-compare="cargo" data-example={cargo}>{cargo}</span><small>+{Math.round(rate.cargo*100)}%</small></td>
+    <td><strong data-compare="total" data-example={total}>{total}</strong></td>
+   </tr>)}
+  </tbody>
+ </table>
+ <p class="tool-callout" data-sale-example>At Level 5, a Gold Bar earns {rows[4].goods} at the Fence and a Bank Money Bag earns {rows[4].cargo} at the Smuggler. Together they pay <strong>{rows[4].total}</strong> before costs.</p>
+ <p class="tool-callout" data-sale-summary aria-live="polite" hidden></p>
+ <a href="#tool-workspace">Edit items and quantities ↑</a>
+</section>
+<style>
+ .comparison{scroll-margin-top:128px}.comparison [hidden]{display:none}
+ table{width:100%;margin:18px 0;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:17px}
+ caption{text-align:left;font-weight:700;padding:0 0 12px}
+ th,td{text-align:right;padding:10px 16px;border-bottom:1px solid var(--border)}
+ th:first-child{width:80px;text-align:center}
+ thead{background:#23343b}
+ small{display:inline-block;color:#c6d3de;font-size:14px;margin-left:10px}
+ .current{background:#163b36}
+ button{min-width:44px;min-height:44px;border:1px solid #64747c;background:var(--input);color:var(--accent);font:inherit;cursor:pointer}
+ button:is(:hover,[aria-pressed=true]){background:var(--accent);color:#10171c}
+ a{color:var(--accent);display:inline-flex;align-items:center;min-height:44px}
+ @media(max-width:740px){
+  table{table-layout:fixed;font-size:clamp(13px,3.7vw,16px)}
+  th,td{padding:9px 2px;overflow-wrap:anywhere}
+  th:first-child{width:46px}
+  small{display:block;margin:2px 0 0;font-size:13px}
+ }
+</style>

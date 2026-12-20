@@ -3,6 +3,7 @@ import { duration, LIFETIME, stateId } from './server-timer.mjs';
 
 type Row = { id: number; name: string; region: string; start: number; veteran: boolean; level?: number|null; observed?: number };
 type Actions = {
+  cancelSearch: () => void;
   region: () => string;
   saved: () => unknown[];
   selected: () => {serverId?: string | null; startAt: number} | null;
@@ -18,6 +19,7 @@ export function mountDirectory(root: HTMLElement, actions: Actions) {
   const level = get<HTMLSelectElement>('level');
   const order = get<HTMLSelectElement>('directory-order'), refresh = get<HTMLButtonElement>('refresh-list');
   const prev = get<HTMLButtonElement>('prev'), next = get<HTMLButtonElement>('next');
+  const presets = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-preset]'));
   const size = 6;
   let rows: Row[] = [], visible: Row[] = [], checkedAt = 0, page = 0, busy = false, failed = false;
   let refreshAt = 0, transitionAt = 0, quickAt = 0;
@@ -47,13 +49,24 @@ export function mountDirectory(root: HTMLElement, actions: Actions) {
       region: actions.region(), cohort: cohort.value, query: query.value, order: order.value,
       filter: filter.value, level:level.value, saved: actions.saved(),
     }, now);
+    get('presets').hidden = !active.length;
+    for (const preset of presets) {
+      const key=preset.dataset.preset!;
+      const selected=key===filter.value && !query.value.trim() && cohort.value==='all' && level.value==='all';
+      preset.setAttribute('aria-pressed',String(selected));
+      const count=preset.querySelector('span');
+      if(count)count.textContent=String(matchStates(active,{region:actions.region(),filter:key},now).length);
+    }
+    get('directory-help').hidden = busy || !!visible.length;
     const pages = Math.max(1, Math.ceil(visible.length / size));
     page = Math.min(Math.max(0,page), pages - 1);
     get('directory-tools').hidden = !active.length;
     get('directory-results').hidden = !visible.length;
     const note = !active.length ? (busy ? 'Checking the latest State list…' :
       'State list unavailable. Look up an ID above or use your in-game Lifetime.') :
-      !visible.length && get('ended').hidden ? 'No matches in this list. Try a full State ID or change your filters.' : '';
+      !visible.length && get('ended').hidden ? (filter.value==='new' ?
+      'No matching States opened in the last six hours. Try All active or check the next opening.' :
+      'No matches in this list. Try a full State ID or change your filters.') : '';
     status.textContent = [active.length && delayed() ? 'Delayed list. Verify new openings in game.' : '', note].filter(Boolean).join(' ');
     status.dataset.error = String(!busy && (failed || (!!checkedAt && delayed())));
     const late = quickAt && now - quickAt > QUICK_INTERVAL*2;
@@ -149,14 +162,22 @@ export function mountDirectory(root: HTMLElement, actions: Actions) {
       tr.cells[3].textContent = duration(row.start + LIFETIME - now);
     });
   }, 1000);
+  function applyPreset(value:string) {
+    query.value='';
+    level.value=cohort.value='all';
+    filter.value=value;
+    order.value=value==='ending'?'ending':'newest';
+    draw(true);
+  }
+  for(const preset of presets) preset.addEventListener('click',()=>{
+    actions.cancelSearch();
+    applyPreset(preset.dataset.preset!);
+  });
   void load();
   return {
     draw,
     showNewest() {
-      query.value='';
-      level.value=cohort.value=filter.value='all';
-      order.value='newest';
-      draw(true);
+      applyPreset('all');
       get('directory-tools').scrollIntoView({block:'center'});
       body.querySelector('button')?.focus({preventScroll:true});
     },

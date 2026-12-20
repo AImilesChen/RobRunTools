@@ -330,6 +330,12 @@ export async function mountMapExplorer(root: HTMLElement) {
     $('[data-mobile-result-count]').textContent=state.point||state.place||selectedNoteId?'Selected location':state.tab==='notes'?'Personal notes':`${filtered.places.length} places${points.length?' · '+filtered.points.length+' points':''}`;
     root.querySelectorAll<HTMLButtonElement>('[data-result-tab]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.resultTab===state.tab)));
     $('[data-clear-query]').hidden=!state.q;
+    root.querySelectorAll<HTMLButtonElement>('[data-city-pick]').forEach(button=>{
+      const id=button.dataset.cityPick;
+      const matches=id ? state.tab==='points'&&state.types.length===1&&state.types[0]===id
+        : state.tab==='places'&&state.types.length===types.length;
+      button.setAttribute('aria-pressed', String(matches&&!state.q&&!state.district));
+    });
     drawList();drawDetails();paintMarkers();
     three?.sync();
   }
@@ -347,13 +353,14 @@ export async function mountMapExplorer(root: HTMLElement) {
     }
     const hasPointFilter=state.types.length!==types.length||Boolean(state.q)||state.tab==='points';
     const showPoints=hasPointFilter||map.getZoom()>=fitZoom+0.75;
-    for(const place of filtered.places){
+    const pointsOnly=definition.id==='looty-bay'&&state.tab==='points'&&state.types.length>0&&state.types.length<types.length;
+    for(const place of pointsOnly?[]:filtered.places){
       const marker=L.marker(mapPosition(place,definition.width,definition.height) as [number,number],{icon:markerIcon(place),title:place.name,alt:place.name,keyboard:true});
       marker.bindTooltip(place.name,{direction:'top',offset:[0,-12]});marker.on('click',()=>{if(!addingNote)selectPlace(place.id);});markers.addLayer(marker);
     }
     if(showPoints){for(const point of filtered.points){
       const type=byType.get(point.type)!;
-      const marker=L.circleMarker(mapPosition(point,definition.width,definition.height) as [number,number],{renderer,radius:map.getZoom()>=fitZoom+2?4:3,color:'#202321',weight:1,fillColor:type.color,fillOpacity:.88});
+      const marker=L.circleMarker(mapPosition(point,definition.width,definition.height) as [number,number],{renderer,radius:pointsOnly?7:map.getZoom()>=fitZoom+2?4:3,color:'#202321',weight:1,fillColor:type.color,fillOpacity:.88});
       marker.bindTooltip(point.name??`${type.name}${point.placeId?' · '+byPlace.get(point.placeId)?.name:''}`,{direction:'top'});marker.on('click',()=>{if(!addingNote)selectPoint(point.id);});markers.addLayer(marker);
     }}
     const {point,place}=currentSelection();const selected=currentNote()??point??place;
@@ -461,6 +468,14 @@ export async function mountMapExplorer(root: HTMLElement) {
   root.querySelector('[data-types-all]')?.addEventListener('click',()=>setTypes([...options.typeIds]));
   root.querySelector('[data-types-none]')?.addEventListener('click',()=>setTypes([]));
   root.querySelectorAll<HTMLElement>('[data-type-only]').forEach(button=>button.addEventListener('click',()=>setTypes([button.dataset.typeOnly!])));
+  root.querySelectorAll<HTMLButtonElement>('[data-city-pick]').forEach(button=>button.addEventListener('click',()=>{
+    const id=button.dataset.cityPick;
+    selectedNoteId=null;draftNote=null;cancelAddNote();
+    state.q='';state.district='';state.point=null;state.place=null;resultLimit=50;
+    state.types=id?[id]:[...options.typeIds];state.tab=id?'points':'places';
+    syncInputs();update();setPanel('closed');saveUrl(true);
+    if(three?.isActive())three.reset();else fitWholeMap();
+  }));
   $('[data-clear-filters]').addEventListener('click',clearFilters);
   root.querySelectorAll<HTMLElement>('[data-result-tab]').forEach(button=>button.addEventListener('click',()=>setTab(button.dataset.resultTab as 'places'|'points'|'notes'|'saved')));
   $('[data-zoom-in]').addEventListener('click',()=>three?.isActive()?three.zoom(.8):map?.zoomIn(.5));$('[data-zoom-out]').addEventListener('click',()=>three?.isActive()?three.zoom(1.25):map?.zoomOut(.5));

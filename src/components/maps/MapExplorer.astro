@@ -13,6 +13,10 @@ const places = mapPlaces.filter(place => place.mapId === definition.id);
 const locationSummaries=places.filter(p=>p.profile).map(p=>{const profile=resolvedLocationProfile(p.slug);return {slug:p.slug,kit:profile.kit.map(t=>t.label),loot:profile.loot.slice(0,3).map(({item})=>({name:item.name,art:item.art,url:item.url}))};});
 const points = mapPoints.filter(point => point.mapId === definition.id);
 const localTypes=mapTypes.filter(type=>points.some(point=>point.type===type.id));
+const shortcuts = [
+  ['s-fence','Fence vans'],['s-cargo-exchange','Cargo exchanges'],['s-safe','Safes'],
+  ['s-medicine','Medicine'],['s-atm','ATMs'],
+].map(([id,label])=>({id,label,count:points.filter(point=>point.type===id).length})).filter(t=>t.count);
 const districts = [...new Set(places.map(place => place.district))].sort();
 const groups = definition.id==='settlements'?[{name:'Resident entrances',types:localTypes}]:[
   {name:'Services', types:mapTypes.filter(type => ['s-atm','s-parking','s-fence','s-cargo-exchange'].includes(type.id))},
@@ -28,6 +32,10 @@ const groups = definition.id==='settlements'?[{name:'Resident entrances',types:l
     <label class="map-mobile-choice">Map<select aria-label="Choose map" data-map-choice>{mapDefinitions.map(map=><option value={map.path} data-supports3d={Boolean(geometryDefinitions[map.id as keyof typeof geometryDefinitions])} selected={map.id===definition.id}>{map.name} · {geometryDefinitions[map.id as keyof typeof geometryDefinitions]?'2D / 3D':'2D'}</option>)}</select></label>
     <a class="map-directory-link" href="/locations/">Location directory <HomeIcon name="arrow" size={17} /></a>
   </div>
+  {definition.id==='looty-bay'&&initialView==='2d'&&<div class="city-picks" role="group" aria-label="Quick filters for Looty Bay">
+    <button type="button" data-city-pick="" aria-pressed="true">All locations</button>
+    {shortcuts.map(t=><button type="button" data-city-pick={t.id} aria-pressed="false">{t.label} <span>{t.count}</span></button>)}
+  </div>}
   <div class="map-workspace" data-mobile-panel="closed">
     <aside class="map-filters" aria-labelledby="map-filter-title" data-map-filters>
       <div class="map-panel-head"><h2 id="map-filter-title">Find a location</h2><button type="button" class="map-icon-button map-mobile-only" data-close-panel aria-label="Close filters">×</button></div>
@@ -88,3 +96,12 @@ const groups = definition.id==='settlements'?[{name:'Resident entrances',types:l
   import { mountMapExplorer } from '../../lib/map-controller';
   document.querySelectorAll<HTMLElement>('[data-map-explorer]').forEach(root => mountMapExplorer(root));
 </script>
+
+<style>
+ .city-picks{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid var(--map-line)}
+ .map-explorer .city-picks button{background:#171b1d;color:#f3f5f6;font-size:16px;font-weight:600;min-height:44px;flex:1 0 auto;padding:6px 10px;border:1px solid var(--map-line)}
+ .city-picks span{color:var(--map-accent);margin-left:4px}
+ .map-explorer .city-picks button:is(:hover,:focus-visible,[aria-pressed=true]){border-color:var(--map-accent);background:#303821}
+ .map-explorer .city-picks button[aria-pressed=true]{color:var(--map-accent)}
+ @media(max-width:760px){.city-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}.map-explorer .city-picks button{font-size:15px;padding:5px 2px}}
+</style>
