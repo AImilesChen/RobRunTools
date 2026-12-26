@@ -9,7 +9,8 @@ export const puzzleVariants = gameData.items
   .sort((a, b) => a.id.localeCompare(b.id))
   .map(item => {
     const icon = toolIcons[item.id as keyof typeof toolIcons];
-    return { ...item, art: `/tool-art/${icon.file}`, artWidth: icon.width, artHeight: icon.height };
+    // All five shipped cube icons are 121 px square. Some manifest entries omit their dimensions.
+    return { ...item, art: `/tool-art/${icon.file}`, artWidth: 'width' in icon ? icon.width : 121, artHeight: 'height' in icon ? icon.height : 121 };
   });
 
 export const primaryPuzzle = puzzleVariants[0];

@@ -1,0 +1,138 @@
+---
+import {Image} from 'astro:assets';
+import {mapPoints} from '../../lib/map-data';
+import city from '../../../assets/maps/looty-bay.webp';
+import {collections} from '../../lib/collections';
+import {itemById} from '../../lib/tool-data';
+import {vehicles} from '../../lib/vehicle-rankings';
+import shipments from '../../data/shipments.json';
+import {formatValue as money} from '../../lib/item-value';
+import {safeSaleUrl,safeIds,offersAtLevels,collectionLink,type Directory} from '../../lib/item-directory';
+import Icon from './Icon.astro';
+import {questions,links} from './copy';
+interface Props {slug:Directory}
+const {slug}=Astro.props;
+const get=(id:string)=>itemById.get(id)!;
+const set=collections.find(s=>s.id==='special-07')!;
+const pair=offersAtLevels(safeIds);
+const points=mapPoints.filter(p=>p.mapId==='looty-bay'&&p.type==='s-cargo-exchange');
+const exchange='/map/#types=s-cargo-exchange&tab=points';
+const stops=points.map(p=>({
+  ...p,href:'/map/#point='+p.id+'&types=s-cargo-exchange&tab=points',
+  label:(p.name??p.district??'Cargo exchange').replace(/^Cargo exchange · (Fence van: )?/,'').replace('Liquor store: Sunny Beach','Sunny Beach liquor store').replace('south Downtown','South Downtown')
+}));
+const royal=vehicles.find(v=>v.id==='royal_j')!,van=vehicles.find(v=>v.id==='longhorn_van')!;
+const tensa=vehicles.find(v=>v.id==='fukurou_tensa')!;
+const resale=offersAtLevels([royal.id]);
+const unlocks=['longhorn_van','longhorn_titan','royal_j'].map(id=>shipments.nodes.find(n=>n.id===id)!);
+const egg=get('egg_faberge_1'),bar=get('gold_bar_1');
+---
+{slug==='valuables'&&<Fragment>
+  <section>
+    <div class="st"><h2>Keep it or sell it?</h2></div>
+    <div class="spread">
+      <div class="formula">
+        <div class="kicker">Collection table &nbsp; / &nbsp; Special 07</div><h3>{set.name}</h3>
+        <div class="recipe">{set.parts.map((part,n)=><Fragment>
+          {n>0&&<i>+</i>}<a href={part.url!}><img src={part.art} loading="lazy" alt=""/>{part.id==='comics_3'?'Digital Soul':part.name}</a>
+        </Fragment>)}</div>
+        <a class="reward" href={collectionLink(set.id)}><img src={set.reward.art} loading="lazy" alt=""/>
+          <div><small>Pack one of each</small><b>{set.reward.name}</b></div><Icon name="arrow"/>
+        </a>
+      </div>
+      <div class="explainer"><div class="kicker">Worked example</div><h3>Keep one bottle, sell one</h3>
+        <p>Save one bottle of LACROCAS Perfume for Special 07. You’ll also need a DIGITAL SOUL Comic Book and Zipit Condoms to pack the crate.</p>
+        <p>If no other set needs the second bottle, sell it to the Fence for <b>{money(get('perfume_4').sellBase!)}</b> at Notoriety 1. Both bottles fit in one cell until you decide.</p>
+        <a class="go" href={collectionLink(set.id)}>Check Special 07<Icon name="arrow"/></a>
+      </div>
+    </div>
+  </section>
+  <section id="space"><div class="st"><h2>Gold bars or the egg?</h2></div>
+    <div class="viz">
+      <div class="twice">{[egg,bar].map((item,i)=><a class="gridpic" href={item.url!}>
+        <div class="square"><img src={item.art!} alt="" loading="lazy"/>{i===1&&<img src={item.art!} alt="" loading="lazy"/>}</div>
+        <div><small>{i?'2 stacks of 5':'1 item'}</small><h3>{i?'10 Gold Bars':item.name}</h3><strong>{money(item.sellBase!*(i?10:1))}</strong></div>
+      </a>)}</div>
+      <p>Both loads fill a 2 × 2 space. The egg earns <b>{money(egg.sellBase!-10*bar.sellBase!) } more</b> at Notoriety 1. With just one row free, a stack of five Gold Bars still fits.</p>
+      <a href="/rankings/value-per-slot/">Compare loot by space →</a>
+    </div>
+  </section>
+</Fragment>}
+{slug==='cargo'&&<Fragment>
+  <section><div class="st"><h2>Which safe did you find?</h2></div>
+    <div class="safes">{safeIds.map(id=>{
+      const safe=get(id), prices=offersAtLevels([id]);
+      return <article class={safe.rarity}><img src={safe.art!} loading="lazy" alt=""/>
+        <div><div class="kicker">{safe.rarity} · 1 cargo slot</div><h3><a href={'/items/'+id+'/'}>{safe.name}</a></h3>
+          <div class="range"><div><small>Level 1</small><strong>{money(prices[0])}</strong></div><Icon name="arrow"/><div><small>Level 5</small><strong>{money(prices[4])}</strong></div></div>
+        </div></article>
+    })}</div>
+    <div class="summary">
+      <div><h4>Carrying one of each?</h4><p>Reserve two cargo slots. At Notoriety 5, the 25% cargo bonus adds {money(pair[4]-pair[0])} to the pair.</p></div>
+      <div><small>Combined offer</small><strong>{money(pair[4])}</strong></div>
+      <a class="go" href={safeSaleUrl}>Price both safes<Icon name="arrow"/></a>
+    </div>
+  </section>
+  <section id="exchanges"><div class="st"><h2>Where to sell cargo</h2></div>
+    <div class="spread mapcase">
+      <div class="map">
+        <Image src={city} width={900} alt="Cargo exchanges in Looty Bay" loading="lazy"/>
+        {stops.map((p,i)=><a href={p.href} style={{left:p.u*100+'%',top:p.v*100+'%'}} aria-label={p.label}>{i+1}</a>)}
+      </div>
+      <div class="explainer"><div class="kicker">Looty Bay · {stops.length} cargo exchanges</div><h3>Find the Smuggler’s Van</h3>
+        <p>Look for the green box icon. Park close to the van, carry your cargo over and check the offer before you sell.</p>
+        <div class="places">{stops.map((p,i)=><a href={p.href}><b>{i+1}</b>{p.label}</a>)}</div>
+        <a class="go" href={exchange}>Open exchange map<Icon name="arrow"/></a>
+      </div>
+    </div>
+  </section>
+</Fragment>}
+{slug==='vehicles'&&<Fragment>
+  <section id="royal-budget"><div class="st"><h2>What does a Royal J cost?</h2></div>
+    <div class="spread deal">
+      <div class="showroom"><img src={get(royal.id).art!} loading="lazy" alt=""/>
+        <div><div class="kicker">Tier 3 &nbsp; / &nbsp; Legendary</div><h3><a href={royal.record!}>Royal J</a></h3><span>{royal.cells} item cells &nbsp; / &nbsp; {royal.cargo} cargo slots</span></div>
+      </div>
+      <div class="explainer">
+        <div class="kicker">First purchase · Starting from zero</div>
+        <div class="fees">
+          <div>Black Market price<b>{money(royal.price!)}</b></div>
+          <div>Research including prerequisites<b>{money(royal.unlockCost!)}</b></div>
+          <div>First purchase total<strong>{money(royal.price!+royal.unlockCost!)}</strong></div>
+        </div>
+        <p>Already unlocked the Royal J? Pay only the car price. The resale range of <b>{money(resale[0])}–{money(resale.at(-1)!)}</b> applies when selling.</p>
+        <a class="go" href="/tools/vehicle-calculator/?car=royal_j">Plan a Royal J build<Icon name="arrow"/></a>
+      </div>
+    </div>
+    <div class="path">{unlocks.map((n,i)=><Fragment>
+      {i>0&&<Icon name="arrow"/>}<a href={'/research/?unlock='+n.id}>
+        <img src={get(n.id).art!} alt="" loading="lazy"/>
+        <div><small>0{i+1} / Research</small><h4>{n.name}</h4><b>{money(n.cost!)}</b></div>
+      </a>
+    </Fragment>)}</div>
+    <p class="hint">Research the Van and Titan in order. You can skip buying both cars. Land, buildings and upgrades cost extra.</p>
+  </section>
+  <section><div class="st"><h2>Your first vehicle</h2></div>
+    <div class="spread">
+      <div class="vanplan"><div class="vantop"><img src={get(van.id).art!} alt="" loading="lazy"/>
+        <div><div class="kicker">Stock capacity</div><h3>Longhorn Van</h3></div></div>
+        <div class="blueprint">
+          <div><b>{van.cells} item cells</b><div class="cells">{Array.from({length:van.cells!},()=><i/>)}</div></div>
+          <div><b>{van.cargo} cargo slots</b><div class="slots">{Array.from({length:van.cargo!},()=><i><Icon name="box"/></i>)}</div></div>
+        </div>
+      </div>
+      <div class="explainer"><div class="kicker">First vehicle &nbsp; / &nbsp; Longhorn Van</div><h3>Start with a cargo run</h3>
+        <p>The Longhorn Van costs <b>{money(van.price!)}</b> plus <b>{money(van.unlockCost!)}</b> for research. Its 48 stock cells hold bag items, while six separate cargo slots can carry safes or crates.</p>
+        <p>The Fukurou Tensa costs {money(tensa.price!-van.price!)} more to buy and carries one cargo item. Choose the Van if you want to move multiple crates in one trip.</p>
+        <a class="go" href="/guides/first-vehicle/">Read the first car guide<Icon name="arrow"/></a>
+      </div>
+    </div>
+  </section>
+</Fragment>}
+<section>
+  <div class="st"><h2>{slug==='vehicles'?'Vehicle':slug} FAQ</h2></div>
+  <div class="qa">{questions[slug].map(([q,a])=><article><h3>{q}</h3><p>{a}</p></article>)}</div>
+</section>
+<nav class="next" aria-label="Related resources">{links[slug].map(([icon,label,href])=>
+  <a href={href}><Icon name={icon}/>{label}<Icon name="arrow"/></a>
+)}</nav>

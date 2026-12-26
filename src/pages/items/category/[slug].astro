@@ -1,5 +1,7 @@
 ---
 import {categoryGuides,notes} from '../../../lib/catalog-context';
+import {isDirectory} from '../../../lib/item-directory';
+import ItemDirectory from '../../../components/directory/ItemDirectory.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import {categoryAdvice} from '../../../lib/item-decisions';
 import ItemPicture from '../../../components/ItemPicture.astro';
@@ -22,7 +24,7 @@ const filterUrl = '/items/?category=' + encodeURIComponent(slug);
 ---
 
 <BaseLayout title={guide?.title ?? label + ' — ROB RUN Item Prices and Rarity'} description={guide?.intro ?? advice?.[1] ?? 'Look up ' + label.toLowerCase() + ' in the ROB RUN item database. Compare listed values, rarity and available item details.'}>
-  <main class="catalog-main">
+  {isDirectory(slug) ? <ItemDirectory slug={slug} label={label} items={items}/> : <main class="catalog-main">
     <header class="catalog-intro">
       <div class="container">
         <nav class="catalog-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/items/">Items</a><span aria-hidden="true">/</span><span aria-current="page">{label}</span></nav>
@@ -62,7 +64,7 @@ const filterUrl = '/items/?category=' + encodeURIComponent(slug);
         <a href="/rankings/item-value/">Item price rankings</a>
       </nav></>}
     </section>
-  </main>
+  </main>}
 </BaseLayout>
 
 

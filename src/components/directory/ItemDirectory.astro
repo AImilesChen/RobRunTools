@@ -1,0 +1,111 @@
+---
+import {directories,directoryEntry,cargoDetails,type Directory} from '../../lib/item-directory';
+import {formatValue as money} from '../../lib/item-value';
+import type {CatalogItem} from '../../lib/catalog-items';
+import {itemById,toolData} from '../../lib/tool-data';
+import Icon from './Icon.astro';
+import Details from './Details.astro';
+import {getImage} from 'astro:assets';
+import bank from '../../../assets/locations/bank.jpg';
+import workshop from '../../../assets/game-scenes/production-workshop.webp';
+import chase from '../../../assets/game-scenes/steam-5.jpg';
+import '../../styles/item-directory.css';
+interface Props {slug:Directory; label:string; items:CatalogItem[]}
+const {slug,label,items}=Astro.props;
+const config=directories[slug], valuable=slug==='valuables', cargo=slug==='cargo', cars=slug==='vehicles';
+const position=(id:string)=>config.first.includes(id)?config.first.indexOf(id):config.first.length;
+const entries=items.map(i=>directoryEntry(i,slug)).sort((a,b)=>position(a.id)-position(b.id));
+const rows=cars?entries.filter(e=>e.car):entries;
+const otherOrder=['romanov_r8','police_car','default_car','default_helicopter'];
+const others=cars?entries.filter(e=>!e.car).sort((a,b)=>otherOrder.indexOf(a.id)-otherOrder.indexOf(b.id)):[];
+const scene=await getImage({src:{valuables:bank,cargo:workshop,vehicles:chase}[slug],width:1320,format:'webp',quality:88});
+const heading=valuable?'items':cargo?'entries':'records';
+const columnTitles=cargo?['Item','Space needed','Buyer','Base price','Level 5 offer']:['Vehicle','Purchase price','Stock trunk','Cargo','Base resale'];
+const attrs=(e:typeof entries[number])=>({
+  'data-entry':e.id,'data-tags':e.tags.join('|'),'data-search':e.keywords.join(' '),
+  'data-name':e.name,'data-price':e.car?.price??e.price,'data-unit':e.unit,
+  'data-cells':e.car?.cells,'data-cargo':e.car?.cargo,
+});
+---
+<main class:list={['container','item-directory',slug]} data-directory={slug} data-step={config.first.length}>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/items/">Items</a> / <span aria-current="page">{label}</span></nav>
+  <div class="cover" style={{'--scene':'url("'+scene.src+'")'}}>
+    <div class="splash"></div>
+    <div class="banner">
+      <div class="copy">
+        <div class="kicker">ROB RUN &nbsp; / &nbsp; <a href={'/items/?category='+slug} aria-label={'Search or estimate '+label.toLowerCase()+' in the item database'}>Item database</a></div>
+        <h1>{label}</h1><p>{config.intro}</p>
+        <div class="acts">
+          <a class="go" href={config.action[1]}>{config.action[0]}<Icon name="arrow"/></a>
+          <a class="sub" href={cargo?'#exchanges':'#directory'}>{valuable?'Browse '+items.length+' items':cargo?'Find a Smuggler':'Compare cars'} ↓</a>
+        </div>
+      </div>
+      <div class="loot">{config.hero.map(id=><img src={itemById.get(id)!.art!} alt="" fetchpriority="high"/>)}</div>
+    </div>
+  </div>
+  <section id="directory" aria-labelledby="results-title">
+    <div class="st"><h2 id="results-title">{config.title}</h2><span aria-live="polite"><span data-count>{items.length}</span> {heading}</span></div>
+    <div class="filters" data-controls>
+      <div class="tabs" role="group" aria-label="Filter records">
+        {config.filters.map((title,n)=><button type="button" data-filter={title} aria-pressed={n===0?'true':'false'}>{title}</button>)}
+      </div>
+      <label class="finder"><Icon name="search"/><input type="search" autocomplete="off" maxlength="100" placeholder={'Search '+label.toLowerCase()+'…'} aria-label={'Search '+label}/></label>
+      <label class="sort"><select aria-label={cargo?'Notoriety level':'Sort by'}>
+        {config.options.map(opt=><option>{opt}</option>)}
+      </select><Icon name="down"/></label>
+    </div>
+    {valuable&&<p class="hint">Fence prices at <b>Notoriety 1</b> · Per-cell values use one item.</p>}
+    {valuable&&<p role="alert" hidden data-save-error>Unable to update favorites. Check your browser storage.</p>}
+    <div class:list={[valuable?'vgrid':'chart',cargo&&'cargoTable',cars&&'cars']} data-results>
+      {!valuable&&<div class="thead">{columnTitles.map((t,i)=><span data-level-header={cargo&&i===4?'':undefined}>{t}</span>)}<span></span></div>}
+      {rows.map((e,i)=>{
+        const {id,model,rarity,name,url,unit,art,price,car,action,cells}=e;
+        const detail=cargo?cargoDetails(e):null;
+        const picture=art?<img src={art} alt="" width="144" height="128" loading={i<config.first.length?'eager':'lazy'} decoding="async"/>:<Icon name="box"/>;
+        return valuable?
+          <article class:list={['val',rarity]} {...attrs(e)}>
+            <div class="art">
+              <b>{rarity??e.note?.kind}</b>
+              <button type="button" class="save" hidden aria-label={'Save item: '+name} aria-pressed="false"><Icon name="star"/></button>
+              <a href={url} aria-label={e.keywords[1]} tabindex="-1">{picture}</a>
+            </div>
+            <div class="detail">
+              <h3><a href={url}>{name}</a></h3>
+              {cells&&<div class="micro"><Icon name="grid"/> {model!.width} × {model!.height} <span>Stack {model!.stack}</span></div>}
+              {price!=null&&unit!=null?<div class="worth"><strong>{money(price)}</strong><small>{model?.channel==='cash'?'Face value':money(unit)+' / cell'}</small></div>:<p class="micro">{e.note?.text}</p>}
+              <a class="quick" href={action[1]}>{action[0]}<Icon name="arrow"/></a>
+            </div>
+          </article>:
+          <a class:list={['row',rarity,id==='royal_j'&&'chosen']} href={url} {...attrs(e)}>
+            <div class="entity">{picture}<div><h3>{name}</h3><small>{rarity??e.note?.kind}</small></div></div>
+            {detail?<Fragment>
+              <div class="column"><Icon name={cells?'grid':'box'}/>{detail.space}</div>
+              <div class="buyer">{detail.buyer}</div>
+              {detail.prices.length>0?<Fragment>
+                <div class="base"><small>Base </small>{detail.prices[0]}</div>
+                <div class="total" data-rates={detail.prices.join('|')}><small>Level <span data-level>5</span> </small><span data-offer>{detail.prices.at(-1)}</span></div>
+              </Fragment>:<div class="explain">{detail.explanation}</div>}
+            </Fragment>:car&&<Fragment>
+              <div class="base"><small>Buy </small>{money(car.price!)}</div>
+              <div class="column"><Icon name="grid"/>{car.cells} cells</div>
+              <div class="buyer">{car.cargo} cargo {car.cargo===1?'slot':'slots'}</div>
+              <div class="total"><small>Sell from </small>{money(price!)}</div>
+            </Fragment>}
+            <Icon name="arrow"/>
+          </a>
+      })}
+    </div>
+    {cars?<Fragment>
+      <div class="morecars"><b>Other records</b>{others.map(e=><a href={e.url} {...attrs(e)}>{e.name} ↗</a>)}</div>
+      <p class="hint">The budget planner covers {rows.length} purchasable cars. For rental and police variants, <a href="/rankings/vehicles/">compare all 12 models →</a></p>
+    </Fragment>:<div class="more" hidden><span>Showing <b data-progress></b></span><button type="button" data-load>Load more {heading==='items'?'valuables':heading}<Icon name="down"/></button></div>}
+    <div class="empty" hidden>No matching {label.toLowerCase()} found. <button type="button" data-reset>Clear filters</button></div>
+  </section>
+  <Details slug={slug}/>
+  <div class="credit"><span>Game imagery © Kefir &nbsp; · &nbsp; Build {toolData.build}</span><nav aria-label="More item resources"><a href="/tools/loot-calculator/">Loot calculator</a><a href="/rankings/item-value/">Item price rankings</a><a href="/sources/">Data notes →</a></nav></div>
+</main>
+<script>
+  import {setupDirectory} from '../../lib/item-directory-ui';
+  const root=document.querySelector<HTMLElement>('[data-directory]');
+  if(root)setupDirectory(root);
+</script>

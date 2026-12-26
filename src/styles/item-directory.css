@@ -1,0 +1,1417 @@
+
+.item-directory {
+  --mint: #34e4c9;
+  --gold: #ffcd75;
+  --lime: #d4fc42;
+  --line: #38434c;
+  --tile: #1b2229;
+  --mut: #b8c7d3;
+  --headline: italic 900 1em/1.04 'Barlow Condensed',sans-serif;
+  font: 17px/1.56 Roboto,sans-serif;
+  color: #f8fafb
+}
+.item-directory h1,.item-directory h2,.item-directory h3,.item-directory h4,.item-directory p {
+  margin: 0;
+  letter-spacing: 0
+}
+.item-directory h1,.item-directory h2,.item-directory h3,:where(.item-directory) .go,:where(.item-directory) .next>a,.item-directory strong {
+  font: var(--headline);
+  text-transform: uppercase
+}
+.item-directory p {
+  color: #d1dbe5
+}
+.item-directory :is(.credit,.crumbs,.viz,.hint) a:not(.gridpic) {
+  color: var(--mint);
+  font-weight: 600
+}
+.item-directory h4,.item-directory .entity h3,.item-directory .qa h3 {
+  font: 700 20px/1.3 Roboto,sans-serif
+}
+.item-directory svg {
+  flex: none
+}
+.item-directory img {
+  object-fit: contain
+}
+.item-directory strong {
+  color: var(--gold);
+  font-size: 32px
+}
+:where(.item-directory) .crumbs,:where(.item-directory) .acts,:where(.item-directory) .go,:where(.item-directory) .filters,:where(.item-directory) .tabs,:where(.item-directory) .finder,:where(.item-directory) .sort,:where(.item-directory) .micro,:where(.item-directory) .worth,:where(.item-directory) .quick,:where(.item-directory) .more,:where(.item-directory) .more>button,:where(.item-directory) .next>a,:where(.item-directory) .credit,:where(.item-directory) .st,:where(.item-directory) .reward,:where(.item-directory) .range,:where(.item-directory) .summary,:where(.item-directory) .entity,:where(.item-directory) .column,:where(.item-directory) .morecars,:where(.item-directory) .fees>div,:where(.item-directory) .path,:where(.item-directory) .path>a,:where(.item-directory) .places>a {
+  display: flex;
+  align-items: center;
+  gap: 12px
+}
+:where(.item-directory) .crumbs {
+  font-size: 14px;
+  color: #85909b;
+  padding: 16px 0
+}
+:where(.item-directory) .crumbs span {
+  color: #e4edf2
+}
+:where(.item-directory) .cover {
+  position: relative;
+  isolation: isolate;
+  background: #101519;
+  overflow: hidden;
+  border: 1px solid #38414b;
+  border-left: 4px solid var(--lime)
+}
+:where(.item-directory) .splash {
+  inset: 0 0 0 26%;
+  position: absolute;
+  z-index: -2;
+  background: var(--scene) center 46% /cover
+}
+:where(.item-directory) .cover:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(95deg,#0f171de8 12%,#10171ded 31%,#10171da8 51%,#10171d05 86%),linear-gradient(0deg,#090d1199,transparent 56%)
+}
+:where(.item-directory) .banner {
+  display: flex;
+  position: relative;
+  align-items: center;
+  padding: 40px 44px;
+  min-height: 342px
+}
+:where(.item-directory) .kicker,.item-directory .thead,:where(.item-directory) .art b,:where(.item-directory) .entity small,.item-directory .path small {
+  font: 700 16px/1.25 "Barlow Condensed";
+  text-transform: uppercase;
+  color: var(--mint);
+  letter-spacing: .075em
+}
+:where(.item-directory) .kicker:before {
+  content: '// ';
+  color: var(--lime)
+}
+:where(.item-directory) .copy {
+  width: 49%;
+  position: relative;
+  z-index: 1
+}
+:where(.item-directory) .copy p {
+  max-width: 522px;
+  font-size: 19px;
+  color: #f0f3f6;
+  line-height: 1.46
+}
+.item-directory h1 {
+  color: white;
+  font-size: clamp(74px,7.2vw,108px);
+  line-height: 1;
+  margin: 5px 0 12px;
+  letter-spacing: -.018em
+}
+:where(.item-directory) .acts {
+  margin-top: 25px;
+  gap: 26px
+}
+:where(.item-directory) .go {
+  background: var(--mint);
+  color: #081718;
+  padding: 0 23px;
+  min-height: 48px;
+  font-size: 20px;
+  clip-path: polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);
+  justify-content: center
+}
+:where(.item-directory) .sub {
+  font-weight: 600
+}
+:where(.item-directory) .loot {
+  position: absolute;
+  right: 3%;
+  width: 47%;
+  height: 100%;
+  top: 0
+}
+:where(.item-directory) .loot img {
+  position: absolute;
+  filter: drop-shadow(0 18px 15px #000b);
+  width: 39%;
+  height: 60%;
+  bottom: 8%
+}
+:where(.item-directory) .loot img:first-child {
+  left: 0;
+  transform: rotate(-9deg);
+  z-index: 2;
+  height: 45%;
+  bottom: 12%
+}
+:where(.item-directory) .loot img:nth-child(2) {
+  left: 25%;
+  width: 50%;
+  height: 90%;
+  bottom: 5%
+}
+:where(.item-directory) .loot img:last-child {
+  right: 0;
+  width: 31%;
+  height: 48%;
+  transform: rotate(11deg)
+}
+.item-directory.cargo .loot img:nth-child(2) {
+  width: 55%;
+  bottom: 14%;
+  height: 79%
+}
+.item-directory.cargo .loot img:first-child {
+  height: 51%;
+  bottom: 9%;
+  transform: rotate(-4deg)
+}
+.item-directory.cargo .loot img:last-child {
+  height: 49%;
+  transform: rotate(3deg)
+}
+.item-directory.cargo .splash {
+  inset: 0
+}
+.item-directory.vehicles .splash {
+  background-position: center 58%
+}
+.item-directory section {
+  margin-top: 44px
+}
+:where(.item-directory) .st,:where(.item-directory) .more,:where(.item-directory) .quick,:where(.item-directory) .worth,:where(.item-directory) .fees>div,:where(.item-directory) .credit,:where(.item-directory) .reward {
+  justify-content: space-between
+}
+:where(.item-directory) .st {
+  margin-bottom: 18px
+}
+.item-directory h2 {
+  font-size: 42px;
+  border-left: 4px solid var(--mint);
+  padding-left: 14px
+}
+:where(.item-directory) .st>span {
+  font-weight: 500;
+  color: var(--mut)
+}
+.item-directory h3 {
+  font-size: 34px
+}
+:where(.item-directory) .filters {
+  margin-bottom: 16px
+}
+:where(.item-directory) .tabs {
+  gap: 7px
+}
+:where(.item-directory) .tabs button,:where(.item-directory) .finder,:where(.item-directory) .sort,:where(.item-directory) .more>button {
+  background: #13191f;
+  border: 1px solid #4a555f;
+  padding: 0 18px;
+  min-height: 46px;
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center
+}
+:where(.item-directory) .tabs button[aria-pressed=true] {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: #0b151b
+}
+:where(.item-directory) .finder {
+  margin-left: auto;
+  min-width: 31%;
+  color: var(--mut);
+  font-weight: 400;
+  justify-content: flex-start
+}
+:where(.item-directory) .finder svg,:where(.item-directory) .sort svg {
+  color: var(--mint)
+}
+:where(.item-directory) .sort {
+  gap: 24px
+}
+.item-directory .hint,:where(.item-directory) .more,:where(.item-directory) .credit {
+  font-size: 15px;
+  color: var(--mut)
+}
+:where(.item-directory) .hint b,:where(.item-directory) .more b {
+  color: white
+}
+.item-directory .hint {
+  margin: 14px 0
+}
+:where(.item-directory) .more {
+  margin-top: 16px
+}
+:where(.item-directory) .more>button {
+  color: var(--mint);
+  font-size: 15px;
+  gap: 16px
+}
+:where(.item-directory) .vgrid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 16px
+}
+:where(.item-directory) .exotic {
+  --rar: #ff67a6;
+  --glow: #7f2a53
+}
+:where(.item-directory) .legendary {
+  --rar: #ffd277;
+  --glow: #77521c
+}
+:where(.item-directory) .epic {
+  --rar: #c2a1ff;
+  --glow: #583a73
+}
+:where(.item-directory) .uncommon {
+  --rar: #6ad8a0;
+  --glow: #235c43
+}
+:where(.item-directory) .val,:where(.item-directory) .chart,:where(.item-directory) .spread,:where(.item-directory) .viz,:where(.item-directory) .qa,:where(.item-directory) .safes article,:where(.item-directory) .summary,:where(.item-directory) .path,:where(.item-directory) .morecars {
+  border: 1px solid var(--line);
+  background: var(--tile)
+}
+:where(.item-directory) .art {
+  height: 168px;
+  position: relative;
+  background: radial-gradient(ellipse at 50% 75%, color-mix(in srgb,var(--glow),transparent 18%),transparent 80%),linear-gradient(135deg,#15191e,#20252b);
+  border-bottom: 2px solid var(--rar);
+  display: grid;
+  place-items: center;
+  overflow: hidden
+}
+:where(.item-directory) .art:before,:where(.item-directory) .square:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,#ffffff09 1px,transparent 1px),linear-gradient(#ffffff09 1px,transparent 1px);
+  background-size: 28px 28px
+}
+:where(.item-directory) .art img {
+  height: 133px;
+  width: 75%;
+  position: relative;
+  margin-top: 8px;
+  filter: drop-shadow(0 10px 6px #0009)
+}
+:where(.item-directory) .art b,:where(.item-directory) .art svg {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  color: var(--rar);
+  z-index: 1
+}
+:where(.item-directory) .art svg {
+  left: auto;
+  right: 14px;
+  color: #e8eff4
+}
+:where(.item-directory) .detail {
+  padding: 17px 18px 13px
+}
+:where(.item-directory) .detail h3 {
+  font-size: 26px
+}
+:where(.item-directory) .micro {
+  font-size: 15px;
+  color: var(--mut);
+  gap: 7px;
+  margin-top: 8px
+}
+:where(.item-directory) .micro svg {
+  width: 16px
+}
+:where(.item-directory) .micro span {
+  border-left: 1px solid #54616d;
+  padding-left: 12px;
+  margin-left: 5px;
+  line-height: 1
+}
+:where(.item-directory) .worth {
+  margin: 12px 0;
+  align-items: baseline;
+  gap: 5px
+}
+:where(.item-directory) .worth small,:where(.item-directory) .range small,:where(.item-directory) .gridpic small,:where(.item-directory) .summary small,:where(.item-directory) .reward small {
+  display: block;
+  color: var(--mut);
+  font-size: 15px
+}
+:where(.item-directory) .quick {
+  border-top: 1px solid var(--line);
+  padding-top: 11px;
+  color: var(--mint);
+  font-size: 15px;
+  font-weight: 600
+}
+:where(.item-directory) .spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr
+}
+:where(.item-directory) .formula,:where(.item-directory) .explainer,:where(.item-directory) .viz {
+  padding: 32px 36px
+}
+:where(.item-directory) .formula {
+  background: linear-gradient(#0c141ae3,#171d27c9),url('../../assets/game-scenes/collection-workbench.webp') right center/cover
+}
+:where(.item-directory) .spread h3 {
+  margin: 10px 0 14px
+}
+:where(.item-directory) .recipe {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  gap: 10px;
+  align-items: center;
+  text-align: center;
+  margin: 20px 0
+}
+:where(.item-directory) .recipe>a {
+  background: #282634ab;
+  border: 1px solid #614977;
+  padding: 10px 4px;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  align-self: stretch
+}
+:where(.item-directory) .recipe img {
+  height: 94px;
+  width: 100%;
+  margin: 0 auto 6px
+}
+:where(.item-directory) .recipe i {
+  font: var(--headline);
+  font-size: 25px;
+  color: var(--mint)
+}
+:where(.item-directory) .reward {
+  border: 1px solid #516960;
+  padding: 10px 16px;
+  background: #193832
+}
+:where(.item-directory) .reward img {
+  width: 76px;
+  height: 58px
+}
+:where(.item-directory) .reward div {
+  margin-right: auto
+}
+:where(.item-directory) .reward svg {
+  color: var(--mint)
+}
+:where(.item-directory) .explainer {
+  align-self: center
+}
+.item-directory p b {
+  color: white
+}
+:where(.item-directory) .explainer p {
+  margin: 12px 0 18px;
+  font-size: 18px
+}
+:where(.item-directory) .twice,:where(.item-directory) .safes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px
+}
+:where(.item-directory) .gridpic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #11191f;
+  border: 1px solid var(--line);
+  gap: 32px;
+  padding: 18px
+}
+:where(.item-directory) .square {
+  position: relative;
+  width: 145px;
+  aspect-ratio: 1;
+  border: 1px solid #61717c;
+  background: #26353d;
+  display: grid
+}
+:where(.item-directory) .square:before {
+  background: linear-gradient(to right,transparent 49.4%,#53616b 49.4% 50.6%,transparent 50.6%),linear-gradient(transparent 49.4%,#53616b 49.4% 50.6%,transparent 50.6%)
+}
+:where(.item-directory) .square img {
+  position: relative;
+  width: 100%;
+  height: 126px;
+  align-self: center
+}
+:where(.item-directory) .square img:not(:only-child) {
+  height: 64px
+}
+:where(.item-directory) .gridpic h3 {
+  margin: 3px 0 10px
+}
+:where(.item-directory) .gridpic strong {
+  font-size: 38px
+}
+:where(.item-directory) .viz p {
+  margin: 18px 0 6px;
+  font-size: 18px
+}
+:where(.item-directory) .qa {
+  padding: 0 30px
+}
+:where(.item-directory) .qa article {
+  padding: 21px 0
+}
+:where(.item-directory) .qa article+article {
+  border-top: 1px solid var(--line)
+}
+:where(.item-directory) .qa p,:where(.item-directory) .summary p {
+  margin-top: 6px
+}
+:where(.item-directory) .next {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 16px;
+  margin: 28px 0
+}
+:where(.item-directory) .next>a {
+  font-size: 23px;
+  border: 1px solid #475760;
+  background: #192127;
+  padding: 18px 22px
+}
+:where(.item-directory) .next svg {
+  color: var(--mint);
+  width: 24px;
+  height: 24px
+}
+:where(.item-directory) .next svg:last-child {
+  margin-left: auto
+}
+:where(.item-directory) .credit {
+  padding: 20px 0 28px;
+  border-top: 1px solid var(--line)
+}
+:where(.item-directory) .row,.item-directory .thead {
+  display: grid;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr 22px
+}
+.item-directory .thead {
+  background: #242f38;
+  color: #d0dee8;
+  padding-block: 15px
+}
+:where(.item-directory) .row {
+  border-top: 1px solid var(--line)
+}
+:where(.item-directory) .row>svg,:where(.item-directory) .column svg,:where(.item-directory) .morecars a,:where(.item-directory) .places b {
+  color: var(--mint)
+}
+:where(.item-directory) .column svg {
+  width: 18px
+}
+:where(.item-directory) .entity img {
+  height: 68px;
+  width: 90px;
+  filter: drop-shadow(0 3px 3px #0008)
+}
+:where(.item-directory) .entity small {
+  color: var(--rar);
+  font-size: 14px
+}
+:where(.item-directory) .total,:where(.item-directory) .base {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums
+}
+:where(.item-directory) .total,:where(.item-directory) .cars .base {
+  color: var(--gold)
+}
+:where(.item-directory) .cars .total {
+  color: #dae2e7;
+  font-size: 17px
+}
+:where(.item-directory) .total small,:where(.item-directory) .base small {
+  display: none
+}
+:where(.item-directory) .safes article {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 28px;
+  border-top: 2px solid var(--rar);
+  background: radial-gradient(ellipse at left,color-mix(in srgb,var(--glow),transparent 39%),transparent 61%),var(--tile)
+}
+:where(.item-directory) .safes img {
+  width: 36%;
+  height: 165px;
+  filter: drop-shadow(0 10px 8px #0009)
+}
+:where(.item-directory) .safes h3 {
+  margin: 6px 0 22px
+}
+:where(.item-directory) .safes .kicker {
+  color: var(--rar)
+}
+:where(.item-directory) .range {
+  gap: 20px
+}
+:where(.item-directory) .range svg {
+  color: var(--mint)
+}
+:where(.item-directory) .range>div:first-child strong {
+  color: white
+}
+:where(.item-directory) .summary {
+  gap: 36px;
+  padding: 24px 28px;
+  margin-top: 16px
+}
+:where(.item-directory) .summary div:first-child {
+  margin-right: auto
+}
+:where(.item-directory) .summary strong {
+  font-size: 38px
+}
+:where(.item-directory) .summary .go {
+  flex: none
+}
+:where(.item-directory) .mapcase {
+  grid-template-columns: 42% 1fr
+}
+:where(.item-directory) .map {
+  position: relative;
+  align-self: center;
+  margin: 24px 0 24px 24px
+}
+:where(.item-directory) .map img {
+  width: 100%;
+  height:auto
+}
+:where(.item-directory) .map a,:where(.item-directory) .places b {
+  display: grid;
+  place-items: center;
+  background: #0d191f;
+  color: var(--mint);
+  font-weight: 800;
+  width: 28px;
+  height: 28px;
+  font-size: 15px;
+  border: 2px solid var(--mint);
+  border-radius: 50%;
+  flex: none
+}
+:where(.item-directory) .map a {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  box-shadow: 0 1px 3px #000b
+}
+:where(.item-directory) .places {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 22px
+}
+:where(.item-directory) .places b {
+  border: 1px solid #35756e
+}
+:where(.item-directory) .chosen {
+  background: #193531;
+  box-shadow: inset 4px 0 var(--mint)
+}
+:where(.item-directory) .morecars {
+  margin-top: 12px;
+  justify-content: space-between;
+  padding: 16px 24px
+}
+:where(.item-directory) .morecars a {
+  font-weight: 600
+}
+:where(.item-directory) .showroom {
+  background: linear-gradient(0deg,#0d171cef 3%,#0f181f44 64%),url('../../assets/game-scenes/garage.webp') center/cover;
+  position: relative;
+  display: flex;
+  align-items: end;
+  padding: 32px;
+  isolation: isolate
+}
+:where(.item-directory) .showroom img {
+  position: absolute;
+  right: 4%;
+  width: 59%;
+  height: 77%;
+  top: 6%;
+  filter: drop-shadow(2px 15px 12px #000a);
+  z-index: -1
+}
+:where(.item-directory) .showroom h3 {
+  font-size: 62px;
+  margin: 6px 0
+}
+:where(.item-directory) .showroom .kicker {
+  color: var(--gold)
+}
+:where(.item-directory) .fees {
+  margin: 12px 0 18px
+}
+:where(.item-directory) .fees>div {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line)
+}
+:where(.item-directory) .fees b {
+  font-size: 21px
+}
+:where(.item-directory) .fees>div:last-child {
+  font-weight: bold
+}
+:where(.item-directory) .path {
+  margin-top: 14px;
+  justify-content: space-around;
+  padding: 18px
+}
+:where(.item-directory) .path>svg {
+  color: var(--mint);
+  width: 30px;
+  height: 30px
+}
+:where(.item-directory) .path img {
+  width: 102px;
+  height: 94px
+}
+:where(.item-directory) .path b {
+  color: var(--gold)
+}
+:where(.item-directory) .path h4 {
+  margin-top: 4px
+}
+@media(max-width:1150px) {
+:where(.item-directory) .vgrid {
+  grid-template-columns: repeat(3,1fr)
+}
+:where(.item-directory) .safes article {
+  padding: 18px;
+  gap: 16px
+}
+:where(.item-directory) .safes img {
+  width: 30%
+}
+:where(.item-directory) .filters,:where(.item-directory) .summary {
+  flex-wrap: wrap
+}
+:where(.item-directory) .finder {
+  min-width: 180px
+}
+:where(.item-directory) .row,.item-directory .thead {
+  padding-inline: 14px;
+  gap: 10px
+}
+:where(.item-directory) .entity img {
+  width: 67px
+}
+:where(.item-directory) .mapcase {
+  grid-template-columns: 1fr 1.25fr
+}
+:where(.item-directory) .places {
+  grid-template-columns: 1fr
+}
+}
+@media(max-width:850px) {
+.item-directory {
+  font-size: 16px
+}
+:where(.item-directory) .crumbs {
+  padding: 13px 0;
+  font-size: 13px
+}
+:where(.item-directory) .banner {
+  display: block;
+  padding: 22px 18px 0
+}
+:where(.item-directory) .copy {
+  width: 100%
+}
+:where(.item-directory) .copy p {
+  font-size: 16px
+}
+.item-directory h1 {
+  font-size: 58px;
+  margin: 6px 0 8px
+}
+:where(.item-directory) .kicker {
+  font-size: 14px
+}
+:where(.item-directory) .acts {
+  gap: 16px;
+  margin-top: 16px;
+  flex-wrap: wrap
+}
+:where(.item-directory) .go {
+  font-size: 17px;
+  min-height: 44px;
+  padding: 0 16px;
+  gap: 8px
+}
+:where(.item-directory) .go svg {
+  width: 17px
+}
+:where(.item-directory) .sub {
+  font-size: 14px
+}
+:where(.item-directory) .loot {
+  position: relative;
+  height: 188px;
+  width: 100%;
+  right: 0;
+  margin-top: 6px
+}
+:where(.item-directory) .splash,.item-directory.cargo .splash {
+  inset: 34% 0 0;
+  background-position: center
+}
+:where(.item-directory) .cover:before {
+  background: linear-gradient(#10171d 34%,#10171de3 47%,transparent 80%,#11182066)
+}
+.item-directory.vehicles .loot {
+  height: 168px
+}
+.item-directory.vehicles .splash {
+  inset: 41% 0 0;
+  background-position: 50% 60%
+}
+.item-directory.vehicles .cover:before {
+  background: linear-gradient(#10171d 41%,#10171dec 50%,transparent 74%)
+}
+.item-directory section {
+  margin-top: 30px
+}
+.item-directory h2 {
+  font-size: 30px;
+  padding-left: 10px;
+  border-width: 3px
+}
+.item-directory h4,.item-directory .entity h3,.item-directory .qa h3 {
+  font-size: 17px
+}
+:where(.item-directory) .st {
+  margin-bottom: 14px;
+  gap: 7px
+}
+:where(.item-directory) .st>span {
+  font-size: 14px;
+  white-space: nowrap
+}
+:where(.item-directory) .filters {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 9px;
+  margin-bottom: 12px
+}
+:where(.item-directory) .tabs {
+  grid-column: 1/-1;
+  gap: 5px
+}
+:where(.item-directory) .tabs button,:where(.item-directory) .finder,:where(.item-directory) .sort,:where(.item-directory) .more>button {
+  font-size: 14px;
+  padding: 0 9px;
+  min-height: 42px;
+  gap: 6px
+}
+:where(.item-directory) .tabs button {
+  flex: auto;
+  padding: 0 4px
+}
+:where(.item-directory) .finder {
+  margin: 0;
+  min-width: 0
+}
+:where(.item-directory) .finder svg,:where(.item-directory) .sort svg {
+  width: 17px
+}
+.item-directory .hint,:where(.item-directory) .more,:where(.item-directory) .credit {
+  font-size: 14px
+}
+:where(.item-directory) .more>button {
+  min-height: 42px
+}
+:where(.item-directory) .vgrid {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px
+}
+:where(.item-directory) .art {
+  height: 130px
+}
+:where(.item-directory) .art img {
+  height: 87px;
+  width: 82%;
+  margin-top: 24px
+}
+:where(.item-directory) .art b,:where(.item-directory) .art svg {
+  top: 9px;
+  left: 10px;
+  font-size: 13px
+}
+:where(.item-directory) .art svg {
+  right: 9px;
+  left: auto;
+  width: 18px;
+  height: 18px
+}
+:where(.item-directory) .detail {
+  padding: 10px 10px 9px
+}
+:where(.item-directory) .detail h3 {
+  font-size: 20px;
+  min-height: 42px;
+  text-wrap: balance
+}
+:where(.item-directory) .micro {
+  font-size: 13px;
+  gap: 5px;
+  margin-top: 4px
+}
+:where(.item-directory) .micro span {
+  padding-left: 7px;
+  margin-left: 2px
+}
+:where(.item-directory) .micro svg {
+  width: 14px
+}
+:where(.item-directory) .worth {
+  display: block;
+  margin: 9px 0
+}
+:where(.item-directory) .worth strong {
+  font-size: 27px
+}
+:where(.item-directory) .worth small {
+  font-size: 13px
+}
+:where(.item-directory) .quick {
+  font-size: 13px;
+  min-height: 45px;
+  gap: 4px;
+  line-height: 1.25;
+  padding-top: 8px
+}
+:where(.item-directory) .quick svg {
+  width: 16px
+}
+:where(.item-directory) .spread,:where(.item-directory) .twice,:where(.item-directory) .next,:where(.item-directory) .safes {
+  grid-template-columns: 1fr
+}
+:where(.item-directory) .formula,:where(.item-directory) .explainer,:where(.item-directory) .viz,:where(.item-directory) .showroom {
+  padding: 18px 16px
+}
+:where(.item-directory) .spread h3,:where(.item-directory) .safes h3 {
+  font-size: 26px
+}
+:where(.item-directory) .recipe {
+  gap: 6px;
+  margin: 14px 0
+}
+:where(.item-directory) .recipe img {
+  height: 66px
+}
+:where(.item-directory) .recipe>a {
+  font-size: 13px;
+  line-height: 1.3
+}
+:where(.item-directory) .recipe i {
+  font-size: 17px
+}
+:where(.item-directory) .reward {
+  padding: 9px;
+  gap: 7px
+}
+:where(.item-directory) .reward img {
+  width: 52px
+}
+:where(.item-directory) .reward small,:where(.item-directory) .summary small,:where(.item-directory) .gridpic small {
+  font-size: 14px
+}
+:where(.item-directory) .explainer p,:where(.item-directory) .viz p {
+  font-size: 16px
+}
+:where(.item-directory) .twice,:where(.item-directory) .next,:where(.item-directory) .safes {
+  gap: 10px
+}
+:where(.item-directory) .gridpic {
+  padding: 13px;
+  gap: 19px;
+  justify-content: flex-start
+}
+:where(.item-directory) .gridpic h3 {
+  font-size: 23px;
+  margin: 3px 0
+}
+:where(.item-directory) .gridpic strong {
+  font-size: 28px
+}
+:where(.item-directory) .square {
+  width: 96px
+}
+:where(.item-directory) .square img {
+  height: 88px
+}
+:where(.item-directory) .square img:not(:only-child) {
+  height: 42px
+}
+:where(.item-directory) .qa {
+  padding: 0 16px
+}
+:where(.item-directory) .qa article {
+  padding: 17px 0
+}
+:where(.item-directory) .qa p {
+  margin-top: 8px
+}
+:where(.item-directory) .next {
+  margin: 20px 0
+}
+:where(.item-directory) .next>a {
+  font-size: 20px;
+  padding: 14px
+}
+:where(.item-directory) .next svg {
+  width: 21px;
+  height: 21px
+}
+:where(.item-directory) .credit {
+  flex-wrap: wrap;
+  font-size: 13px;
+  gap: 6px;
+  padding: 16px 0
+}
+.item-directory .thead {
+  display: none
+}
+:where(.item-directory) .row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 17px;
+  gap: 6px 8px;
+  padding: 14px 14px 15px
+}
+:where(.item-directory) .row:first-child {
+  border: 0
+}
+:where(.item-directory) .entity {
+  grid-column: 1/3;
+  grid-row: 1;
+  gap: 14px
+}
+:where(.item-directory) .entity img {
+  height: 58px;
+  width: 70px
+}
+:where(.item-directory) .row>svg {
+  grid-column: 3;
+  grid-row: 1;
+  width: 18px
+}
+:where(.item-directory) .column,:where(.item-directory) .buyer {
+  font-size: 14px;
+  color: #c0cfdb;
+  grid-row: 2;
+  gap: 6px
+}
+:where(.item-directory) .buyer {
+  grid-column: 2/4
+}
+:where(.item-directory) .column svg {
+  width: 16px
+}
+:where(.item-directory) .base,:where(.item-directory) .total,:where(.item-directory) .cars .total {
+  grid-row: 3;
+  font-size: 19px;
+  line-height: 1.35
+}
+:where(.item-directory) .total {
+  grid-column: 2/4
+}
+:where(.item-directory) .base small,:where(.item-directory) .total small {
+  display: block;
+  font-size: 13px;
+  color: var(--mut);
+  font-weight: 400;
+  margin-bottom: 3px
+}
+:where(.item-directory) .column,:where(.item-directory) .buyer {
+  border-top: 1px solid #36434d;
+  padding-top: 8px;
+  margin-top: 3px
+}
+:where(.item-directory) .chart {
+  background: transparent;
+  border: none;
+  display: grid;
+  gap: 9px
+}
+:where(.item-directory) .chart .row {
+  border: 1px solid var(--line);
+  background-color: var(--tile)
+}
+:where(.item-directory) .chart .chosen {
+  background: #183832
+}
+:where(.item-directory) .safes article {
+  gap: 13px;
+  padding: 17px 10px
+}
+:where(.item-directory) .safes img {
+  height: 94px;
+  width: 31%
+}
+:where(.item-directory) .safes h3 {
+  margin: 4px 0 11px
+}
+:where(.item-directory) .range {
+  gap: 9px
+}
+:where(.item-directory) .range strong {
+  font-size: 23px
+}
+:where(.item-directory) .range small {
+  font-size: 13px
+}
+:where(.item-directory) .range svg {
+  width: 15px
+}
+:where(.item-directory) .summary {
+  padding: 16px;
+  gap: 14px;
+  justify-content: space-between;
+  margin-top: 10px
+}
+:where(.item-directory) .summary strong {
+  font-size: 28px
+}
+:where(.item-directory) .map {
+  margin: 12px 12px 0
+}
+:where(.item-directory) .map a {
+  width: 22px;
+  height: 22px;
+  font-size: 12px
+}
+:where(.item-directory) .places {
+  gap: 9px
+}
+:where(.item-directory) .places b {
+  width: 25px;
+  height: 25px;
+  font-size: 14px
+}
+:where(.item-directory) .morecars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  font-size: 15px;
+  padding: 14px
+}
+:where(.item-directory) .morecars b {
+  grid-column: 1/-1
+}
+:where(.item-directory) .showroom {
+  min-height: 226px
+}
+:where(.item-directory) .showroom h3 {
+  font-size: 46px
+}
+:where(.item-directory) .showroom img {
+  height: 67%;
+  top: 3%;
+  width: 53%
+}
+:where(.item-directory) .fees>div {
+  font-size: 15px
+}
+:where(.item-directory) .fees b {
+  font-size: 18px
+}
+:where(.item-directory) .fees strong {
+  font-size: 26px
+}
+:where(.item-directory) .path {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  padding: 16px;
+  gap: 5px
+}
+:where(.item-directory) .path>svg {
+  transform: rotate(90deg);
+  width: 20px;
+  height: 20px;
+  margin-left: 32px
+}
+:where(.item-directory) .path img {
+  width: 85px;
+  height: 76px
+}
+.item-directory .path small {
+  font-size: 14px
+}
+:where(.item-directory) .path h4 {
+  margin: 0
+}
+:where(.item-directory) .path>a {
+  gap: 21px
+}
+}
+@media(max-width:365px) {
+:where(.item-directory) .tabs button,:where(.item-directory) .sort,:where(.item-directory) .finder,:where(.item-directory) .more>button {
+  font-size: 12px
+}
+:where(.item-directory) .safes img {
+  width: 24%
+}
+:where(.item-directory) .acts {
+  gap: 10px
+}
+:where(.item-directory) .go {
+  font-size: 16px;
+  padding: 0 10px
+}
+:where(.item-directory) .sub {
+  font-size: 12px
+}
+.item-directory h2 {
+  font-size: 26px
+}
+:where(.item-directory) .detail {
+  padding-inline: 7px
+}
+:where(.item-directory) .detail h3 {
+  font-size: 18px
+}
+:where(.item-directory) .recipe>a {
+  font-size: 12px
+}
+:where(.item-directory) .micro {
+  font-size: 12px
+}
+:where(.item-directory) .st>span {
+  font-size: 12px
+}
+.item-directory h1 {
+  font-size: 52px
+}
+}
+:where(.item-directory) .vanplan {
+  padding: 24px 38px;
+  display: grid;
+  align-content: center;
+  background: radial-gradient(ellipse at 80% 20%,#1b373a,transparent 80%),#10191f
+}
+:where(.item-directory) .vantop,:where(.item-directory) .blueprint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px
+}
+:where(.item-directory) .vantop {
+  margin-bottom: 16px
+}
+:where(.item-directory) .vantop img {
+  width: 112px
+}
+:where(.item-directory) .vantop h3 {
+  margin: 6px 0
+}
+:where(.item-directory) .blueprint {
+  gap: 46px
+}
+:where(.item-directory) .blueprint b {
+  display: block;
+  text-align: center;
+  font: 700 18px 'Barlow Condensed';
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  margin-bottom: 12px
+}
+:where(.item-directory) .cells,:where(.item-directory) .slots {
+  display: grid;
+  grid-template-columns: repeat(6,1fr);
+  gap: 3px;
+  width: 156px;
+  height: 209px
+}
+:where(.item-directory) .cells i {
+  border: 1px solid #438780;
+  background: #20524f
+}
+:where(.item-directory) .slots {
+  grid-template-columns: repeat(2,1fr);
+  gap: 6px;
+  width: 140px
+}
+:where(.item-directory) .slots i {
+  display: grid;
+  place-items: center;
+  background: #352e24;
+  border: 1px solid #8b6e45;
+  color: var(--gold)
+}
+:where(.item-directory) .slots svg {
+  width: 48%
+}
+:where(.item-directory) .loot img:last-child {
+  right: 3%
+}
+.item-directory.vehicles .showroom img {
+  width: 49%;
+  height: 65%;
+  top: 9%;
+  right: 7%
+}
+@media(min-width:851px) {
+:where(.item-directory) .loot {
+  width: 43%;
+  right: 5%
+}
+:where(.item-directory) .loot img:nth-child(2) {
+  height: 75%;
+  bottom: 11%
+}
+:where(.item-directory) .loot img:first-child {
+  height: 40%
+}
+:where(.item-directory) .loot img:last-child {
+  height: 39%;
+  bottom: 14%
+}
+.item-directory.cargo .loot img:nth-child(2) {
+  width: 46%;
+  left: 28%;
+  bottom: 16%
+}
+.item-directory.cargo .loot img:first-child {
+  width: 33%
+}
+.item-directory.cargo .loot img:last-child {
+  width: 29%
+}
+.item-directory.valuables .splash {
+  background-position: center 37%
+}
+}
+@media(max-width:850px) {
+:where(.item-directory) .vanplan {
+  padding: 18px 14px
+}
+:where(.item-directory) .vanplan h3 {
+  font-size: 24px
+}
+:where(.item-directory) .vantop {
+  gap: 14px
+}
+:where(.item-directory) .vantop img {
+  width: 80px
+}
+:where(.item-directory) .blueprint {
+  gap: 24px
+}
+:where(.item-directory) .cells {
+  width: 110px;
+  height: 148px;
+  gap: 2px
+}
+:where(.item-directory) .slots {
+  width: 99px;
+  height: 148px;
+  gap: 4px
+}
+:where(.item-directory) .blueprint b {
+  font-size: 15px
+}
+.item-directory.vehicles .showroom img {
+  top: 4%;
+  right: 3%
+}
+:where(.item-directory) .map a:nth-child(6) {
+  margin-top: -4px
+}
+:where(.item-directory) .map a:nth-child(7) {
+  margin-top: 4px
+}
+.item-directory.valuables .acts {
+  gap: 14px
+}
+:where(.item-directory) .quick {
+  font-size: 13px
+}
+:where(.item-directory) .quick svg {
+  width: 14px
+}
+}
+
+
+
+
+.item-directory :is(button,select,input) {font-family:inherit;color:inherit}
+.item-directory :is(button,select) {cursor:pointer}
+.item-directory :is(input,select) {background:transparent;border:none;padding:0;min-width:0;font:inherit;outline-offset:5px}
+.item-directory input {width:100%}
+.item-directory input::placeholder {color:var(--mut);opacity:1}
+.item-directory select {appearance:none;padding-right:42px;min-height:42px}
+.item-directory option {background:#141a21}
+.item-directory .sort {position:relative}
+.item-directory .sort svg {position:absolute;right:14px;pointer-events:none}
+.item-directory .entity h3,.item-directory .qa h3 {text-transform:none}
+.item-directory .entity>svg {width:90px;height:40px;color:var(--mut)}
+.item-directory .art a {width:100%;display:grid;place-items:center;height:100%}
+.item-directory .art a>svg {position:static;width:45px;height:45px}
+.item-directory .art .save {background:transparent;border:0;position:absolute;top:2px;right:2px;width:44px;height:44px;z-index:2;display:grid;place-items:center}
+.item-directory .save svg {position:static}
+.item-directory .save[aria-pressed=true] svg {fill:var(--gold);color:var(--gold)}
+.item-directory .art:before {pointer-events:none}
+.item-directory .val,.item-directory .detail {display:flex;flex-direction:column}
+.item-directory .detail {flex:1}
+.item-directory .quick {margin-top:auto}
+.item-directory .more>button {color:var(--mint)}
+.item-directory .explain {grid-column:4/6;color:var(--mut)}
+.item-directory .common {--rar:#d7dce0;--glow:#404a52}
+.item-directory .art {flex:none}
+.item-directory .art b {pointer-events:none}
+.item-directory article:not([class*=" "]) .art b {max-width:72%}
+.item-directory .tabs button:hover,.item-directory .go:hover,.item-directory .map a:hover {background:var(--lime);color:#101619}
+.item-directory .row:hover,.item-directory .val:hover,.item-directory .recipe>a:hover,.item-directory .next>a:hover {border-color:var(--mint);background-color:#1d3335}
+.item-directory :is(.path,.places,.quick,.morecars,.hint,.detail,.credits,.sub) a:hover,.item-directory a:is(.sub,.quick):hover {text-decoration:underline}
+.item-directory .empty {background:var(--tile);padding:22px}
+.item-directory .empty button {background:none;border:none;text-decoration:underline;font-size:inherit;color:var(--mint)}
+.item-directory :is(section,.mapcase) {scroll-margin-top:116px}
+.item-directory .row>* {min-width:0;overflow-wrap:anywhere}
+.item-directory .row .total:has([data-offer]:not(:empty)),.item-directory .row .base {font-variant-numeric:tabular-nums}
+.item-directory .entity img {flex:none}
+.item-directory .slots svg {height:auto}
+.item-directory .credit nav {display:flex;flex-wrap:wrap;gap:6px 18px}
+.item-directory .kicker a:hover {text-decoration:underline}
+.item-directory [data-entry] .base,.item-directory [data-entry] .total {text-wrap:balance}
+.item-directory a.row:not(:has(.total)) .buyer {font-size:15px}
+@media (scripting:none) {
+  .item-directory .filters {display:none}
+}
+@media (scripting:enabled) {
+  .item-directory.valuables:not([data-ready]) .val:nth-child(n+9),
+  .item-directory.cargo:not([data-ready]) .row:nth-child(n+8) {display:none}
+}
+.item-directory .map a:focus-visible {z-index:2}
+@media(max-width:850px){
+  body:has(.item-directory) .feedback-launch {
+    width:44px; min-height:44px; padding:0; gap:0; font-size:0;
+    justify-content:center; right:max(6px,env(safe-area-inset-right));
+  }
+  .item-directory .sort svg {right:8px}
+  .item-directory select {padding-right:20px;min-height:40px}
+  .item-directory .explain {grid-column:1/4;grid-row:3}
+  .item-directory .entity>svg {width:70px}
+  .item-directory .save svg {width:18px;height:18px}
+  .item-directory .art .save {right:-3px;top:-3px}
+  .item-directory .row .column,.item-directory .row .buyer {font-size:14px}
+  .item-directory .detail h3 {overflow-wrap:anywhere}
+  .item-directory .worth small {display:block}
+  .item-directory .map a {width:24px;height:24px}
+}
