@@ -22,10 +22,11 @@ import { publicContact } from '../lib/site-release.mjs';
         ) : (
           <p class="contact-address">Email contact is not yet available. For game account or technical issues, use the game's support links on the <a href="/sources">Sources page</a>.</p>
         )}
+        <p class="contact-instructions">A reply email is optional. The site administrator reviews reports in a private inbox. For example, if a price seems wrong, include the item’s rarity, buyer, Notoriety level, displayed estimate and actual offer. <a href="/sources/#worked-example">See how to check a price →</a></p>
         <div class="contact-grid">
           <div class="contact-card">
             <h2>Report a data error</h2>
-            <p>Include the page URL, the field that appears wrong and a source for the correction.</p>
+            <p>Open Feedback on the affected page to include its path automatically. If you write from here, paste the page link. Include the exact item or location, your game version and what you saw.</p>
           </div>
           <div class="contact-card">
             <h2>Suggest a feature</h2>
@@ -42,6 +43,7 @@ import { publicContact } from '../lib/site-release.mjs';
 </BaseLayout>
 
 <style>
+  .contact-instructions{font-size:17px;line-height:1.7;margin:20px 0}.contact-instructions a{color:var(--accent)}
   .contact-feedback { background:var(--accent);color:var(--input);border:0;padding:12px 18px;font-weight:700;cursor:pointer;margin-bottom:16px }
   .page-hero {
     padding: 48px 0 40px;

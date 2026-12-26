@@ -45,6 +45,16 @@ export default function ProductionPlanner({researchRecords,prices}:{researchReco
     const qty=initial.targets.find(t=>t.id===selected)?.qty??1;
     initial={...initial,selected,target:qty,recipe:direct?.id??initial.recipe,targets:setTarget(initial.targets,selected,qty)};
    }
+   if(destination==='farm' && /^bush_drugs_[123]$/.test(id)){
+    const grade=Number(id.slice(-1));
+    setBrush(grade);
+    if(!personal){
+     const single=newTable();
+     single.slots[0]=grade;
+     initial={...initial,tables:[single]};
+    }
+    setMessage(personal?grades[grade]+' selected. Choose a slot to apply it to your plan.':'Showing one '+grades[grade]+' slot. Adjust the table to match your grow room.');
+   }
    if(destination==='lab'&&/_[123]$/.test(id)){
     const tier=Number(id.slice(-1));
     if(id.startsWith('cargo_production_workbench_'))initial={...initial,reactor:tier};

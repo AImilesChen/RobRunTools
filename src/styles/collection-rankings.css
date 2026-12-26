@@ -730,5 +730,10 @@
 .collection-ranks .empty p { margin-block: 8px; }
 .collection-ranks .empty button { color: var(--mint); text-decoration: underline; }
 .collection-ranks .pages { flex-wrap: wrap; }
+@media(max-width:360px){
+ .collection-ranks .lower{grid-template-columns:minmax(0,1fr)}
+ .collection-ranks .formula{padding:10px 8px;gap:4px}
+ .collection-ranks .formula b{font-size:17px}
+}
 .collection-ranks .crumb a { color: inherit; }
 @media(max-width:760px) { .collection-ranks .pages small { flex-shrink: 0; } }

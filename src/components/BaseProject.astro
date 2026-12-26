@@ -1,4 +1,6 @@
 ---
+import {baseChoice} from '../lib/base-choices';
+import {tiers,collections} from '../lib/collections';
 import Shell from './BaseShell.astro';
 import Section from './BaseSection.astro';
 import Steps from './BaseSteps.astro';
@@ -6,6 +8,8 @@ import Budget from './BaseBudget.astro';
 import {baseMoney,baseDirectory,projectsById,type BaseProject} from '../lib/base-projects';
 import {recipes,rawCargo,productionLink} from '../lib/production';
 const {p}=Astro.props as {p:BaseProject};
+const choice=baseChoice(p);
+const collectionSet=p.id.startsWith('collection_upgrade_') ? collections.find(s=>s.tier===tiers[Number(p.id.slice(-1))]) : undefined;
 const warehouse=p.id==='storage_building_1',bench=p.id==='cargo_exchange_workbench_1';
 const intro=warehouse?'Add a dedicated outbuilding for storage. Plan the research and building purchase, then choose which storage furniture to fit.':bench?'Install a cargo bench, then turn Contraband Cargo into a higher-grade shipment.':p.use+'. '+p.placement+'.';
 const node=p.chain.at(-1);
@@ -21,6 +25,19 @@ const furniture=[['storage_1','Storage positions','storageSlotsCollection'],['sh
     <div><span class="mini">Node research</span><b>{baseMoney(node?.cost)}</b></div>
     <div><span class="mini">Required item</span><b>{p.quantity?'1 unit':'Check sign'}</b></div>
   </div>
+  {choice&&<Section title={choice.question}>
+    <div class="panel project-choice" data-project-choice={p.id}>
+      <p>{choice.answer}</p>
+      <div class="project-peers">{choice.related.map(id=>{
+        const peer=projectsById.get(id)!;
+        return <a href={peer.path}>{peer.art&&<img src={peer.art} alt="" width="70" height="54" loading="lazy"/>}<strong>{peer.label} →</strong><span>{baseMoney(peer.price)}</span></a>
+      })}</div>
+      <small>Item references only. Check research and ownership below.</small>
+      {collectionSet&&<p><a href={'/tools/collection-calculator/?set='+collectionSet.id+'#collection-workbench'}>Check {collectionSet.name} →</a></p>}
+      {p.id.startsWith('defense_module_')&&<p><a href="/barter/?trade=defense_module_2">Check the fuse trade →</a></p>}
+      {['Housing','Land access'].includes(p.purpose)&&<p><a href="/guides/first-base/">Follow the first base guide →</a></p>}
+    </div>
+  </Section>}
   <Section title={warehouse?'Unlock the warehouse':bench?'Unlock the workbench':'Research & access'}>
     {node?<><div class="route">{p.chain.map(n=><div>{n.art&&<img src={n.art} alt="" loading="lazy" />}<b>{n.name}</b><span>{baseMoney(n.cost)}</span> research</div>)}</div>
       <p>{warehouse?'All three unresearched: $260,000 in research fees. With Workshop already researched, only the Warehouse fee remains. You do not need to buy a Car Lift or Workshop to pay these fees.':bench?'No earlier research node is listed. Check Tier 1 access in Shipments before buying the workstation.':'Full recorded research path: '+baseMoney(cost)+'. Research tier '+node.tier+' · Jail years '+node.years+'.'}</p>
@@ -42,3 +59,17 @@ const furniture=[['storage_1','Storage positions','storageSlotsCollection'],['sh
   </div></Section>}
   <p class="quick"><a href={baseDirectory+'#directory'}>← All base projects</a>{p.item&&<a href="#item-record">Item record ↓</a>}</p>
 </Shell>
+<style>
+ .base-guide .project-choice p{font-size:clamp(17px,1.4vw,19px);line-height:1.65;margin:0 0 14px}
+ .project-peers{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+ .project-peers a{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--line);background:var(--bg)}
+ .project-peers a:hover{border-color:var(--mint)}
+ .project-peers img{object-fit:contain;flex-shrink:0}
+ .project-peers span{margin-left:auto;color:var(--gold);font-variant-numeric:tabular-nums}
+ .project-choice small{display:block;color:var(--sub);margin:12px 0;font-size:15px}
+ @media(max-width:540px){
+  .project-peers a{display:grid;grid-template-columns:54px 1fr;gap:0 12px}
+  .project-peers img{grid-row:span 2;width:54px}
+  .project-peers span{margin:0}
+ }
+</style>

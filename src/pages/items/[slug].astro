@@ -17,6 +17,11 @@ import { itemById, toolData } from '../../lib/tool-data';
 import items from '../../data/items.json';
 import { priceRange } from '../../lib/item-value';
 import {weaponCatalog, weaponByCatalogId} from '../../lib/weapon-catalog';
+import WeaponChoice from '../../components/WeaponChoice.astro';
+import VariantChoice from '../../components/VariantChoice.astro';
+import {projectSummary} from '../../lib/base-choices';
+import {variantAdvice,variantSnippet,weaponChoice} from '../../lib/item-choices';
+import choiceStyles from '../../styles/item-choices.css?url';
 import WeaponStats from '../../components/WeaponStats.astro';
 import ItemPicture from '../../components/ItemPicture.astro';
 import {archive} from '../../lib/verified-history';
@@ -57,6 +62,8 @@ const {note,quote,ammo,mismatch}=context;
 const visibleName=item.id==='vendor_card'?'Black Market contact':item.id==='vendor_tree_unknown_item'?'Unknown Item · Shipments':item.name;
 const referenceItem=variantById.get(item.id);
 
+const variantAnswer = referenceItem && variantAdvice(referenceItem);
+const answer = weapon ? weaponChoice(weapon).short : variantAnswer;
 const hasHistory=archive.some(s=>s.items.some(r=>r.slug===item.slug && hasQuote(r)));
 const isTicket = item.id === 'lottery_ticket';
 const guide = guideMeta.get(item.id);
@@ -140,8 +147,8 @@ const pageDescription = isPuzzle
     : `Look up ${item.name} in ROB RUN. Check its category, ${hasPrice ? 'listed prices' : 'available attributes'} and source.`;
 ---
 
-<BaseLayout title={baseProject ? baseProject.label+' – ROB RUN Base Building Requirements' : guide?.title ?? contextTitle ?? pageTitle} description={baseProject ? 'Plan '+baseProject.label+' in ROB RUN. Check its placement, research path, reference price and required equipment.' : guide?.description ?? contextDescription ?? pageDescription} shareImage={guide ? itemById.get(item.id)?.art ?? undefined : isPuzzle ? primaryPuzzle.art : undefined} shareImageAlt={guide ? item.name : isPuzzle ? 'ROB RUN Puzzle Cube' : undefined}>
-  <Fragment slot="head">{guide && <link rel="stylesheet" href={guideStyles}/>}</Fragment>
+<BaseLayout title={baseProject ? baseProject.label+' – ROB RUN Base Building Requirements' : guide?.title ?? contextTitle ?? pageTitle} description={baseProject ? projectSummary(baseProject) ?? 'Plan '+baseProject.label+' in ROB RUN. Check its placement, research path, reference price and required equipment.' : variantAnswer ? variantSnippet(referenceItem) : guide?.description ?? (weapon ? weapon.name+' in ROB RUN. '+answer : contextDescription ?? pageDescription)} shareImage={guide ? itemById.get(item.id)?.art ?? undefined : isPuzzle ? primaryPuzzle.art : undefined} shareImageAlt={guide ? item.name : isPuzzle ? 'ROB RUN Puzzle Cube' : undefined}>
+  <Fragment slot="head">{answer && <link rel="stylesheet" href={choiceStyles}/>}{guide && <link rel="stylesheet" href={guideStyles}/>}</Fragment>
   <main class:list={[{ "guide-shell": guide }]} data-recent-kind="item" data-recent-id={item.id}>
     {baseProject && <BaseProject p={baseProject} />}
     <div id={baseProject ? "item-record" : undefined} class:list={['container', 'detail', {'ticket-page': isTicket, 'guide-page': guide}]}>
@@ -169,11 +176,12 @@ const pageDescription = isPuzzle
           </div> : note ? null : baseProject&&!hasPrice ? <div class="price-box"><span class="price-label">Project purchase reference</span><span class="price-value">{money(baseProject.price)}</span><p>See the project above for research and placement. Resale unlisted.</p></div> : <div class="price-box">
             <span class="price-label">{weapon ? 'Black Market buy reference' : referenceItem ? 'Fence base sale reference · Notoriety 1' : baseProject && hasPrice ? 'Listed resale range' : 'Listed price'}</span>
             <span class="price-value">{weapon ? (weapon.buyPrice===null?'Unknown':'$'+weapon.buyPrice.toLocaleString('en-US')) : priceRange(item.priceMin, item.priceMax)}</span>
-            <p class="price-note">{weapon ? 'Purchase reference, separate from Fence sale income.' : referenceItem ? 'This specific variant uses the inventory dataset’s base sale value. Full and cumulative variants are separate records.' : hasPrice ? 'Reference value from the listed source. Actual sale values may differ.' : 'The current source provides no usable price.'} <a href="/sources/#game-data">Price data notes →</a></p>
+            <p class="price-note">{weapon ? 'Purchase reference, separate from Fence sale income.' : variantAnswer ? 'Fence sale before bonuses.' : referenceItem ? 'This specific variant uses the inventory dataset’s base sale value. Full and cumulative variants are separate records.' : hasPrice ? 'Reference value from the listed source. Actual sale values may differ.' : 'The current source provides no usable price.'} <a href="/sources/#game-data">Price data notes →</a></p>
           </div>}
           {note && <div class="field-guide" data-item-guide={item.id}>
             <p>{note.text}</p><a href={note.step[1]}>{note.step[0]} →</a>
           </div>}
+          {answer && <p class="choice-answer">{answer}</p>}
           {weapon && <p class="weapon-sale-base">Fence base · {weapon.sellBase===null?'Unknown':'$'+weapon.sellBase.toLocaleString('en-US')} before Notoriety. <a href={`/tools/sale-calculator/?add=${weapon.id}&qty=1`}>Estimate sale ↗</a></p>}
           <div class="detail-actions">
             {['painkiller_1','painkiller_2','afak_1','injector_1','injector_2','pharma_pack_1'].includes(item.slug) && <a class="btn" href="/guides/how-to-heal/">How to heal →</a>}
@@ -191,12 +199,14 @@ const pageDescription = isPuzzle
         </div>
       </div>
 
+      {variantAnswer && <VariantChoice item={referenceItem}/>}
+      {weapon && <WeaponChoice weapon={weapon}/>}
       {showDecision&&<ItemDecision item={item}/>}
       {showDecision&&collectionExample&&<p class="field-guide"><a href={collectionGuidePath+'#'+collectionExample.anchor}>Should I keep this item for a collection? →</a></p>}
       <ItemContext item={item} context={context}/>
       {!showDecision&&(Object.hasOwn(vehicleTrunks,item.id)||families.some(f=>f.parts.includes(item.id))) && <section class="source-card"><h2 class="block-title">Plan a vehicle build</h2><a href={'/tools/vehicle-calculator/'+(Object.hasOwn(vehicleTrunks,item.id)?'?car='+item.id:'?part='+item.id)}>Open vehicle budget planner →</a></section>}
       {!mismatch && collectionSets.length > 0 && !(showDecision&&collectionSets.every(s=>s.parts.some(p=>p.id===item.id))) && <section class="source-card"><h2 class="block-title">Collection Table sets</h2><ul>{collectionSets.map(s=><li><a href={collectionPath+'?set='+s.id+'#collection-workbench'}>{s.tier} {s.code} · {s.name} checklist →</a></li>)}</ul>{collectionExample && <a href={`${collectionGuidePath}#${collectionExample.anchor}`}>Should I keep this item for a collection? →</a>}</section>}
-      {(barterReward || barterInput) && <section class="source-card"><h2 class="block-title">Barter exchanges</h2>
+      {(barterReward || barterInput) && !(variantAnswer && item.id.startsWith('action_camera_')) && <section class="source-card"><h2 class="block-title">Barter exchanges</h2>
         {barterReward && <p><a href={'/barter/?want='+barterReward.output}>See what to bring for {barterReward.label} →</a></p>}
         {barterInput && <p><a href={'/barter/?have='+barterInput.id}>Check trades for this exact item variant →</a></p>}
       </section>}

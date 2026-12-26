@@ -1,0 +1,59 @@
+---
+import {rankingVariants} from '../lib/ranking-variants';
+import {offers} from '../lib/barter';
+import {money} from '../lib/item-history.mjs';
+import {grades,tableTotals,newTable} from '../lib/production';
+import {itemById,toolData} from '../lib/tool-data';
+const {item} = Astro.props as {item: typeof rankingVariants[number]};
+const groups = [
+ ['picture_fake_1','picture_tube_1','picture_tube_2','picture_tube_3'],
+ ['action_camera_1_full','action_camera_2_full','action_camera_3_full'],
+ ['cargo_manifest_1_full','cargo_manifest_2_full','cargo_manifest_3_full'],
+ ['bush_drugs_2','bush_drugs_3']
+];
+const group=groups.find(ids=>ids.includes(item.id))!;
+const siblings=group.map(id=>itemById.get(id)!);
+const area=item.width*item.height;
+const exampleCount=item.stack>1?item.stack:1;
+const recipes=offers.filter(o=>o.ingredients.some(x=>x.item.id==='action_camera_2_full'));
+const grade=grades.findIndex(g=>g.toLowerCase()===item.rarity);
+const crop=newTable();
+crop.slots[0]=grade;
+const yieldRange=grade>0?tableTotals(crop,1):null;
+const camera=item.id.startsWith('action_camera_');
+const painting=item.id.startsWith('picture_');
+const harvest=item.id.startsWith('bush_drugs_');
+---
+<section class="choice-panel" data-variant-choice={item.id}>
+  <h2>{camera?'Which full camera can I trade?':painting?'Which painting is worth the space?':harvest?'How much is a harvest worth?':'Which full Cargo Sheet should I carry?'}</h2>
+  {camera ? <p>Check both the <strong>Epic</strong> label and the <strong>full</strong> state. A partly filled Epic camera won’t satisfy either recipe. If you have only one qualifying camera, choose one reward.</p>
+   : painting ? <p>Check the rarity in your inventory. A stack takes two cells. For example, five Epic paintings fit together, while five Legendary paintings take ten cells. Compare the value of what you actually carry.</p>
+   : harvest && yieldRange ? <p>One {grades[grade]} slot in the Grow Room planner models {yieldRange.low}–{yieldRange.high} bags per harvest, worth {money(yieldRange.lowValue)}–{money(yieldRange.highValue)} before costs. Count the bags you collect when estimating the sale.</p>
+   : <p>Each full sheet takes two cells and fills its own stack. If you have room for just one and plan to sell, the Legendary sheet pays {money(siblings.at(-1)!.sellBase!-siblings[0].sellBase!)} more than the Uncommon one at Notoriety 1. Check that the sheet is full before using these figures.</p>}
+  <table><caption>Fence values · Notoriety 1</caption>
+    <thead><tr><th scope="col">Rarity</th><th scope="col">One item</th><th scope="col">{painting||harvest?'Max stack':'Per cell'}</th></tr></thead>
+    <tbody>{siblings.map(v=><tr class:list={{selected:v.id===item.id}}>
+      <th scope="row"><div class="choice-name"><img src={v.art} width="56" height="48" alt="" loading="lazy"/>
+       {v.id===item.id?<strong>{v.rarity}</strong>:<a href={v.url}>{v.rarity}</a>}</div></th>
+      <td>{money(v.sellBase)}</td><td>{painting||harvest?v.stack:money(v.sellBase!/(v.width*v.height))}</td>
+    </tr>)}</tbody>
+  </table>
+  {camera ? <>
+   <h3>What can I get at Lenny’s Motel?</h3>
+   {recipes.map(o=><div class="choice-trade"><img src={o.product.art} width="62" height="54" alt="" loading="lazy"/><div>
+    <a href={'/barter/?have=action_camera_2_full&trade='+o.key}>{o.label} →</a>
+    <p>{o.ingredients.map(({item:i,count})=>i.id==='cash_1'?money(count):count+' × '+i.rarity[0].toUpperCase()+i.rarity.slice(1)+' '+i.name).join(' + ')}</p>
+   </div></div>)}
+   <p><strong>What do I give up for a Drill?</strong> Selling one full Epic camera and two full USB tools would bring in {money(itemById.get('action_camera_2_full')!.sellBase!+2*itemById.get('usb_1_full')!.sellBase!)} at Notoriety 1. The trade uses all three items plus $50,000 cash. Count both when deciding whether to visit the bank.</p>
+   <p>Saving your camera for the bank vault? Keep it for the Drill and check the <a href="/guides/usb-hacking-tool/">USB tool requirements</a>. For an Epic Decoder, you can also <a href="/barter/?trade=decoder_1">use three Uncommon Decoders and cash</a>.</p>
+   <div class="choice-links">
+     <a href={'/barter/?have='+item.id}>Check trades for this exact item variant →</a>
+     {item.id!=='action_camera_2_full'&&<a href="/items/action_camera_2_full/">See the eligible Epic camera →</a>}
+   </div>
+  </> : <div class="choice-example">
+   <h3>{exampleCount>1?'What does one full stack pay?':'What does one pay per cell?'}</h3>
+   <p>{exampleCount} × {money(item.sellBase)} = <strong>{money(exampleCount*item.sellBase!)}</strong> across {area} {area===1?'cell':'cells'}. That’s {money(exampleCount*item.sellBase!/area)} per occupied cell at Notoriety 1.</p>
+   <a href={'/tools/sale-calculator/?add='+item.id+'&qty='+exampleCount}>Estimate {exampleCount>1?'this stack':'this sale'} at my level →</a>
+  </div>}
+  <small>Game build {toolData.build} · Sale estimates exclude costs.</small>
+</section>

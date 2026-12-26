@@ -26,7 +26,7 @@ const faq=[
  {q:'What does a reload lower bound mean?',a:'Some shell-fed records provide one reload cycle rather than a complete refill time. Estimates that need a reload can be lower bounds. Check the notice in the comparison tool before treating the result as a precise timing.'},
 ];
 ---
-<BaseLayout title={`ROB RUN Weapons — Stats, Range, Prices & Comparison${initialPage>1?` · Page ${initialPage}`:''}`} description="Browse 46 ROB RUN weapon variants with game images, damage, range, Black Market buy prices and Mk filters. Shortlist two to four guns and compare your next run.">
+<BaseLayout title={`ROB RUN Weapons — Stats, Range, Prices & Comparison${initialPage>1?` · Page ${initialPage}`:''}`} description={initialPage===1?'Browse 46 ROB RUN weapon variants with game images, damage, range, Black Market buy prices and Mk filters. Shortlist two to four guns and compare your next run.':`ROB RUN weapons, page ${initialPage}. Compare ${current[0].name} through ${current.at(-1)!.name} by damage, range, magazine size and purchase price.`}>
  <main class="weapons-hub" data-weapons-hub data-initial-page={initialPage}>
   <InteriorHero theme="weapons" watermark="WEAPONS">
     <div slot="art" class="arsenal-hero-art">

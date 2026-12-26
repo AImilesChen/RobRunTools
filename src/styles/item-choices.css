@@ -1,0 +1,35 @@
+.detail .choice-answer{margin:16px 0 0;padding-left:15px;border-left:3px solid var(--accent);font-size:clamp(17px,1.2vw,19px);line-height:1.55;color:var(--text);max-width:68ch}
+.choice-panel{margin-top:32px;padding:clamp(16px,2.3vw,32px);background:var(--surface);border:1px solid var(--border);border-top:2px solid var(--accent);font-size:17px;line-height:1.6}
+.choice-panel h2,.choice-panel h3{font:900 italic clamp(26px,2.3vw,36px)/1.15 var(--font-display);text-transform:uppercase;margin:0 0 12px}
+.choice-panel h3{font-size:clamp(22px,1.9vw,28px);margin-top:24px}
+.choice-panel p{margin:8px 0 14px}
+.choice-panel a{color:var(--accent);font-weight:700}
+.choice-panel a:hover{text-decoration:underline}
+.choice-panel table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+.choice-panel caption,.choice-panel small{display:table-caption;color:var(--muted);font-size:15px;text-align:left;padding:8px 0}
+.choice-panel small{display:block;padding-bottom:0}
+.choice-panel th,.choice-panel td{border-bottom:1px solid var(--border);padding:9px 14px}
+.choice-panel th:first-child{text-align:left}
+.choice-panel thead{background:#10171b;font-size:16px}
+.choice-panel .selected{background:#1b3736;box-shadow:inset 3px 0 var(--accent)}
+.choice-panel .choice-name,.choice-panel .choice-trade,.choice-panel .choice-links{display:flex;align-items:center;gap:12px 24px}
+.choice-panel .choice-links{flex-wrap:wrap}
+.choice-panel .choice-name{text-transform:capitalize}
+.choice-panel img{object-fit:contain;flex-shrink:0}
+.choice-panel .choice-trade{padding:14px 0;border-top:1px solid var(--border)}
+.choice-panel .choice-trade p{margin:2px 0}
+@media(max-width:650px){
+ .choice-panel{font-size:16px}
+ .choice-panel th,.choice-panel td{padding:9px 5px;font-size:15px}
+ .choice-panel td{white-space:nowrap}
+ .choice-panel thead th{font-size:14px;line-height:1.25}
+ .choice-panel .choice-name{flex-direction:column;align-items:flex-start;gap:3px;padding-left:4px;line-height:1.25}
+ .choice-panel .choice-name img{width:60px;height:36px}
+ .choice-panel .choice-trade{gap:12px}
+ .choice-panel .choice-trade img{width:46px}
+}
+@media(max-width:370px){
+ .choice-panel{padding:13px 10px}
+ .choice-panel th,.choice-panel td{font-size:14px;padding:8px 3px}
+ .choice-panel thead th{font-size:13px}
+}

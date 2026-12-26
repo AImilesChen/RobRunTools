@@ -1,3 +1,4 @@
+import {weaponByCatalogId,weaponCatalog} from './weapon-catalog';
 import {collections} from './collections';
 import {catalogItems,type CatalogItem} from './catalog-items';
 import {itemById} from './tool-data';
@@ -7,6 +8,22 @@ import {families} from './vehicle-budget.mjs';
 export function alternatives(item:CatalogItem) {
   const ids=new Set<string>();
   const add=(id:string)=>{if(id!==item.id)ids.add(id)};
+  const weapon=weaponByCatalogId.get(item.id);
+  if(weapon){
+    const candidates=weaponCatalog.filter(w=>w.id!==weapon.id && (w.classId===weapon.classId || (weapon.id==='m249_m2' && w.id==='srreaper_m3')));
+    candidates.sort((a,b)=>Number(b.family===weapon.family)-Number(a.family===weapon.family) || Math.abs(a.range-weapon.range)-Math.abs(b.range-weapon.range));
+    const seen=new Set<string>();
+    const related:CatalogItem[]=[];
+    for(const w of candidates){
+      if(w.family!==weapon.family&&seen.has(w.family))continue;
+      const card=catalogItems.find(p=>p.id===w.catalogId);
+      if(!card)continue;
+      seen.add(w.family);
+      related.push({...card,rarity:w.rarity,priceMin:card.priceMin??w.sellBase,priceMax:card.priceMax??null});
+      if(related.length===4)break;
+    }
+    return related;
+  }
   const tool=itemById.get(item.id);
   const part=families.find(f=>f.parts.includes(item.id));
   for(const set of collections) if(set.parts.some(p=>p.id===item.id))
@@ -17,6 +34,9 @@ export function alternatives(item:CatalogItem) {
   const stem=(id:string)=>id.replace(/_m\d+$/,'').replace(/_?\d+(_full|_cumulative)?$/,'');
   const peers=catalogItems.filter(p=>p.category===item.category && p.id!==item.id && !['vendor_card','vendor_tree_unknown_item'].includes(p.id));
   for(const p of peers) if(stem(p.id)===stem(item.id))add(p.id);
+  if(/^action_camera_[123]_full$/.test(item.id)){
+    ['usb_1_full','drill_1','decoder_2'].forEach(add);
+  }
   if(tool?.sellBase && tool.width && tool.height && item.category!=='vehicles' && !part) {
     const matches=peers.filter(p=>{
       const other=itemById.get(p.id);
@@ -25,7 +45,7 @@ export function alternatives(item:CatalogItem) {
     const delta=(p:CatalogItem)=>Math.abs(itemById.get(p.id)!.sellBase!-tool.sellBase!);
     matches.sort((a,b)=>delta(a)-delta(b)).forEach(p=>add(p.id));
   }
-  return [...ids].map(id=>catalogItems.find(p=>p.id===id)).filter((p):p is CatalogItem=>!!p).slice(0,4);
+  return [...ids].map(id=>catalogItems.find(p=>p.id===id)).filter((p):p is NonNullable<typeof p>=>!!p).slice(0,4);
 }
 
 export const taskHints:Record<string,string>={

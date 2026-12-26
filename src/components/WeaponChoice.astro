@@ -1,0 +1,26 @@
+---
+import {weaponPlan} from '../lib/weapon-catalog-model.mjs';
+import {workspaceUrl} from '../lib/workspace-state.mjs';
+import {weaponReference, weaponCatalog} from '../lib/weapon-catalog';
+import {weaponChoice} from '../lib/item-choices';
+const {weapon:w}=Astro.props as {weapon:typeof weaponCatalog[number]};
+const {other,solo,models,takeaway,seconds}=weaponChoice(w);
+const pairUrl=workspaceUrl(weaponPlan([w.id,other.id]));
+---
+<section class="choice-panel" data-weapon-choice={w.id}>
+  <h2>{solo?'LM 249 or SR Reaper?':'Which '+w.family+' should I choose?'}</h2>
+  <p>{takeaway}</p>
+  <table>
+    <caption>{solo?'Two options for longer ranges':w.family+' model comparison'} · Build {weaponReference.build}</caption>
+    <thead><tr><th scope="col">Model</th><th scope="col">Rounds</th><th scope="col">Full damage</th><th scope="col">Aim</th></tr></thead>
+    <tbody>{models.map(v=><tr class:list={{selected:v.id===w.id}}>
+      <th scope="row"><div class="choice-name"><img src={v.art} width="88" height="54" loading="lazy" alt=""/>
+       {v.id===w.id?<strong>{solo?v.name:'Mk'+v.mk}</strong>:<a href={v.url}>{solo?v.name:'Mk'+v.mk}</a>}</div></th>
+      <td>{v.magazine}</td><td>{v.range} m</td><td>{seconds(v.aimMs)}</td>
+    </tr>)}</tbody>
+  </table>
+  <h3>How does it fit my loadout?</h3>
+  <p>{w.name} takes {w.width} × {w.height} cells. {w.pellets>1?'The '+w.shot+' damage figure assumes all '+w.pellets+' pellets hit the body. Try a longer distance to see the effect of falloff.':'At close range, '+w.magazine+' body hits would deal '+(w.magazine*w.shot).toLocaleString('en-US')+' damage before armour. This assumes a full magazine and no misses.'}</p>
+  <div class="choice-links"><a href={pairUrl}>Compare {w.name} with {other.name} →</a><a href={'/tools/inventory/?add='+w.id+'&qty=1'}>Check bag space →</a></div>
+  <small>Change the distance and armour in the comparison. Full-hit DPS excludes reloads.</small>
+</section>

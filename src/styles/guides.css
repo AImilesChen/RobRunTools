@@ -147,5 +147,5 @@
 .guide-article-hero>.guide-art-scene img{width:100%;height:100%;max-height:none;object-fit:contain}
 .guide-mission>.guide-art-scene img{object-fit:contain}
 .guide-content-figure img{width:100%;height:auto;object-fit:contain}
-@media(max-width:760px){.guide-library-grid .guide-card .guide-art{height:auto;aspect-ratio:16/9}.guide-article-hero>.guide-art-scene{height:auto;min-height:180px}}
+@media(max-width:760px){.guide-library-grid .guide-card .guide-art{height:auto;aspect-ratio:16/9}.guide-article-hero>.guide-art-scene{width:100%;min-width:0;height:auto;min-height:min(180px,calc((100vw - 32px) * .5625))}}
 @media(prefers-reduced-motion:reduce){.guides-hub *,.guide-article *{scroll-behavior:auto!important}}
