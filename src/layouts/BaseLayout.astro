@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/fonts.css';
-import { adsensePublisherId, bingSiteVerification, canonicalUrl } from '../lib/site-release.mjs';
+import { adsensePublisherId, ahrefsSiteVerification, bingSiteVerification, canonicalUrl } from '../lib/site-release.mjs';
 import SiteMenu from '../components/SiteMenu.astro';
 import HeaderSearch from '../components/HeaderSearch.astro';
 import AnalyticsPreferences from '../components/AnalyticsPreferences.astro';
@@ -40,6 +40,7 @@ const active = (href: string) => path === href || path.startsWith(href + '/') ||
     <meta name="description" content={description} />
     {noindex || homeGameplayPreview ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     {isHome && !noindex && !homeGameplayPreview && <meta name="msvalidate.01" content={bingSiteVerification} />}
+    {isHome && !noindex && !homeGameplayPreview && <meta name="ahrefs-site-verification" content={ahrefsSiteVerification} />}
     {isHome && !noindex && !homeGameplayPreview && <meta name="google-adsense-account" content={adsensePublisherId} />}
     <title>{title}</title>
     <slot name="head" />
